@@ -2,6 +2,19 @@
 
 **AGPL-3.0 project · WavelengthScript language technology and blockchain development**
 
+## Transparent development disclosure — 27 November to 4 December 2026
+
+Read the [full 27 November – 4 December 2026 disclosure](docs/development-disclosure-20261204.md) covering everything completed since our late-November disclosure through today's Dependabot security update (`51dd9c2e`, PR #51) and live `wnsp.io` publish:
+
+- **Security maintenance:** Dependabot alert #86 (`minimatch` 11.0.10, `ws` 8.23.1, `fast-xml-parser` 5.12.1) merged in PR #51 — 0 open Dependabot alerts, 0 npm audit vulnerabilities.
+- **Stage 0 & Stage 1 acceptance:** 947 reviewed registrations, device resource baseline, and Stage 1 conformance (93 positive / 29 negative fixtures, 454 supplementary checks).
+- **Separate static verifier hosting (`wls-verify.live`):** [Public mirrors & live checks](docs/wls-verifier-mirrors.md) — moved off NexusOS to zero-cookie Replit Static hosting, physical-device offline contract (block #28) and finance (block #31) verification, with explicit same-account and offline-reload boundaries.
+- **Stage 3 WLS migrations (20 completed):** [Stage 3 migration ledger](docs/wls-stage3-migrations.md) — band, ledger, RGB, and UI rules authored in WavelengthScript with parity checks, empty-capability bounds, and legacy fallback switches.
+- **Stage 4 step 1 (scoped) offline history check:** [Photonic Ledger history export](docs/photonic-ledger-history.md) — standalone verifier checker verified offline on desktop and Android Chrome.
+- **Exact reversible character-to-wavelength source map:** [WLS-SRC-CHAR/1](docs/wls-source-characters.md) — per-character reversible coordinates across all program-building pages.
+- **Marketplace expansion & community stewardship:** Live on `wnsp.io/marketplace` with WLS Builder Apps, Mirror & Observer Bounties, Verifiable Document Proofs, Community Governance & Code Stewardship framing (handover not yet enacted), and Multi-Operator Release Co-Signing (`/api/wls-mirrors/release-cosigns`).
+
+This documentation PR preserves `main`'s application source, lockfile, and CI workflows unchanged and separates live production observations from open trust-reduction milestones.
 ## NexusOS enhancements and the WLS Verifier — 27 November 2026
 
 Read the [software disclosure](docs/nexusos-wls-verifier-disclosure.md) for supported CE–SE, Compiler and VM receipts, exact Explorer linkage, accepted Samsung offline recordings and altered-proof rejection. The [version 1.0 WLS source and trust roadmap](docs/wls-source-trust-roadmap.md) defines gated whole-project application-source and trust-reduction work. Further Bluetooth development, Android legacy expansion and native BLE testing are stopped unless explicitly restarted by the founder; existing implementation, historical evidence, online sharing and offline verification are preserved within existing access and release boundaries. This documentation update does not synchronise application source or claim production availability, a completed WLS rewrite, independent consensus or physical BLE delivery.
