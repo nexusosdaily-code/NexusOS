@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Te Rata Pou / NexusOS (https://wnsp.io)
+// Licensed under the GNU Affero General Public License v3.0 or later (see LICENSE).
 import { describe, expect, it } from "vitest";
 import { CE_TABLE, NM_MAX, NM_MIN } from "@shared/wnsp-model";
 import { encodeUnicodeCE } from "@shared/unicode-ce";

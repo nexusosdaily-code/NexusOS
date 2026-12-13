@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Te Rata Pou / NexusOS (https://wnsp.io)
+// Licensed under the GNU Affero General Public License v3.0 or later (see LICENSE).
 /**
  * WavelengthScript Spectral-Gap Profile, version 1 (`WLS_SPECTRAL_GAP/1`).
  *

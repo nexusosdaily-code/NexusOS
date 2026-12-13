@@ -1,3 +1,7 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- Copyright (C) 2026 Te Rata Pou / NexusOS (https://wnsp.io) -->
+
+> **License:** GNU Affero General Public License v3.0 or later (`AGPL-3.0-or-later`, see root `LICENSE`). Copyright (C) 2026 Te Rata Pou / NexusOS.
 # `WLS_PQ_ENVELOPE/2` — Specification, Known-Answer Vectors and Threat Model
 
 **Status:** New version, added alongside version 1. Version 1 ([`wls-pq-envelope-v1-spec.md`](wls-pq-envelope-v1-spec.md)) is unchanged and is still used whenever either side has no version 2 key. Nothing stored under version 1 is rewritten.
