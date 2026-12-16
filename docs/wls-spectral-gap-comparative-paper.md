@@ -2,6 +2,7 @@
 
 **Document type:** Technical Preprint / Comparative Engineering Paper (not externally peer-reviewed)  
 **Date:** 16 December 2026  
+**DOI:** [10.5281/zenodo.25299578](https://doi.org/10.5281/zenodo.25299578)  
 **Project:** NexusOS / WavelengthScript (`wnsp.io`)  
 **Attribution:** Research direction, optical-computing framing, and architectural priorities by Te Rata Pou (Founder, NexusOS); literature cross-reference, mathematical formalization, reference software layers (`WLS_SPECTRAL_GAP/1`, `WLS_SPECTRAL_GAP/2`, `WLS_SPECTRAL_RESILIENCE/1`, `WLS_SPECTRAL_GAP_TUPLES/1`, `WLS_SPECTRAL_CHANNEL/1`), and comparative manuscript drafted in collaboration with Replit Agent.
 

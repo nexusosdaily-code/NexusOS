@@ -1,5 +1,7 @@
 # NexusOS — Wavelength Operating System
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25299578.svg)](https://doi.org/10.5281/zenodo.25299578)
+
 **AGPL-3.0 project · WavelengthScript language technology · [wnsp.io](https://wnsp.io) · Independent Verifier: [wls-verify.live](https://wls-verify.live)**
 
 ---
@@ -44,7 +46,7 @@ Open **[wls-verify.live](https://wls-verify.live)** (static, zero-cookie indepen
 | **Layer 3: Resilience & Swatches** | [`shared/wls-spectral-resilience.ts`](shared/wls-spectral-resilience.ts) | Systematic `GF(2^41)` Reed-Solomon (`x^41 + x^3 + 1`), decoupled CIELAB ΔE00 ≥ 15 swatches, canonical `WLS2:` text format |
 | **Layer 4: 59-Bit Hilbert Tuples** | [`shared/wls-spectral-gap-tuples.ts`](shared/wls-spectral-gap-tuples.ts), [`shared/wls-spectral-gap-clean-verifier.ts`](shared/wls-spectral-gap-clean-verifier.ts) | Exact `(λ₀, m, p, ±k̂)` 59-bit tuples (`4.50 × 10^17` states), 9-byte binary layout, zero-import clean-room verifier |
 | **Layer 5: Time & Channel Calibration** | [`shared/wls-spectral-channel.ts`](shared/wls-spectral-channel.ts) | Orthogonal `t` slots (replay/TTL guard, deskewing) + opt-in `(T, P, v)` drift compensation & adaptive RS parity |
-| **Comparative Preprint & Prior Art** | [`docs/wls-spectral-gap-comparative-paper.md`](docs/wls-spectral-gap-comparative-paper.md) | Full cross-reference crediting Gudeman, Pall/SpiderMonkey/JSC, Melançon/Serrano/Feeley, Heßeling, Huang/Willner et al., Zou/Pang et al., Hamming, Reed & Solomon, Sharma/Wu/Dalal |
+| **Comparative Preprint & Prior Art** | [`docs/wls-spectral-gap-comparative-paper.md`](docs/wls-spectral-gap-comparative-paper.md) · [DOI](https://doi.org/10.5281/zenodo.25299578) | Full cross-reference crediting Gudeman, Pall/SpiderMonkey/JSC, Melançon/Serrano/Feeley, Heßeling, Huang/Willner et al., Zou/Pang et al., Hamming, Reed & Solomon, Sharma/Wu/Dalal |
 | **Core Bijection Preprint & Tuple Spec** | [`docs/wls-spectral-gap-v1-paper.md`](docs/wls-spectral-gap-v1-paper.md), [`docs/wls-spectral-gap-tuples-spec.md`](docs/wls-spectral-gap-tuples-spec.md) | Theorem 1 proof, fail-closed rules, and frozen golden-vector contract |
 
 ### Explicit Engineering & Security Boundaries
