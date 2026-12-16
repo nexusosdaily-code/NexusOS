@@ -1,6 +1,59 @@
 # NexusOS — Wavelength Operating System
 
-**AGPL-3.0 project · WavelengthScript language technology and blockchain development**
+**AGPL-3.0 project · WavelengthScript language technology · [wnsp.io](https://wnsp.io) · Independent Verifier: [wls-verify.live](https://wls-verify.live)**
+
+---
+
+## Verify Proofs & Test the 51-Bit Spectral-Gap Module in 2 Minutes
+
+While building **WavelengthScript**, asking *"what is between the 3.125 nm?"* inside our 128-bin visible-spectrum table (`380–780 nm`) led to an exact 51-bit uniform IEEE-754 binary64 encoding (`2^-43 nm` step across the `512 nm` ULP boundary, `2^51` non-overlapping ordered wavelength states with zero rounding drift) and a five-layer software stack.
+
+### 1. Run the Zero-Import Clean-Room Bijection Verifier (~1 s)
+
+Verifies the committed IEEE-754 binary64 golden vectors (`docs/wls-spectral-gap-bijection-vectors.json`) using raw 64-bit `DataView` / `BigInt` rational arithmetic with **zero imports** from the encoder:
+
+```bash
+npm install
+npx tsx scripts/wls-spectral-gap-bijection-vectors.ts --check
+```
+
+### 2. Run the Full 5-Layer Spectral-Gap Test Suite (62 tests, ~3 s)
+
+Exercises `WLS_SPECTRAL_GAP/1`, `WLS_SPECTRAL_GAP/2` (4-bit lane isolation + Hamming(47,41)), zero-copy `Float64Array` frames + Merkle anchors, `GF(2^41)` Reed-Solomon + CIEDE2000 ΔE00 ≥ 15 swatches, 59-bit Hilbert mode tuples, and `WLS_SPECTRAL_CHANNEL/1` (`t` slots + `T, P, v` drift calibration & adaptive parity):
+
+```bash
+npx vitest run --project server \
+  server/wls-spectral-gap.test.ts \
+  server/wls-spectral-gap-v2.test.ts \
+  server/wls-spectral-gap-frames.test.ts \
+  server/wls-spectral-resilience.test.ts \
+  server/wls-spectral-gap-bijection.test.ts \
+  server/wls-spectral-channel.test.ts
+```
+
+### 3. Verify Offline Proofs in the Browser (No Account Required)
+
+Open **[wls-verify.live](https://wls-verify.live)** (static, zero-cookie independent verifier) to replay signed `.wlsproof` files offline, or explore the live app at **[wnsp.io](https://wnsp.io)**.
+
+### Key Modules, Specs & Preprints
+
+| Layer / Document | Path | What It Contains |
+|---|---|---|
+| **Layer 1: 51-Bit Bijection** | [`shared/wls-spectral-gap.ts`](shared/wls-spectral-gap.ts) | Uniform `2^-43 nm` grid, single-wavelength Unicode, 6-wavelength SHA-256 key checks, HKDF carrier |
+| **Layer 2: Lanes & Frames** | [`shared/wls-spectral-gap-v2.ts`](shared/wls-spectral-gap-v2.ts), [`shared/wls-spectral-gap-frames.ts`](shared/wls-spectral-gap-frames.ts) | 4-bit Orthogonal Lane Header (16 lanes + 4,096 sub-lanes), Hamming(47,41), zero-copy `Float64Array` frames, SHA-256 Merkle anchors |
+| **Layer 3: Resilience & Swatches** | [`shared/wls-spectral-resilience.ts`](shared/wls-spectral-resilience.ts) | Systematic `GF(2^41)` Reed-Solomon (`x^41 + x^3 + 1`), decoupled CIELAB ΔE00 ≥ 15 swatches, canonical `WLS2:` text format |
+| **Layer 4: 59-Bit Hilbert Tuples** | [`shared/wls-spectral-gap-tuples.ts`](shared/wls-spectral-gap-tuples.ts), [`shared/wls-spectral-gap-clean-verifier.ts`](shared/wls-spectral-gap-clean-verifier.ts) | Exact `(λ₀, m, p, ±k̂)` 59-bit tuples (`4.50 × 10^17` states), 9-byte binary layout, zero-import clean-room verifier |
+| **Layer 5: Time & Channel Calibration** | [`shared/wls-spectral-channel.ts`](shared/wls-spectral-channel.ts) | Orthogonal `t` slots (replay/TTL guard, deskewing) + opt-in `(T, P, v)` drift compensation & adaptive RS parity |
+| **Comparative Preprint & Prior Art** | [`docs/wls-spectral-gap-comparative-paper.md`](docs/wls-spectral-gap-comparative-paper.md) | Full cross-reference crediting Gudeman, Pall/SpiderMonkey/JSC, Melançon/Serrano/Feeley, Heßeling, Huang/Willner et al., Zou/Pang et al., Hamming, Reed & Solomon, Sharma/Wu/Dalal |
+| **Core Bijection Preprint & Tuple Spec** | [`docs/wls-spectral-gap-v1-paper.md`](docs/wls-spectral-gap-v1-paper.md), [`docs/wls-spectral-gap-tuples-spec.md`](docs/wls-spectral-gap-tuples-spec.md) | Theorem 1 proof, fail-closed rules, and frozen golden-vector contract |
+
+### Explicit Engineering & Security Boundaries
+
+- **Software representation, not physical laser resolution:** Physical lasers do not resolve `2^-43 nm`; this is an exact IEEE-754 software coordinate space.
+- **Encoding ≠ cryptography:** None of the spectral-gap layers are encryption ciphers. Confidentiality, authenticity, and integrity remain 100% delegated to **X-Wing (ML-KEM-768 + X25519)**, **AES-256-GCM**, **ML-DSA-65**, and **SHA-256**.
+- **Preprint status:** The technical papers are verified in-repository engineering preprints, not externally peer-reviewed publications.
+
+---
 
 ## Transparent development disclosure — 27 November to 4 December 2026
 
