@@ -27,6 +27,10 @@ import {
   unpackWavelengthTo51Bits,
   SPECTRAL_GAP_TOTAL_BITS,
 } from "./wls-spectral-gap";
+import {
+  swatchesForWavelengths,
+  type PerceptualSpectralSwatch,
+} from "./wls-spectral-swatches";
 
 export const SPECTRAL_GAP_V2_PROFILE = "WLS_SPECTRAL_GAP/2" as const;
 export const HUB_LANE_HEADER_BITS = 4;
@@ -326,6 +330,7 @@ export interface HubMessageFrame {
   text: string;
   wavelengths: number[];
   correctedErrors: number;
+  swatches: readonly PerceptualSpectralSwatch[];
 }
 
 export function encodeHubTextFrame(input: {
@@ -356,6 +361,7 @@ export function encodeHubTextFrame(input: {
     text: input.text,
     wavelengths,
     correctedErrors: 0,
+    swatches: swatchesForWavelengths(wavelengths),
   };
 }
 
@@ -370,6 +376,7 @@ export function decodeHubTextFrame(
   let visibility: HubVisibility | null = null;
   let correctedErrors = 0;
   const chars: string[] = [];
+  const canonicalWavelengths: number[] = [];
 
   for (let i = 0; i < wavelengths.length; i++) {
     const unpacked = unpackHubWavelength(wavelengths[i]);
@@ -383,6 +390,11 @@ export function decodeHubTextFrame(
       throw new SpectralGapV2Error(`Mixed lanes inside one frame (${laneId} vs ${unpacked.laneId}).`);
     }
     if (unpacked.correctedBitPosition !== null) correctedErrors++;
+    canonicalWavelengths.push(
+      unpacked.correctedBitPosition === null
+        ? wavelengths[i]
+        : packHubWavelength(unpacked.laneId, unpacked.data41),
+    );
 
     const frameVis: HubVisibility = ((unpacked.data41 >> 40n) & 1n) === 1n ? "public" : "private";
     if (visibility === null) visibility = frameVis;
@@ -409,6 +421,7 @@ export function decodeHubTextFrame(
     text: chars.join(""),
     wavelengths: [...wavelengths],
     correctedErrors,
+    swatches: swatchesForWavelengths(canonicalWavelengths),
   };
 }
 
@@ -423,6 +436,7 @@ export function encodeHubKeyCheck(fingerprintHex: string): {
   fingerprintHex: string;
   wavelengths: number[];
   formattedNm: string[];
+  swatches: readonly PerceptualSpectralSwatch[];
 } {
   const clean = fingerprintHex.trim().toLowerCase();
   if (!/^[0-9a-f]{64}$/.test(clean)) {
@@ -441,6 +455,7 @@ export function encodeHubKeyCheck(fingerprintHex: string): {
     fingerprintHex: clean,
     wavelengths,
     formattedNm: wavelengths.map((nm) => `${nm.toFixed(6)} nm`),
+    swatches: swatchesForWavelengths(wavelengths),
   };
 }
 
@@ -448,6 +463,7 @@ export function decodeHubKeyCheck(wavelengths: readonly number[]): {
   profile: typeof SPECTRAL_GAP_V2_PROFILE;
   fingerprintHex: string;
   correctedErrors: number;
+  swatches: readonly PerceptualSpectralSwatch[];
 } {
   if (wavelengths.length !== HUB_KEY_CHECK_WAVELENGTH_COUNT) {
     throw new SpectralGapV2Error(
@@ -456,6 +472,7 @@ export function decodeHubKeyCheck(wavelengths: readonly number[]): {
   }
   let acc = 0n;
   let correctedErrors = 0;
+  const canonicalWavelengths: number[] = [];
   for (let i = 0; i < HUB_KEY_CHECK_WAVELENGTH_COUNT; i++) {
     const unpacked = unpackHubWavelength(wavelengths[i]);
     if (unpacked.laneId !== HUB_LANE_IDS.KEY_CONTROL) {
@@ -464,6 +481,11 @@ export function decodeHubKeyCheck(wavelengths: readonly number[]): {
       );
     }
     if (unpacked.correctedBitPosition !== null) correctedErrors++;
+    canonicalWavelengths.push(
+      unpacked.correctedBitPosition === null
+        ? wavelengths[i]
+        : packHubWavelength(unpacked.laneId, unpacked.data41),
+    );
     acc = (acc << BigInt(HUB_DATA_BITS)) | unpacked.data41;
   }
   if (acc >> 256n !== 0n) {
@@ -473,6 +495,7 @@ export function decodeHubKeyCheck(wavelengths: readonly number[]): {
     profile: SPECTRAL_GAP_V2_PROFILE,
     fingerprintHex: acc.toString(16).padStart(64, "0"),
     correctedErrors,
+    swatches: swatchesForWavelengths(canonicalWavelengths),
   };
 }
 
