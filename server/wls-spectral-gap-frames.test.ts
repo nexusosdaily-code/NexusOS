@@ -1,6 +1,61 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Te Rata Pou / NexusOS (https://wnsp.io)
 
+import { describe, expect, it } from "vitest";
+import {
+  SPECTRAL_GAP_BINS,
+  SPECTRAL_GAP_MAX_51BIT_VALUE,
+  SPECTRAL_GAP_MAX_GAP_VALUE,
+  pack51BitsToWavelength,
+  unpackWavelengthTo51Bits,
+} from "@shared/wls-spectral-gap";
+import {
+  HUB_LANE_IDS,
+  HUB_LANES,
+  SPECTRAL_GAP_V2_PROFILE,
+  hammingEncode41,
+  packHubWavelength,
+} from "@shared/wls-spectral-gap-v2";
+import {
+  SPECTRAL_GAP_MERKLE_PROFILE,
+  SpectralGapFrameError,
+  asLaneWavelength,
+  asSpectralGapValue,
+  assertLaneFrame,
+  compareLaneFrames,
+  compareSpectralGapValues,
+  computeLaneFrameAnchor,
+  computeSpectralMerkleAnchor,
+  computeWavelengthSequenceMerkleRoot,
+  concatLaneFrames,
+  createLaneFrame,
+  decodeKeyControlFrame,
+  decodeLaneTextFrame,
+  encodeKeyControlFrame,
+  encodeLaneTextFrame,
+  equalLaneFrames,
+  fromFloat64Array,
+  fromWavelengthArray,
+  isAnyLaneFrame,
+  isLaneFrame,
+  isLaneWavelength,
+  isSpectralGapValue,
+  pack51BitsToSpectralGapValue,
+  packFramesToBuffer,
+  packLaneWavelength,
+  packSpectralGapValue,
+  sliceLaneFrame,
+  unpackFramesFromBuffer,
+  unpackLaneFrame,
+  unpackLaneFrameFromBuffer,
+  unpackLaneWavelength,
+  unpackSpectralGapValue,
+  unpackSpectralGapValueTo51Bits,
+  verifySpectralMerkleProof,
+  type LaneFrame,
+  type LaneWavelength,
+  type SpectralGapValue,
+} from "@shared/wls-spectral-gap-frames";
 
 describe("WLS_SPECTRAL_GAP_FRAMES/1 — branded primitives & round-trip bijection", () => {
   it("round-trips SpectralGapValue across all 128 CE bins and boundary 44-bit / 51-bit values", () => {

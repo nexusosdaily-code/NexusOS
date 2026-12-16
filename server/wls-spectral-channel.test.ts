@@ -1,3 +1,21 @@
+import { describe, expect, it } from "vitest";
+import { packSpectralGap } from "@shared/wls-spectral-gap";
+import { HUB_LANE_IDS } from "@shared/wls-spectral-gap-v2";
+import { encodeLaneTextFrame, decodeLaneTextFrame } from "@shared/wls-spectral-gap-frames";
+import {
+  OPTICAL_MEDIA,
+  REFERENCE_CHANNEL_CONDITION,
+  SPECTRAL_CHANNEL_PROFILE,
+  SPEED_OF_LIGHT_MPS,
+  SpectralChannelError,
+  TemporalWindowGuard,
+  compensateChannelDrift,
+  decodeAdaptiveChannelFrame,
+  deskewTemporalFrames,
+  encodeAdaptiveChannelFrame,
+  observeThroughChannel,
+  recommendAdaptiveResilience,
+} from "@shared/wls-spectral-channel";
 
 describe("WLS_SPECTRAL_CHANNEL/1 — Layer 2 (t) + Layer 3 (T, P, v)", () => {
   it("inverts thermal, pressure, and relativistic Doppler drift back to exact 51-bit wavelengths", () => {
