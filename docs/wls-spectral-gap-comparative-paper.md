@@ -139,3 +139,18 @@ Building on the frozen foundation now verified in NexusOS, six high-leverage res
 11. NIST, *FIPS 203 (ML-KEM)*, *FIPS 204 (ML-DSA)*, and *FIPS 180-4 (SHA-256)*.
 12. NexusOS Technical Preprint, *Exact 51-Dimensional Spectral-Gap State-Space Encoding in IEEE-754 Binary64 (`WLS_SPECTRAL_GAP/1`)*, `docs/wls-spectral-gap-v1-paper.md`, 13 December 2026.
 13. NexusOS Open Specification, *Exact Multi-Coordinate Hilbert Tuples (`WLS_SPECTRAL_GAP_TUPLES/1`)*, `docs/wls-spectral-gap-tuples-spec.md`, 16 December 2026.
+
+---
+
+## 8. Follow-Up Engineering Realization (18 December 2026)
+
+Four of the six future developments proposed in Section 6 above—alongside our derived spectral physics layer (`WLS_SPECTRAL_PHYSICS/1` with `Q51` hypercube geometry and lossless `±40` Planck octave scaling)—have now been engineered and verified inside WavelengthScript (`WLS-CORE-GAP/1`) and NexusOS:
+
+1. **Default-enforced compile-time lane checking (`WLS_SPECTRAL_LANE_CHECK/1`):** Rejects cross-lane protocol violations before a single VM instruction executes.
+2. **WLS-native self-verification (`WLS_SPECTRAL_GAP_SELF_VERIFIER/1`):** Written natively in WavelengthScript with **zero foreign-language dependencies**, covering all 256 bin boundaries, `512 nm` ULP transitions, 59-bit/9-byte Hilbert tuples, `WLSHT001` frames, SHA-256 anchors, Merkle roots, and fail-closed corruption vectors—now runnable in one click on `/wnsp-vm`.
+3. **Zero-copy `Float64Array` frame & `GF(2^41)` Reed-Solomon optimization:** Implemented in pure WLS-compatible TypeScript with zero WebAssembly/Rust dependencies.
+4. **Negotiated over-the-wire `GF(2^41)` Reed-Solomon P2P recovery:** Driven by live `RTCPeerConnection.getStats()` telemetry with dynamic `RTCDataChannel` backpressure pacing and legacy `16 KiB` fallback.
+
+For the full scientist-by-scientist innovation lineage, complete roadmap realization audit, and 138-test verification record, see our follow-up preprint:
+- **[Follow-Up Scientific & Engineering Paper (`docs/wls-spectral-gap-followup-paper.md`)](./wls-spectral-gap-followup-paper.md)**
+- **[Scientific Attribution & Prior Art Disclosure (`docs/scientific-attribution-and-prior-art-disclosure.md`)](./scientific-attribution-and-prior-art-disclosure.md)**
