@@ -16,6 +16,16 @@ In this source version, NXT-only bundles, verified Blink BOLT11 payments and ind
 
 This consolidated index covers the major development areas and links their detailed histories; it is not a claim that every old statement remains valid today.
 
+### 51-Bit IEEE-754 Spectral-Gap Stack & Zenodo Comparative Preprint
+
+**Period:** 13–16 December 2026. **Status:** Implemented and verified software stack; comparative preprint archived on Zenodo (DOI: 10.5281/zenodo.25299578).
+
+**Improvement:** Implemented and tested a five-layer software stack in WavelengthScript (WLS-CORE-GAP/1): WLS_SPECTRAL_GAP/1 (uniform 2^-43 nm IEEE-754 binary64 grid across 128 bins × 2^44 sub-steps = 2^51 exact ordered wavelength states with fail-closed guard band), WLS_SPECTRAL_GAP/2 & FRAMES/1 (4-bit orthogonal lane isolation, 4,096 extended sub-lanes, Hamming(47,41), zero-copy Float64Array frames, SHA-256 Merkle anchors), WLS_SPECTRAL_RESILIENCE/1 (systematic GF(2^41) Reed-Solomon parity wavelengths, decoupled CIELAB ΔE00 ≥ 15 human swatches, canonical non-rounding text), WLS_SPECTRAL_GAP_TUPLES/1 (exact 59-bit Hilbert tuples with frozen golden vectors and zero-import clean-room verifier), and WLS_SPECTRAL_CHANNEL/1 (orthogonal time-slot framing with replay/TTL guard and opt-in (T, P, v) drift calibration driving adaptive parity; unified forward/inverse scaling eliminated a 1-ULP drift across all 128 bins and vacuum/silica/silicon). Published the comparative preprint on Zenodo (https://doi.org/10.5281/zenodo.25299578) crediting prior researchers and mapping six future directions: Lean 4 / Coq / Z3 formal IEEE-754 proofs, Rust/WASM/Python clean-room verifiers, SIMD zero-copy pipelines, live WebRTC telemetry-driven adaptive FEC, compile-time static lane type checking, and future hardware-in-the-loop optical calibration.
+
+**Limits:** This is a verified IEEE-754 software representation running on conventional computers, not physical 2^-43 nm laser resolution or demonstrated photonic hardware. None of the spectral-gap layers are encryption ciphers; confidentiality and authentication remain 100% delegated to X-Wing (ML-KEM-768 + X25519), AES-256-GCM, ML-DSA-65, and SHA-256. Software-supplied (T, P, v, t) parameters do not prove physical location or environment without trusted hardware sensors. The Zenodo preprint is not externally peer-reviewed, and the six roadmap tracks are proposed directions rather than completed deliverables.
+
+**Evidence:** [docs/wls-spectral-gap-comparative-paper.md](../docs/wls-spectral-gap-comparative-paper.md) · [docs/wls-spectral-gap-v1-paper.md](../docs/wls-spectral-gap-v1-paper.md) · [docs/wls-spectral-gap-tuples-spec.md](../docs/wls-spectral-gap-tuples-spec.md) · [shared/wls-spectral-gap.ts](../shared/wls-spectral-gap.ts) · [shared/wls-spectral-gap-clean-verifier.ts](../shared/wls-spectral-gap-clean-verifier.ts) · [shared/wls-spectral-channel.ts](../shared/wls-spectral-channel.ts)
+
 ### Native WavelengthScript builds and Explorer receipts
 
 **Period:** 20 November 2026. **Status:** Participant-tested in signed-in desktop development Preview.
