@@ -1,7 +1,12 @@
 # From Scientific Prior Art to Self-Verifying WavelengthScript Software: Scientist-by-Scientist Innovation Lineage, Realization of the First Zenodo Roadmap, and Wave-Native Software Architecture
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25362862.svg)](https://doi.org/10.5281/zenodo.25362862)
+
+> **Continues Preprint 1 (16 December 2026):** [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25299578.svg)](https://doi.org/10.5281/zenodo.25299578) · [Read Preprint 1 (`docs/wls-spectral-gap-comparative-paper.md`)](./wls-spectral-gap-comparative-paper.md) · [Read Foundation Paper (`docs/wls-spectral-gap-v1-paper.md`)](./wls-spectral-gap-v1-paper.md) · [Scientific Attribution Disclosure](./scientific-attribution-and-prior-art-disclosure.md)
+
 **Document type:** Technical Follow-Up Preprint / Engineering Paper (not externally peer-reviewed)  
 **Date:** 18 December 2026  
+**DOI:** [10.5281/zenodo.25362862](https://doi.org/10.5281/zenodo.25362862)  
 **Follow-up to:** Zenodo DOI [10.5281/zenodo.25299578](https://doi.org/10.5281/zenodo.25299578) (*Comparative Analysis of Exact Visible-Spectrum IEEE-754 State-Space Encoding and WavelengthScript*, 16 December 2026) and `docs/wls-spectral-gap-v1-paper.md` (13 December 2026)  
 **Project:** NexusOS / WavelengthScript (`https://wnsp.io`)  
 **Attribution:** Research direction, wave-native software philosophy, WLS-only architectural boundary, and product priorities by Te Rata Pou (Founder, NexusOS); mathematical formalization, reference software implementation (`WLS_SPECTRAL_PHYSICS/1`, `WLS_SPECTRAL_LANE_CHECK/1`, `WLS_SPECTRAL_GAP_SELF_VERIFIER/1`, zero-copy `Float64Array`/`GF(2^41)` optimization, and negotiated over-the-wire `GF(2^41)` Reed-Solomon P2P recovery), verification suites, and manuscript preparation in collaboration with Replit Agent.
