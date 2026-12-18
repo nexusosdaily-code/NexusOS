@@ -4,6 +4,8 @@
 
 **Published Zenodo Preprints:** [Paper 1 — Comparative Architecture (`10.5281/zenodo.25299578`)](docs/wls-spectral-gap-comparative-paper.md) · [Paper 2 — Follow-Up Engineering Realization (`10.5281/zenodo.25362862`)](docs/wls-spectral-gap-followup-paper.md) · [Scientific Attribution Disclosure](docs/scientific-attribution-and-prior-art-disclosure.md)
 
+**New to WavelengthScript?** Start with **[WavelengthScript for Dummies](docs/wavelengthscript-for-dummies.md)** — a 2-minute plain-English guide beginning with *"a wavelength is a word of 51 bits."*
+
 **AGPL-3.0 project · WavelengthScript language technology · [wnsp.io](https://wnsp.io) · Independent Verifier: [wls-verify.live](https://wls-verify.live)**
 
 ---
