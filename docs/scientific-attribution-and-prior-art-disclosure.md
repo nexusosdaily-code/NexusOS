@@ -3,7 +3,7 @@
 **Document type:** Public Transparency & Attribution Disclosure (Engineering Record)  
 **Date:** 17 December 2026  
 **Project:** NexusOS / WavelengthScript (`https://wnsp.io`)  
-**Related Preprint:** Zenodo DOI [10.5281/zenodo.25299578](https://doi.org/10.5281/zenodo.25299578) (`docs/wls-spectral-gap-comparative-paper.md`)  
+**Related Preprints:** Zenodo DOI [10.5281/zenodo.25299578](https://doi.org/10.5281/zenodo.25299578) (`docs/wls-spectral-gap-comparative-paper.md`) & Follow-Up Zenodo DOI [10.5281/zenodo.25362862](https://doi.org/10.5281/zenodo.25362862) (`docs/wls-spectral-gap-followup-paper.md`)  
 **Governance & Evidence Alignment:** Consistent with `docs/RESEARCH_STATUS.md`, `docs/WAVELENGTHSCRIPT_POSITIONING.md`, and `docs/p2p-file-exchange.md`.
 
 ---

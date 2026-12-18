@@ -151,6 +151,6 @@ Four of the six future developments proposed in Section 6 above—alongside our 
 3. **Zero-copy `Float64Array` frame & `GF(2^41)` Reed-Solomon optimization:** Implemented in pure WLS-compatible TypeScript with zero WebAssembly/Rust dependencies.
 4. **Negotiated over-the-wire `GF(2^41)` Reed-Solomon P2P recovery:** Driven by live `RTCPeerConnection.getStats()` telemetry with dynamic `RTCDataChannel` backpressure pacing and legacy `16 KiB` fallback.
 
-For the full scientist-by-scientist innovation lineage, complete roadmap realization audit, and 138-test verification record, see our follow-up preprint:
-- **[Follow-Up Scientific & Engineering Paper (`docs/wls-spectral-gap-followup-paper.md`)](./wls-spectral-gap-followup-paper.md)**
+For the full scientist-by-scientist innovation lineage, complete roadmap realization audit, and 138-test verification record, see our published Zenodo follow-up preprint:
+- **[Follow-Up Scientific & Engineering Paper — Zenodo DOI `10.5281/zenodo.25362862`](https://doi.org/10.5281/zenodo.25362862)** ([in-repo copy](./wls-spectral-gap-followup-paper.md))
 - **[Scientific Attribution & Prior Art Disclosure (`docs/scientific-attribution-and-prior-art-disclosure.md`)](./scientific-attribution-and-prior-art-disclosure.md)**
