@@ -1,6 +1,8 @@
 # NexusOS — Wavelength Operating System
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25299578.svg)](https://doi.org/10.5281/zenodo.25299578)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25299578.svg)](https://doi.org/10.5281/zenodo.25299578) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25362862.svg)](https://doi.org/10.5281/zenodo.25362862)
+
+**Published Zenodo Preprints:** [Paper 1 — Comparative Architecture (`10.5281/zenodo.25299578`)](docs/wls-spectral-gap-comparative-paper.md) · [Paper 2 — Follow-Up Engineering Realization (`10.5281/zenodo.25362862`)](docs/wls-spectral-gap-followup-paper.md) · [Scientific Attribution Disclosure](docs/scientific-attribution-and-prior-art-disclosure.md)
 
 **AGPL-3.0 project · WavelengthScript language technology · [wnsp.io](https://wnsp.io) · Independent Verifier: [wls-verify.live](https://wls-verify.live)**
 

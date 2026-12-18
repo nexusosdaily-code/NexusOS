@@ -1,5 +1,7 @@
 # Scientific Attribution, Prior Art Integration & Software-Engineering Disclosure
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25299578.svg)](https://doi.org/10.5281/zenodo.25299578) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25362862.svg)](https://doi.org/10.5281/zenodo.25362862)
+
 **Document type:** Public Transparency & Attribution Disclosure (Engineering Record)  
 **Date:** 17 December 2026  
 **Project:** NexusOS / WavelengthScript (`https://wnsp.io`)  

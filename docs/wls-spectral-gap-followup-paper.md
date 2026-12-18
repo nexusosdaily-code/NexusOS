@@ -1,5 +1,9 @@
 # From Scientific Prior Art to Self-Verifying WavelengthScript Software: Scientist-by-Scientist Innovation Lineage, Realization of the First Zenodo Roadmap, and Wave-Native Software Architecture
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25362862.svg)](https://doi.org/10.5281/zenodo.25362862)
+
+> **Continues Preprint 1 (16 December 2026):** [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25299578.svg)](https://doi.org/10.5281/zenodo.25299578) · [Read Preprint 1 (`docs/wls-spectral-gap-comparative-paper.md`)](./wls-spectral-gap-comparative-paper.md) · [Read Foundation Paper (`docs/wls-spectral-gap-v1-paper.md`)](./wls-spectral-gap-v1-paper.md) · [Scientific Attribution Disclosure](./scientific-attribution-and-prior-art-disclosure.md)
+
 **Document type:** Technical Follow-Up Preprint / Engineering Paper (not externally peer-reviewed)  
 **Date:** 18 December 2026  
 **DOI:** [10.5281/zenodo.25362862](https://doi.org/10.5281/zenodo.25362862)  

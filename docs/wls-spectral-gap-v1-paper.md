@@ -4,6 +4,12 @@
 > **License:** GNU Affero General Public License v3.0 or later (`AGPL-3.0-or-later`, see root `LICENSE`). Copyright (C) 2026 Te Rata Pou / NexusOS.
 # Exact 51-Dimensional Spectral-Gap State-Space Encoding in IEEE-754 Binary64: Architecture, Orthogonal Subspaces, and Integration with Post-Quantum Protocols
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25299578.svg)](https://doi.org/10.5281/zenodo.25299578) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25362862.svg)](https://doi.org/10.5281/zenodo.25362862)
+
+> **Published Series Navigation:** This 13 Dec 2026 foundation paper is followed by two archived Zenodo preprints:
+> 1. **Comparative Architecture & Five-Layer Stack (16 Dec 2026):** [Zenodo DOI `10.5281/zenodo.25299578`](https://doi.org/10.5281/zenodo.25299578) · [Read in-repo (`docs/wls-spectral-gap-comparative-paper.md`)](./wls-spectral-gap-comparative-paper.md)
+> 2. **Follow-Up Engineering Realization & WLS-Native Self-Verification (18 Dec 2026):** [Zenodo DOI `10.5281/zenodo.25362862`](https://doi.org/10.5281/zenodo.25362862) · [Read in-repo (`docs/wls-spectral-gap-followup-paper.md`)](./wls-spectral-gap-followup-paper.md) · [Scientific Attribution Disclosure](./scientific-attribution-and-prior-art-disclosure.md)
+
 **Document type:** Technical Preprint / Engineering Paper (not externally peer-reviewed)  
 **Date:** 13 December 2026  
 **Project:** NexusOS / WavelengthScript (`wnsp.io`)  

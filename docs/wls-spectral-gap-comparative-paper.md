@@ -1,5 +1,11 @@
 # Comparative Analysis of Exact Visible-Spectrum IEEE-754 State-Space Encoding and WavelengthScript Against Prior Work in Floating-Point Packing, Error-Correcting Codes, and Multi-Dimensional Photonics
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25299578.svg)](https://doi.org/10.5281/zenodo.25299578)
+
+> **Follow-Up Paper Now Published (18 December 2026):** [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25362862.svg)](https://doi.org/10.5281/zenodo.25362862)  
+> See how this paper's roadmap was engineered into self-verifying WavelengthScript software (`WLS_SPECTRAL_PHYSICS/1`, default-enforced `WLS_SPECTRAL_LANE_CHECK/1`, zero-foreign-dependency `WLS_SPECTRAL_GAP_SELF_VERIFIER/1` on `/wnsp-vm`, zero-copy `Float64Array`/`GF(2^41)` optimization, and negotiated over-the-wire `GF(2^41)` P2P recovery):  
+> **[Read the Follow-Up Scientific Paper (`docs/wls-spectral-gap-followup-paper.md`)](./wls-spectral-gap-followup-paper.md)** · **[Zenodo Record `10.5281/zenodo.25362862`](https://doi.org/10.5281/zenodo.25362862)** · **[Scientific Attribution Disclosure](./scientific-attribution-and-prior-art-disclosure.md)**
+
 **Document type:** Technical Preprint / Comparative Engineering Paper (not externally peer-reviewed)  
 **Date:** 16 December 2026  
 **DOI:** [10.5281/zenodo.25299578](https://doi.org/10.5281/zenodo.25299578)  
