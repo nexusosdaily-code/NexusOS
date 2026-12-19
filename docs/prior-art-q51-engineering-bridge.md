@@ -25,6 +25,41 @@ However, now that we have built and verified our deterministic software foundati
 
 ---
 
+## Complete 39-of-39 Prior-Art Software-Engineering Accounting
+
+Across all 39 numbered disclosures in `PRIOR_ART.md` (`PRIOR_ART_CLAIMS`), **18 were already integrated in running NexusOS / WavelengthScript software** and **21 are newly reinstituted below** (`10 + 8 + 21 = 39 / 39`):
+
+### Already Directly Built & Running in Software (10 of 39)
+| Claim | Title | Running Software Realization |
+|---|---|---|
+| **#5** | Compression Mass Equation `Λ = hf/c²` | `server/physics.ts` & `shared/wls-spectral-physics.ts` (strictly relativistic energy-equivalent mass, `m₀ = 0`) |
+| **#10** | Universal Address Theorem `∀ Λ : ∃! Ψ` | Deterministic addressing in `shared/wnsp-model.ts` & `shared/wls-spectral-gap-tuples.ts` |
+| **#13** | Bidirectional Propagation (`N_DIR = 2`) | Orthogonal propagation direction coordinate (`+k̂ / −k̂`) in `shared/wnsp-model.ts` & `WLS_SPECTRAL_GAP_TUPLES/1` |
+| **#19** | WNSP-CE v1.0 (Character Encoding) | `shared/wnsp-model.ts` & `WLS_SPECTRAL_GAP/1` |
+| **#20** | WNSP-SE v1.0 (Spectral Encoding → Ψ) | `shared/wnsp-model.ts` |
+| **#21** | WNSP-URI v1.0 (`wnsp://Ψ(...)`) | Deterministic URI addressing across NexusOS |
+| **#22** | Physics-Based Fee Calculation | `server/physics.ts` (`REF_NM = 560` normalized fee multiplier) |
+| **#23** | WavelengthScript (`WLS-CORE/1` & `WLS-CORE-GAP/1`) | Parser, static lane checker, runtime, and WLS-native self-verifier |
+| **#24** | WNSP VM (Ψ channels as spectral registers) | `artifacts/nexusos/src/pages/wnsp-vm.tsx` & `shared/wls-core-runtime.ts` |
+| **#25** | WASCII v2.0 (Wave Density Spectral Vector) | `wasciiEncode()` & spectral search |
+
+### Already Integrated as Deterministic Software Guards, Constants & Indexing (8 of 39)
+| Claim | Title | Running Software Realization |
+|---|---|---|
+| **#1** | Ghost Nodes | `_stepAwayFromGhostNode` reserved-channel guard in `server/physics.ts` |
+| **#4** | WNSP Resonant Hypersurface Lattice | Discrete coordinate lattice in `shared/wnsp-model.ts` |
+| **#6** | Element Formation `ΔE = hf₀(2ⁿ² − 2ⁿ¹)` | Lossless power-of-two octave scaling (`±40` octaves) in `shared/wls-spectral-physics.ts` |
+| **#7** | Octave Index `n = log₂(mc²/E₀)` | Deterministic octave-band indexing in `shared/wls-spectral-physics.ts` |
+| **#8** | Universal Seed Frequency `f₀` (`555 THz`) | `REFERENCE_ANCHOR_HZ = 555e12` in `shared/wls-spectral-physics.ts` & `server/physics.ts` |
+| **#15** | WGM Resonance = Walter Russell 8-Tone Octave | Symmetric 8-tone × 16-bin (`128`-bin) software indexing convention (`russellHarmonic`) |
+| **#16** | Flerovium (`Z=114`) as SYSTEM Band Boundary | Authority-band boundary threshold in `server/physics.ts` |
+| **#17** | OAM Null-Core Radius as Authority Metric | Deterministic OAM authority-band indexing in `server/physics.ts` |
+
+### Newly Reinstituted for Sequential Pure-WLS/TS Development (21 of 39)
+Covered item-by-item in Sections 1 and 2 below (`#2, #3, #9, #11, #12, #14, #18, #26–#39`), sequenced into Phases 1–6.
+
+---
+
 ## 1. Bogoliubov, Coherent & Squeezed States (`#33, #34, #35, #36, #38, #39`) — First Cross-Referenced
 
 | Claim(s) | Mathematical Mechanism | Engineered WLS / `Q51` Software Innovation | Target NexusOS Subsystem |

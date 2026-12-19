@@ -2,7 +2,7 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25299578.svg)](https://doi.org/10.5281/zenodo.25299578) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25362862.svg)](https://doi.org/10.5281/zenodo.25362862)
 
-**Published Zenodo Preprints:** [Paper 1 — Comparative Architecture (`10.5281/zenodo.25299578`)](docs/wls-spectral-gap-comparative-paper.md) · [Paper 2 — Follow-Up Engineering Realization (`10.5281/zenodo.25362862`)](docs/wls-spectral-gap-followup-paper.md) · [Scientific Attribution Disclosure](docs/scientific-attribution-and-prior-art-disclosure.md) · **[Q51 Prior-Art Engineering Bridge (21 Reinstituted Claims)](docs/prior-art-q51-engineering-bridge.md)**
+**Published Zenodo Preprints:** [Paper 1 — Comparative Architecture (`10.5281/zenodo.25299578`)](docs/wls-spectral-gap-comparative-paper.md) · [Paper 2 — Follow-Up Engineering Realization (`10.5281/zenodo.25362862`)](docs/wls-spectral-gap-followup-paper.md) · [Scientific Attribution Disclosure](docs/scientific-attribution-and-prior-art-disclosure.md) · **[Q51 Prior-Art Engineering Bridge — 39 of 39 (18 Already Integrated + 21 Reinstituted)](docs/prior-art-q51-engineering-bridge.md)**
 
 **New to WavelengthScript?** Start with **[WavelengthScript for Dummies](docs/wavelengthscript-for-dummies.md)** — a 2-minute plain-English guide beginning with *"a wavelength is a word of 51 bits."*
 
@@ -52,7 +52,7 @@ Open **[wls-verify.live](https://wls-verify.live)** (static, zero-cookie indepen
 | **Layer 5: Time & Channel Calibration** | [`shared/wls-spectral-channel.ts`](shared/wls-spectral-channel.ts) | Orthogonal `t` slots (replay/TTL guard, deskewing) + opt-in `(T, P, v)` drift compensation & adaptive RS parity |
 | **Comparative Preprint & Prior Art** | [`docs/wls-spectral-gap-comparative-paper.md`](docs/wls-spectral-gap-comparative-paper.md) · [DOI](https://doi.org/10.5281/zenodo.25299578) | Full cross-reference crediting Gudeman, Pall/SpiderMonkey/JSC, Melançon/Serrano/Feeley, Heßeling, Huang/Willner et al., Zou/Pang et al., Hamming, Reed & Solomon, Sharma/Wu/Dalal |
 | **Core Bijection Preprint & Tuple Spec** | [`docs/wls-spectral-gap-v1-paper.md`](docs/wls-spectral-gap-v1-paper.md), [`docs/wls-spectral-gap-tuples-spec.md`](docs/wls-spectral-gap-tuples-spec.md) | Theorem 1 proof, fail-closed rules, and frozen golden-vector contract |
-| **Q51 Prior-Art Engineering Bridge (21 Claims)** | [`docs/prior-art-q51-engineering-bridge.md`](docs/prior-art-q51-engineering-bridge.md) | Transparent software-engineering roadmap reinstituting 21 previously theoretical prior-art disclosures (#2, #3, #9, #11, #12, #14, #18, #26–#39) as pure-WLS/TS algorithms on Q51 (zero foreign languages; frozen assets & cryptography untouched) |
+| **Q51 Prior-Art Engineering Bridge (39 of 39)** | [`docs/prior-art-q51-engineering-bridge.md`](docs/prior-art-q51-engineering-bridge.md) | Complete 39-of-39 software-engineering accounting: 18 already integrated in running code + 21 reinstituted (#2, #3, #9, #11, #12, #14, #18, #26–#39) as pure-WLS/TS algorithms on Q51 (zero foreign languages; frozen assets & cryptography untouched) |
 
 ### Explicit Engineering & Security Boundaries
 
