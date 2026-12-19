@@ -56,6 +56,8 @@ Open **[wls-verify.live](https://wls-verify.live)** (static, zero-cookie indepen
 
 ### Complete 39-of-39 Prior-Art & Q51 Software Integrations (Built & Verified)
 
+> **Why `WLS-CORE-GAP/1` was the keystone:** Answering *"what is between the 3.125 nm?"* with an exact 51-bit uniform IEEE-754 coordinate space (`Q51`) gave us the deterministic software substrate that unlocked all 21 previously theoretical prior-art claims — once `WLS-CORE-GAP/1` existed, every capability below followed cleanly on top of it in pure WavelengthScript / TypeScript.
+
 All **39 of 39** numbered disclosures in `PRIOR_ART.md` are now realized as pure WavelengthScript / TypeScript software mechanisms running on standard silicon CPUs (zero foreign languages inside WavelengthScript; audited cryptography and frozen assets untouched). **18 claims** (`#1, #4–#8, #10, #13, #15–#17, #19–#25`) form our core spectral addressing, physics accounting, and VM foundation, and **all 21 reinstituted claims** (`#2, #3, #9, #11, #12, #14, #18, #26–#39`) are now engineered and verified across six sequential phases:
 
 | Phase & Claims | Engineered Software Integration | Primary Modules | How It Advances Our Code |
