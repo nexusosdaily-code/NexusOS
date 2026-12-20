@@ -1,8 +1,8 @@
 # NexusOS — Wavelength Operating System
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25299578.svg)](https://doi.org/10.5281/zenodo.25299578) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25362862.svg)](https://doi.org/10.5281/zenodo.25362862)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25299578.svg)](https://doi.org/10.5281/zenodo.25299578) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25362862.svg)](https://doi.org/10.5281/zenodo.25362862) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25449294.svg)](https://doi.org/10.5281/zenodo.25449294)
 
-**Published Zenodo Preprints:** [Paper 1 — Comparative Architecture (`10.5281/zenodo.25299578`)](docs/wls-spectral-gap-comparative-paper.md) · [Paper 2 — Follow-Up Engineering Realization (`10.5281/zenodo.25362862`)](docs/wls-spectral-gap-followup-paper.md) · [Scientific Attribution Disclosure](docs/scientific-attribution-and-prior-art-disclosure.md) · **[Q51 Prior-Art Engineering Bridge — 39 of 39 (18 Already Integrated + 21 Reinstituted)](docs/prior-art-q51-engineering-bridge.md)**
+**Published Zenodo Preprints:** [Paper 1 — Comparative Architecture (`10.5281/zenodo.25299578`)](docs/wls-spectral-gap-comparative-paper.md) · [Paper 2 — Follow-Up Engineering Realization (`10.5281/zenodo.25362862`)](docs/wls-spectral-gap-followup-paper.md) · **[Monograph — WavelengthScript Language Engineering (`10.5281/zenodo.25449294`)](docs/thesis/README.md)** · [Scientific Attribution Disclosure](docs/scientific-attribution-and-prior-art-disclosure.md) · **[Q51 Prior-Art Engineering Bridge — 39 of 39 (18 Already Integrated + 21 Reinstituted)](docs/prior-art-q51-engineering-bridge.md)**
 
 **New to WavelengthScript?** Start with **[WavelengthScript for Dummies](docs/wavelengthscript-for-dummies.md)** — a 2-minute plain-English guide beginning with *"a wavelength is a word of 51 bits."*
 
