@@ -1,0 +1,13 @@
+# Full Radiona ULX3S (Lattice ECP5) Synthesis Script (Core + UART + LEDs)
+read_verilog hardware/q51-fpga/rtl/q51_bijection_codec.v
+read_verilog hardware/q51-fpga/rtl/q51_hamming47.v
+read_verilog hardware/q51-fpga/rtl/q51_bch47.v
+read_verilog hardware/q51-fpga/rtl/q51_two_mode_mixer.v
+read_verilog hardware/q51-fpga/rtl/q51_fpga_core.v
+read_verilog hardware/q51-fpga/rtl/q51_uart_rx.v
+read_verilog hardware/q51-fpga/rtl/q51_uart_tx.v
+read_verilog hardware/q51-fpga/rtl/q51_ulx3s_top.v
+
+synth_ecp5 -top q51_ulx3s_top -json /tmp/q51_ulx3s_top.json
+check -assert
+stat

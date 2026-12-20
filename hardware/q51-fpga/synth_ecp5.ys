@@ -1,0 +1,15 @@
+# Gate 2: Open-Source Lattice ECP5 Synthesis Script (Target: Radiona ULX3S)
+read_verilog hardware/q51-fpga/rtl/q51_bijection_codec.v
+read_verilog hardware/q51-fpga/rtl/q51_hamming47.v
+read_verilog hardware/q51-fpga/rtl/q51_bch47.v
+read_verilog hardware/q51-fpga/rtl/q51_two_mode_mixer.v
+read_verilog hardware/q51-fpga/rtl/q51_fpga_core.v
+
+# Synthesize directly to Lattice ECP5 primitives (LUT4, TRELLIS_FF, DP16KD BRAM, MULT18X18D DSP)
+synth_ecp5 -top q51_fpga_core
+
+# Check for combinational loops / inferred latches / undriven nets
+check -assert
+
+# Report exact Lattice ECP5 resource usage
+stat
