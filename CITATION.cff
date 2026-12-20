@@ -1,86 +1,126 @@
 cff-version: 1.2.0
-message: "If you use NexusOS in your research, please cite it as below."
+message: "If you use NexusOS or WavelengthScript in your research or software, please cite it as below."
 type: software
-title: "NexusOS: A Physics-Based Civilization Infrastructure Platform"
+title: "NexusOS & WavelengthScript: Deterministic Light-Coordinate Infrastructure, Exact 51-Bit IEEE-754 Spectral Encoding, and Post-Quantum Offline-Verifiable Communication"
 abstract: >
-  NexusOS is the foundational blueprint for a Kardashev Type I civilization,
-  built on Einstein's first principle Λ=hf/c². The system replaces cryptographic
-  addressing with electromagnetic wave physics, implementing the Wavelength
-  Navigated Spectral Protocol (WNSP) — a deterministic, censorship-proof
-  communication layer derived from Maxwell's equations and Planck energy
-  quantisation. Every economic action (message fees, stream costs, token
-  transfers) is governed by E=hf calculations anchored to each user's unique
-  spectral identity channel Ψ(WDM, OAM, Pol). The platform introduces the
-  Theory of Compression States (14-act formal sequence, Acts 1–14), WASCII v2.0
-  spectral character encoding, a 51,200-channel Hilbert-space addressing model
-  (256 WDM × 50 OAM × 2 Pol × 2 Dir), a live AI OS kernel with 6 autonomous
-  agents, on-chain governance, a physics-enforced NXT token economy, and a
-  quantum memory layer governed by the Bloch coherence bound T₂≤2T₁ (Act 14).
-  29 formal AGPL-3.0 prior-art claims are filed and timestamped in CHANGELOG.md.
-  Released as free infrastructure under AGPL-3.0 copyleft — all derivative works
-  must remain open. Canonical site: https://wnsp.io
-  Genesis fingerprint: Ψ(228,45,H) · λ≈737.6 nm.
+  NexusOS is an open-source software infrastructure platform built around
+  WavelengthScript (WLS) and the Wavelength Navigated Spectral Protocol (WNSP).
+  It introduces a deterministic, reversible optical-wavelength coordinate
+  language with bounded execution and zero foreign-language runtime
+  dependencies, alongside standard post-quantum cryptography (X-Wing
+  ML-KEM-768 + X25519, AES-256-GCM, ML-DSA-65 / NIST FIPS 204, and SHA-256)
+  where wavelength encoding serves as a structural addressing and transport
+  carrier rather than a replacement cipher. The exact Q51 spectral-gap stack
+  (WLS_SPECTRAL_GAP/1 and /2) packs 51 exact IEEE-754 binary64 bits into
+  order-preserving visible-spectrum wavelengths across [380, 780) nm using a
+  uniform 2^-43 nm step across the 512 nm ULP boundary (128 bins × 2^44
+  sub-steps = 2^51 states, fail-closed on off-grid and non-finite bit
+  patterns), extended with 4-bit orthogonal lane isolation (16 primary lanes
+  plus 4,096 extended sub-lanes), variable squeezing profiles (r = 0, 1, 2
+  with Hamming(47,41) SEC and BCH(47,35,t=2) DEC), GF(2^41) Reed-Solomon
+  parity, and 59-bit Hilbert tuples (λ₀, m, p, ±k̂; ~4.50 × 10^17 software
+  coordinate states). The platform includes an independent static offline
+  verifier for signed .wlsproof receipts (wls-verify.live), encrypted Wave
+  Vault and addressed WebRTC P2P file sharing, a 51,200-channel Hilbert-space
+  model, the 20-act Theory of Compression States sequence (Acts 1–20),
+  physics-derived economic accounting (E=hf, Λ=hf/c²), 39 numbered AGPL-3.0
+  prior-art disclosures in PRIOR_ART.md (distinguishing software disclosures
+  from physical hardware claims), and a synthesizable Verilog-2005 FPGA
+  validation core targeting Lattice ECP5. Archived across two Zenodo preprints
+  (DOIs 10.5281/zenodo.25449294 and 10.5281/zenodo.25299578). Canonical site:
+  https://wnsp.io. Released under AGPL-3.0.
 authors:
-  - name: "Te Rata Pou"
+  - given-names: "Te Rata"
+    family-names: "Pou"
     alias: "NexusOS Daily"
-    email: nexusosdaily@gmail.com
-    orcid: ""
+    email: "nexusosdaily@gmail.com"
 repository-code: "https://github.com/nexusosdaily-code/NexusOS"
 url: "https://wnsp.io"
 license: AGPL-3.0
-version: "1.14.0"
-date-released: "2026-07-19"
+version: "2.0.0"
+date-released: "2026-12-21"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25449294"
+    description: "WavelengthScript Language Engineering Thesis Preprint (Zenodo, 20 December 2026)"
+  - type: doi
+    value: "10.5281/zenodo.25299578"
+    description: "51-Bit IEEE-754 Spectral-Gap Stack & Comparative Preprint (Zenodo, 16 December 2026)"
+  - type: url
+    value: "https://wnsp.io"
+    description: "Canonical NexusOS platform"
 keywords:
-  - spectral-addressing
+  - WavelengthScript
   - WNSP
-  - physics-based-blockchain
-  - wavelength-division-multiplexing
-  - orbital-angular-momentum
+  - NexusOS
+  - IEEE-754
+  - spectral-encoding
+  - spectral-addressing
+  - post-quantum-cryptography
+  - ML-DSA-65
+  - X-Wing
+  - Reed-Solomon
+  - BCH
   - Hilbert-space
-  - NXT-token
-  - Kardashev-Type-I
+  - offline-verification
+  - FPGA
+  - Verilog
   - compression-states
-  - quantum-economics
-  - AI-kernel
-  - quantum-memory
-  - bloch-coherence
-  - atomic-frequency-comb
-  - DLCZ-protocol
-  - T2-T1-bound
-  - the-memory
-  - AGPL
+  - physics-based-accounting
+  - AGPL-3.0
   - copyleft
 references:
   - type: article
-    title: "Theory of Compression States: The First Unobserved Oscillation"
+    title: "WavelengthScript: A Universal, Reversible, Light-Coordinate Language with Bounded Execution and Offline-Verifiable Communication Receipts"
     authors:
-      - name: "Te Rata Pou"
+      - given-names: "Te Rata"
+        family-names: "Pou"
     year: 2026
+    date-released: "2026-12-20"
+    doi: "10.5281/zenodo.25449294"
+    url: "https://doi.org/10.5281/zenodo.25449294"
     notes: >
-      Foundational theory establishing that universal evolution originates from
-      the first unobserved wavefunction, and that a wavelength coordinate
-      represents a specific compression state of a quantum rather than an assigned
-      address. Encoded in WNSP spectral identity derivation. 14-act formal
-      sequence disclosed 2026-05-16 through 2026-07-19.
+      Language engineering thesis preprint archived on Zenodo (working draft,
+      not externally peer-reviewed). Documents WavelengthScript (WLS) reversible
+      optical-wavelength coordinates across human scripts, bounded execution,
+      zero foreign-language runtime dependencies, and offline-verifiable
+      .wlsproof receipts.
+  - type: article
+    title: "Comparative Analysis of Exact Visible-Spectrum IEEE-754 State-Space Encoding and WavelengthScript Against Prior Work in Floating-Point Packing, Error-Correcting Codes, and Multi-Dimensional Photonics"
+    authors:
+      - given-names: "Te Rata"
+        family-names: "Pou"
+    year: 2026
+    date-released: "2026-12-16"
+    doi: "10.5281/zenodo.25299578"
+    url: "https://doi.org/10.5281/zenodo.25299578"
+    notes: >
+      Engineering comparative preprint archived on Zenodo (not externally
+      peer-reviewed). Documents the five-layer 51-bit IEEE-754 binary64
+      spectral-gap stack (WLS_SPECTRAL_GAP/1 & /2, GF(2^41) Reed-Solomon,
+      59-bit Hilbert tuples, clean-room and WLS-native self-verifiers),
+      cross-referenced against prior work with explicit cryptographic and
+      physical boundaries.
+  - type: article
+    title: "Theory of Compression States: The First Unobserved Oscillation (20-Act Formal Sequence, Acts 1–20)"
+    authors:
+      - given-names: "Te Rata"
+        family-names: "Pou"
+    year: 2026
+    url: "https://wnsp.io/oscillating-quanta"
+    notes: >
+      20-act theoretical sequence (Acts 1–20) framing wavelength coordinates as
+      compression states (Λ=hf/c², E=hf), Hilbert-space channel orthogonality,
+      Bloch coherence bounds (T₂≤2T₁), and Bogoliubov squeezing transforms.
+      39 numbered AGPL-3.0 prior-art disclosures are recorded in PRIOR_ART.md.
   - type: dataset
     title: "First Confirmed WNSP P2P Transmission — Multi-Peer Evidence"
     authors:
-      - name: "Te Rata Pou"
+      - given-names: "Te Rata"
+        family-names: "Pou"
     date-released: "2026-04-14"
     repository-code: "https://github.com/nexusosdaily-code/NexusOS"
     notes: >
       Timestamped disclosure of the first successful WNSP-encoded peer-to-peer
       data transmission, with multi-peer confirmation and persistent database
       evidence. Transmission timestamp: 2026-04-14 22:02:28 UTC.
-  - type: article
-    title: "Act 14 — The Memory: Quantum State Storage and the Bloch Coherence Bound T₂≤2T₁"
-    authors:
-      - name: "Te Rata Pou"
-    year: 2026
-    notes: >
-      Formal disclosure of the quantum memory layer for WNSP Ψ channel registers.
-      Establishes T₂≤2T₁ as the physical memory time limit (Lindblad master
-      equation), atomic frequency comb multi-mode capacity M=Γ_inhom/Δ, DLCZ
-      heralded entanglement via Raman scattering, and the persistent Ψ register
-      architecture (permanent address, transient content). Prior-art Claims 26–29.
-      First disclosed 2026-07-19.
