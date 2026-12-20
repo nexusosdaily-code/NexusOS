@@ -28,7 +28,8 @@ abstract: >
   from physical hardware claims), and a synthesizable Verilog-2005 FPGA
   validation core targeting Lattice ECP5. Archived across two Zenodo preprints
   (DOIs 10.5281/zenodo.25449294 and 10.5281/zenodo.25299578). Canonical site:
-  https://wnsp.io. Released under AGPL-3.0.
+  https://wnsp.io. Genesis fingerprint: Ψ(228,45,H) · λ≈737.6 nm. Released
+  under AGPL-3.0.
 authors:
   - given-names: "Te Rata"
     family-names: "Pou"
