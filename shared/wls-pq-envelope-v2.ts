@@ -1,4 +1,5 @@
 import { ml_dsa65 } from "@noble/post-quantum/ml-dsa.js";
+import { signMlDsa65, verifyMlDsa65 } from "./wls-ml-dsa-native";
 import { XWing } from "@noble/post-quantum/hybrid.js";
 import { portableCanonical } from "./wls-portable-proof";
 import {
@@ -981,7 +982,7 @@ export async function verifyPqV2EnvelopeOuter(envelope: unknown): Promise<Verifi
   if (expectedId !== envelopeId) throw new WlsPqEnvelopeError("envelopeId does not match the canonical envelope body.");
   let ok = false;
   try {
-    ok = ml_dsa65.verify(fromBase64Url(signature, "signature", ML_DSA65_SIGNATURE_BYTES), pqV2EnvelopeSigningBytes(unsigned), fromHex(senderHex, "senderPublicKey"));
+    ok = await verifyMlDsa65(fromBase64Url(signature, "signature", ML_DSA65_SIGNATURE_BYTES), pqV2EnvelopeSigningBytes(unsigned), fromHex(senderHex, "senderPublicKey"));
   } catch {
     ok = false;
   }
@@ -1081,7 +1082,8 @@ async function sealWithFrameKey(p: {
       createdAt: p.createdAt,
     };
     const envelopeId = await computePqV2EnvelopeId(unsigned);
-    const sig = ml_dsa65.sign(pqV2EnvelopeSigningBytes(unsigned), fromHex(p.sender.secretKey, "secretKey"));
+    const sig = await signMlDsa65(pqV2EnvelopeSigningBytes(unsigned), fromHex(p.sender.publicKeyHex, "publicKey"),
+      () => fromHex(p.sender.secretKey, "secretKey"));
     return { ...unsigned, envelopeId, signature: toBase64Url(sig) };
   } finally {
     wipeBytes(hKeyBytes);

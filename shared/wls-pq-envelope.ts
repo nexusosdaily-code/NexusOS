@@ -1,4 +1,5 @@
 import { ml_dsa65 } from "@noble/post-quantum/ml-dsa.js";
+import { signMlDsa65, verifyMlDsa65 } from "./wls-ml-dsa-native";
 import { ml_kem768 } from "@noble/post-quantum/ml-kem.js";
 import { portableCanonical, portableDigest } from "./wls-portable-proof";
 import {
@@ -1189,7 +1190,7 @@ export async function verifyPqEnvelopeOuter(envelope: unknown): Promise<Verified
 
   let validSig = false;
   try {
-    validSig = ml_dsa65.verify(
+    validSig = await verifyMlDsa65(
       fromHex(signature, "signature"),
       pqEnvelopeSigningBytes(unsigned),
       fromHex(unsigned.senderPublicKey, "senderPublicKey"),
@@ -1323,7 +1324,8 @@ async function sealEnvelopeWithFrameKey(params: {
     };
 
     const envelopeId = await computePqEnvelopeId(unsigned);
-    const sigBytes = ml_dsa65.sign(pqEnvelopeSigningBytes(unsigned), fromHex(params.sender.secretKey, "secretKey"));
+    const sigBytes = await signMlDsa65(pqEnvelopeSigningBytes(unsigned), fromHex(params.sender.publicKey, "publicKey"),
+      () => fromHex(params.sender.secretKey, "secretKey"));
 
     return {
       ...unsigned,

@@ -18,6 +18,7 @@ import {
   WLS_PQ_ENVELOPE_SCHEMA,
   WLS_PQ_KEM_SCHEME,
   generatePqDeviceIdentity,
+  ML_KEM768_SEED_BYTES,
   generatePqSessionPrekey,
   toPqPublicBundle,
   type PqDeviceIdentity,
@@ -37,6 +38,7 @@ import {
   type PqV2SessionPrekey,
   type PqV2SignedPrekeyPublic,
 } from "@shared/wls-pq-envelope-v2";
+import { registerNativeMlDsa65Signer } from "@shared/wls-ml-dsa-native";
 import { wipeP2PPqSecrets } from "@shared/p2p-pq-framing";
 import { P2P_CONTENT_CHANNELS_VERSION, type P2PContentChannelMode } from "@shared/p2p-content-channels";
 import { P2P_ADAPTIVE_FEC_VERSION } from "@shared/p2p-adaptive-telemetry-core";
@@ -91,10 +93,18 @@ export function useP2PFiles() {
   const failureReasons = useRef(new Map<string, string>());
   const ensurePqIdentity = () => {
     if (!pqIdentityPromise.current) {
-      pqIdentityPromise.current = generatePqDeviceIdentity().then(async v1 => ({
-        v1,
-        v2: await attachXWingToIdentity(v1),
-      })).catch(err => {
+      // This identity lives only in memory. Keeping its seed long enough to register
+      // the built-in ML-DSA-65 signer makes per-chunk signing fast where supported.
+      const signingSeed = crypto.getRandomValues(new Uint8Array(32));
+      const kemSeed = crypto.getRandomValues(new Uint8Array(ML_KEM768_SEED_BYTES));
+      pqIdentityPromise.current = generatePqDeviceIdentity({ signingSeed, kemSeed }).then(async v1 => {
+        await registerNativeMlDsa65Signer(
+          Uint8Array.from(v1.publicKey.match(/../g)!, pair => parseInt(pair, 16)), signingSeed);
+        return { v1, v2: await attachXWingToIdentity(v1) };
+      }).finally(() => {
+        signingSeed.fill(0);
+        kemSeed.fill(0);
+      }).catch(err => {
         pqIdentityPromise.current = null;
         throw err;
       });
@@ -198,11 +208,29 @@ export function useP2PFiles() {
         }
       },
       reconnecting: reconnecting => update(id, { reconnecting }),
-      progress: progress => update(id, { status: "transferring", progress, reconnecting: false }),
+      // Both callbacks fire for every 16 KiB chunk. Re-rendering each time competes
+      // with sealing and sending on the main thread, so only visible changes render.
+      progress: progress => {
+        const shown = all.current.get(id);
+        if (shown?.status === "transferring" && !shown.reconnecting
+          && Math.floor(shown.progress) === Math.floor(progress)) return;
+        update(id, { status: "transferring", progress, reconnecting: false });
+      },
       integrity: integrity => update(id, { integrity }),
-      pqState: pqState => update(id, { pq: pqState }),
+      pqState: pqState => {
+        // Reported after every received chunk, usually unchanged.
+        if (JSON.stringify(all.current.get(id)?.pq) === JSON.stringify(pqState)) return;
+        update(id, { pq: pqState });
+      },
       telemetry: telemetry => update(id, { telemetry }),
-      fecState: fec => update(id, { fec }),
+      fecState: fec => {
+        const shown = all.current.get(id)?.fec;
+        if (shown && shown.mode === fec.mode && shown.paritySymbols === fec.paritySymbols
+          && shown.correctedSymbolErrors === fec.correctedSymbolErrors
+          && shown.correctedErasures === fec.correctedErasures
+          && shown.hammingCorrectedBits === fec.hammingCorrectedBits) return;
+        update(id, { fec });
+      },
       notesFinalizing: () => update(id, { notesFinalizing: true }),
       onMessage: (text, meta) => {
         appendNote(id, {
