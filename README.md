@@ -23,7 +23,7 @@ npm install
 npx tsx scripts/wls-spectral-gap-bijection-vectors.ts --check
 ```
 
-### 2. Run the Full 5-Layer Spectral-Gap Test Suite (62 tests, ~3 s)
+### 2. Run the Full 5-Layer Spectral-Gap Test Suite (58 tests, ~3 s)
 
 Exercises `WLS_SPECTRAL_GAP/1`, `WLS_SPECTRAL_GAP/2` (4-bit lane isolation + Hamming(47,41)), zero-copy `Float64Array` frames + Merkle anchors, `GF(2^41)` Reed-Solomon + CIEDE2000 ΔE00 ≥ 15 swatches, 59-bit Hilbert mode tuples, and `WLS_SPECTRAL_CHANNEL/1` (`t` slots + `T, P, v` drift calibration & adaptive parity):
 
