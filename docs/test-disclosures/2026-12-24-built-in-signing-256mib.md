@@ -1,0 +1,22 @@
+# 256 MiB transfer test with built-in ML-DSA-65 signing (2026-12-24)
+
+Source: Replit workspace, not a fresh GitHub copy. Website not published.
+
+## Change
+Per-chunk envelope signing and checking use the browser's built-in ML-DSA-65 where it exists, and @noble/post-quantum everywhere else. Same FIPS 204 signatures, same wire format, same content policy. P2P page identities are held in memory only; their 32-byte seed is used once to load a non-extractable signing key and is then overwritten. Progress screen updates are also reduced.
+
+## Results (test limit and file size unchanged)
+- 256 MiB transfer test: PASSED in 121.7 s (limit 180 s). Previously 363 to 416 s.
+- Whole P2P browser file including that test: 14 of 14 passed.
+- New fallback and rejection tests: 4 of 4 passed.
+- Full suite (npm run test:all, first stage): 19974 passed, 93 SKIPPED, 3 FAILED; 579 test files passed, 3 failed, 5 skipped. The three failures are source-fingerprint record checks (Stage 0 inventory and transaction coverage) that detect the changed files. The record was not refreshed; that needs founder approval.
+- Because of that failure the later steps of test:all did not run in the chain. They were run one by one: all passed, except the type check step, which had already passed separately.
+- Dependency audit: 0 critical, 0 high, 3 moderate. Static analysis: no findings. Privacy data-flow scan: the higher-severity findings are in test files; the 4 findings outside tests are low.
+
+## Limits
+- Only Chromium 159 was measured. Public documentation reports no built-in ML-DSA in Safari (including all iPhone browsers) or released Firefox, so those keep the slower method. No real phones were tested.
+- Browser and server run on one machine in this test; real network speed will differ.
+- Not released to wls-verify.live. A verifier release input changed, so a new verifier build would differ from the pinned release until separately approved.
+- scripts/wls-verifier-release/build.mjs gained one input line in the workspace; that folder is not on GitHub main and is not included here.
+
+Overall status: RED for publishing (3 failing checks and 93 skipped tests).

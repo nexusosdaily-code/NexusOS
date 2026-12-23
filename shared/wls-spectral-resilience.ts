@@ -766,6 +766,16 @@ function validateRsParams(dataLength: number, parityCount: number): void {
 }
 
 /**
+ * Swatches are display metadata that per-chunk transfer encoding never reads, so
+ * they are derived only on first access, from a snapshot of the wavelengths.
+ */
+function lazySwatches(wavelengths: Float64Array): () => readonly PerceptualSpectralSwatch[] {
+  const snapshot = wavelengths.slice();
+  let cached: readonly PerceptualSpectralSwatch[] | undefined;
+  return () => (cached ??= Object.freeze(swatchesForWavelengths(snapshot)));
+}
+
+/**
  * Appends `parityCount` systematic GF(2^41) Reed-Solomon parity wavelengths to
  * a typed `LaneFrame<L>` on the same lane `L`.
  *
@@ -807,13 +817,16 @@ export function encodeReedSolomonFrame<L extends HubActiveLaneId>(
   }
 
   const protectedFrame = fromFloat64Array(frame.laneId, view);
+  const swatches = lazySwatches(view.subarray(0, dataLen));
   return Object.freeze({
     profile: SPECTRAL_RS_PROFILE,
     laneId: frame.laneId,
     dataLength: dataLen,
     parityCount,
     frame: protectedFrame,
-    swatches: Object.freeze(swatchesForWavelengths(view.subarray(0, dataLen))),
+    get swatches() {
+      return swatches();
+    },
   });
 }
 
@@ -878,6 +891,7 @@ export function decodeReedSolomonFrame<L extends HubActiveLaneId>(input: {
   const dataView = new Float64Array(fullView.subarray(0, input.dataLength));
   const recoveredDataFrame = fromFloat64Array(input.laneId, dataView);
   const fullProtectedFrame = fromFloat64Array(input.laneId, fullView);
+  const swatches = lazySwatches(recoveredDataFrame.wavelengths);
 
   return Object.freeze({
     profile: SPECTRAL_RS_PROFILE,
@@ -890,7 +904,9 @@ export function decodeReedSolomonFrame<L extends HubActiveLaneId>(input: {
     correctedSymbolErrors: decoded.correctedSymbolErrors,
     hammingCorrectedBits,
     recoveredIndices: Object.freeze([...decoded.recoveredIndices]),
-    swatches: Object.freeze(swatchesForWavelengths(recoveredDataFrame.wavelengths)),
+    get swatches() {
+      return swatches();
+    },
   });
 }
 

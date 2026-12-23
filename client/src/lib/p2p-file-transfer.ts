@@ -79,6 +79,7 @@ import {
   mirrorHilbertTuple,
   type StandingWaveLatchStats,
 } from "@shared/wls-spectral-gap-tuples";
+import { allowNativeMlDsa65Verifier } from "@shared/wls-ml-dsa-native";
 
 type VerifiedPqReturnReceipt = P2PPqVerifiedReceipt;
 import { openP2PIntegrityWorker } from "./p2p-integrity-worker";
@@ -344,6 +345,14 @@ export class P2PFileConnection {
     if (options.noteOnly && !options.pq) throw new Error("Standalone encrypted notes require a post-quantum session");
     if (!Number.isSafeInteger(options.info.size) || options.info.size < 0 || options.info.size > P2P_MAX_FILE_BYTES ||
         (options.file && options.file.size !== options.info.size)) throw new Error("Invalid source file size");
+    // Frames from this peer may be verified with the runtime's built-in ML-DSA-65.
+    // v1 bundles carry the public key as hex, v2 bundles as base64url.
+    const peerKey = options.pq?.peerBundle.publicKey;
+    if (peerKey) {
+      allowNativeMlDsa65Verifier(pqConfigVersion(options.pq!) === 2
+        ? Uint8Array.from(atob(peerKey.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0))
+        : Uint8Array.from(peerKey.match(/../g) ?? [], pair => parseInt(pair, 16)));
+    }
     this.pc = options.createPeer?.() ?? new RTCPeerConnection({
       iceServers: [{ urls: "stun:stun.l.google.com:19302" }, ...(options.relayIceServers ?? [])],
     });
