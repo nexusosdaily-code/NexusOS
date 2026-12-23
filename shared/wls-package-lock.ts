@@ -1,8 +1,10 @@
 import { CollectionVMError } from "./wls-collection-vm";
 import { compileLibraryProgram, executeLibraryProgram } from "./wls-execution";
-import { LIBRARY_PROGRAM_IDS, requireLibraryProgramId } from "./wls-library-catalogue";
-import { getCollectionProgramSource } from "./wls-library";
-import { resolveCollectionPackage } from "./wls-package";
+import { LIBRARY_PROGRAM_IDS } from "./wls-library-catalogue";
+import { BINARY_PROGRAM_IDS } from "./wls-binary-library-catalogue";
+import { STREAM_PROGRAM_IDS, requireStreamProgramId } from "./wls-binary-stream-library";
+import { createStreamingBinaryExecution, STREAM_BINARY_LIMITS } from "./wls-binary-stream-vm";
+import { resolveCollectionPackage, requirePackageProgramId, getPackageProgramSource } from "./wls-package";
 
 export const COLLECTION_LOCK_PROFILE = "WLS-LOCK/1";
 export const COLLECTION_LOCK_TEXT_LIMIT = 16_384;
@@ -27,7 +29,7 @@ function parseLock(text: string) {
   if (!record(value) || !exactKeys(value, ["profile", "manifestSha256", "package", "dependencies", "programs"]) ||
     value.profile !== COLLECTION_LOCK_PROFILE || !isHash(value.manifestSha256) ||
     !Array.isArray(value.dependencies) || value.dependencies.length !== 1 ||
-    !Array.isArray(value.programs) || !value.programs.length || value.programs.length > LIBRARY_PROGRAM_IDS.length) {
+    !Array.isArray(value.programs) || !value.programs.length || value.programs.length > LIBRARY_PROGRAM_IDS.length + BINARY_PROGRAM_IDS.length + STREAM_PROGRAM_IDS.length) {
     return fail("Unsupported or malformed package lock.");
   }
   const seen = new Set<string>();
@@ -35,7 +37,7 @@ function parseLock(text: string) {
     if (!record(entry) || !exactKeys(entry, ["id", "sha256"]) || !isHash(entry.sha256)) {
       return fail("Malformed locked program.");
     }
-    const id = requireLibraryProgramId(entry.id);
+    const id = requirePackageProgramId(entry.id);
     if (seen.has(id)) fail("Duplicate locked program.");
     seen.add(id);
     return Object.freeze({ id, sha256: entry.sha256 });
@@ -52,7 +54,7 @@ function snapshot(text: string) {
   const manifest = resolveCollectionPackage(text);
   // Capture ALL source strings synchronously, before any hashing await.
   const programs = Object.freeze(manifest.programs.map(id => {
-    const source = getCollectionProgramSource(id);
+    const source = getPackageProgramSource(id);
     compileLibraryProgram(source);
     return Object.freeze({ id, source });
   }));
@@ -115,7 +117,7 @@ export async function getLockedCollectionPackageSources(text: string, lockText: 
 
 /** Return the exact verified snapshot, never look source up again after hashing. */
 export async function getLockedCollectionPackageProgramSource(text: string, lockText: string, program: string) {
-  const id = requireLibraryProgramId(program);
+  const id = requirePackageProgramId(program);
   const programs = await getLockedCollectionPackageSources(text, lockText);
   const selected = programs.find(entry => entry.id === id);
   if (!selected) return fail("Program is not declared by this locked package.");
@@ -127,4 +129,30 @@ export async function executeLockedCollectionPackageProgram(
 ) {
   const source = await getLockedCollectionPackageProgramSource(text, lockText, program);
   return executeLibraryProgram(source, inputs);
+}
+
+/**
+ * Verify the pinned source before admitting a streaming job. No file producer,
+ * network capability or automatic lock regeneration is accepted by this API.
+ */
+export async function createLockedStreamingPackageExecution(
+  text: string, lockText: string, program: string, declarations: Readonly<Record<string, number>>,
+  options: { signal?: AbortSignal } = {},
+) {
+  const id = requireStreamProgramId(program);
+  const signal = options.signal;
+  signal?.throwIfAborted();
+  // Capture data synchronously before the integrity await. Do not invoke getters
+  // or let later caller mutation change the job's admitted byte allowance.
+  if (!declarations || typeof declarations !== "object" ||
+      ![Object.prototype, null].includes(Object.getPrototypeOf(declarations)) ||
+      Reflect.ownKeys(declarations).length !== 1) fail("Exact streaming declarations required.");
+  const descriptor = Object.getOwnPropertyDescriptor(declarations, "input");
+  const size: unknown = descriptor && "value" in descriptor ? descriptor.value : undefined;
+  if (typeof size !== "number" || !Number.isSafeInteger(size) || size < 0 ||
+      size > STREAM_BINARY_LIMITS.totalBytes) return fail("Invalid streaming byte allowance.");
+  const counts = Object.freeze({ input: size });
+  const source = await getLockedCollectionPackageProgramSource(text, lockText, id);
+  signal?.throwIfAborted();
+  return createStreamingBinaryExecution(source, counts, { signal });
 }

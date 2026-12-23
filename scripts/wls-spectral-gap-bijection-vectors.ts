@@ -47,7 +47,7 @@ import {
   packHilbertTupleFrameToBuffer,
 } from "../shared/wls-spectral-gap-tuples";
 import { verifyGoldenBijectionVectors } from "../shared/wls-spectral-gap-clean-verifier";
-import type { WlsPolarisation, WlsPropagationDir } from "../shared/wls-spectral-gap-tuples";
+import type { WlsPolarisation, WlsPropagationDir } from "../shared/wls-pq-envelope";
 
 export const SPECTRAL_GAP_BIJECTION_VECTORS_PATH = fileURLToPath(
   new URL("../docs/wls-spectral-gap-bijection-vectors.json", import.meta.url),

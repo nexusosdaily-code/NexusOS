@@ -1,6 +1,3 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (C) 2026 Te Rata Pou / NexusOS (https://wnsp.io)
-// Licensed under the GNU Affero General Public License v3.0 or later (see LICENSE).
 /**
  * WavelengthScript Spectral-Gap Profile, version 1 (`WLS_SPECTRAL_GAP/1`).
  *
@@ -18,26 +15,7 @@
  * - Not a claim about physical optical channel spacing or hardware capacity.
  */
 import { CE_ENTRIES, CE_STEP_NM, CE_TABLE, NM_MAX, NM_MIN } from "./wnsp-model";
-async function hkdfSha256(
-  ikm: Uint8Array,
-  salt: Uint8Array,
-  info: string | Uint8Array,
-  lengthBytes: number,
-): Promise<Uint8Array> {
-  if (!Number.isSafeInteger(lengthBytes) || lengthBytes < 1 || lengthBytes > 255 * 32) {
-    throw new RangeError("HKDF output length must be between 1 and 8160 bytes.");
-  }
-  const asBuf = (b: Uint8Array): ArrayBuffer =>
-    b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer;
-  const baseKey = await crypto.subtle.importKey("raw", asBuf(ikm), "HKDF", false, ["deriveBits"]);
-  const infoBytes = typeof info === "string" ? new TextEncoder().encode(info) : info;
-  const bits = await crypto.subtle.deriveBits(
-    { name: "HKDF", hash: "SHA-256", salt: asBuf(salt), info: asBuf(infoBytes) },
-    baseKey,
-    lengthBytes * 8,
-  );
-  return new Uint8Array(bits);
-}
+import { hkdfSha256 } from "./wls-pq-envelope";
 
 export const SPECTRAL_GAP_PROFILE = "WLS_SPECTRAL_GAP/1" as const;
 export const SPECTRAL_GAP_BINS = CE_ENTRIES; // 128 (7 bits)

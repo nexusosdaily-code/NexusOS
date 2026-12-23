@@ -30,18 +30,37 @@ function hasPythonInstructionRecord(source: string): boolean {
   return false;
 }
 
+function hasPythonModuleRecord(source: string): boolean {
+  const records = /^\s*@[\d.]+nm\s+(?:IMPORT|DEFINE|CLASS|FIELD|SET|BRANCH|FOR|RETURN|EVAL|BREAK|CONTINUE|PASS)\s+(\{[^\r\n]*\})\s*$/gm;
+  let match: RegExpExecArray | null;
+  while ((match = records.exec(source))) {
+    try {
+      const value = JSON.parse(match[1]);
+      if (value && typeof value === "object" && Number.isSafeInteger(value.line) &&
+          typeof value.op === "string") return true;
+    } catch { /* Selected native compilers handle malformed instruction JSON. */ }
+  }
+  return false;
+}
+
+/** Recognise both current and historical encoding-preview headers. */
+export function isEncodingPreviewSource(source: string): boolean {
+  return /^\s*(?:\/\/\s*)?WLS-ENCODING-PREVIEW\b/m.test(source) ||
+    /^\s*\/\/\s*(?:PYTHON|JAVASCRIPT|TYPESCRIPT|RUST|GO|JAVA|CPP|SOLIDITY|SWIFT|KOTLIN)\s*→\s*WLS\b/m.test(source);
+}
+
 /** Preview text and native Python bytecode are never legacy contract authority. */
 export function assertLegacyExecutionSource(source: string, allowPreview = false): void {
   assertNotCollectionSource(source);
+  if (/^\s*WLS-CORE-LAUNCH\b/m.test(source))
+    throw new UnsupportedExecutionError("Extended WLS source requires the explicit WLS-CORE-LAUNCH/2 profile.");
   if (/^\s*(?:\/\/\s*)?WLS-JS\b/m.test(source) || /^\s*@[\d.]+nm JS_[A-Z_]+\s/m.test(source)) {
     throw new UnsupportedExecutionError("JavaScript bytecode requires the explicit WLS-JS/1 engine.");
   }
-  if (/^\s*(?:\/\/\s*)?WLS-PY\b/m.test(source) || hasPythonInstructionRecord(source)) {
+  if (/^\s*(?:\/\/\s*)?WLS-PY\b/m.test(source) || hasPythonInstructionRecord(source) || hasPythonModuleRecord(source)) {
     throw new UnsupportedExecutionError("Python bytecode requires the explicit WLS-PY/1 engine.");
   }
-  // Also fence historical converter output, which predates the explicit marker.
-  const historicalPreview = /^\s*\/\/\s*(?:PYTHON|JAVASCRIPT|TYPESCRIPT|RUST|GO|JAVA|CPP|SOLIDITY|SWIFT|KOTLIN)\s*→\s*WLS\b/m.test(source);
-  if (!allowPreview && (/^\s*(?:\/\/\s*)?WLS-ENCODING-PREVIEW\b/m.test(source) || historicalPreview)) {
+  if (!allowPreview && isEncodingPreviewSource(source)) {
     throw new UnsupportedExecutionError("Encoding preview is not executable. Use a supported native execution profile.");
   }
 }
@@ -52,6 +71,9 @@ export function assertLegacyExecutionSource(source: string, allowPreview = false
  * Ordinary quoted strings/comments mentioning the profile remain valid.
  */
 export function assertNotCollectionSource(source: string): void {
+  if (/^\s*(?:WLS-BINARY\b|(?:BYTES_(?:HEX|LEN|SLICE)|SHA256(?:_STREAM)?)\s*\[)/m.test(source)) {
+    throw new Error("Binary source requires the explicit WLS-BINARY/1 profile; it cannot use the Python or contract/preview VM.");
+  }
   if (/^\s*(?:WLS-MAP\b|MAP_[A-Z_]+\s*\[)/m.test(source)) {
     throw new Error("Map/Set source requires the explicit WLS-MAP/1 profile; it cannot use the Python or contract/preview VM.");
   }

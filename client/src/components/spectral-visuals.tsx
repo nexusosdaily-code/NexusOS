@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { spectralVisualsRgb } from "@shared/wls-spectral-visuals-rule";
 
 // ── Physics constants ─────────────────────────────────────────────
 const H = 6.626e-34;
@@ -14,16 +15,7 @@ export function charToNm(char: string): number {
 
 // ── Wavelength → RGB ──────────────────────────────────────────────
 export function nmToRgb(nm: number): string {
-  if (!nm) return "rgb(40,44,52)";
-  let r = 0, g = 0, b = 0;
-  if (nm >= 380 && nm < 440) { r = -(nm - 440) / 60; b = 1; }
-  else if (nm >= 440 && nm < 490) { g = (nm - 440) / 50; b = 1; }
-  else if (nm >= 490 && nm < 510) { g = 1; b = -(nm - 510) / 20; }
-  else if (nm >= 510 && nm < 580) { r = (nm - 510) / 70; g = 1; }
-  else if (nm >= 580 && nm < 645) { r = 1; g = -(nm - 645) / 65; }
-  else if (nm >= 645 && nm <= 780) { r = 1; }
-  const boost = 0.85;
-  return `rgb(${Math.round(r * 255 * boost + 255 * (1 - boost) * 0.1)},${Math.round(g * 255 * boost + 255 * (1 - boost) * 0.1)},${Math.round(b * 255 * boost + 255 * (1 - boost) * 0.1)})`;
+  return spectralVisualsRgb(nm);
 }
 
 // ── Scientific notation formatting ───────────────────────────────

@@ -1,39 +1,103 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect, useMemo } from "react";
+import { consumeVmSource, receiveVmTabSource } from "@/lib/vm-source-handoff";
 import { usePageMeta } from "@/hooks/use-page-meta";
+import { useSuppressFloatingTools } from "@/lib/floating-tools-visibility";
 import { Link } from "wouter";
-import { ArrowLeft, Cpu, Play, StepForward, RotateCcw, Zap, Radio, Database, Activity, FlaskConical } from "lucide-react";
+import { ArrowLeft, Cpu, Play, StepForward, RotateCcw, Zap, Radio, Database, Activity, FlaskConical, ShieldCheck, CheckCircle2, XCircle, Copy } from "lucide-react";
 import { RhythmGrid } from "@/components/spectral-visuals";
 import { encodeVMName } from "@shared/wnsp-model";
 import { useToast } from "@/hooks/use-toast";
-import { assertVmSource, assertBrowserInstructions, VM_MAX_CYCLES } from "@shared/vm-security";
+import { assertVmSource, assertLegacyExecutionSource, assertBrowserInstructions, VM_MAX_CYCLES } from "@shared/vm-security";
+import { usesWlsCore } from "@shared/wls-core-parser";
+import { compileWlsCore, WlsCoreExecution, type CoreProgram, type CoreValue } from "@shared/wls-core-runtime";
+import {
+  assertCoreProgramLaneTypes,
+  compileWlsSpectralGap,
+  compileWlsSpectralGapStrict,
+  hasWlsSpectralGapHeader,
+  runWlsSpectralGap,
+  SpectralLaneTypeError,
+  WLS_SPECTRAL_GAP_RUNTIME_PROFILE,
+  WLS_SPECTRAL_LANE_CHECK_PROFILE,
+  WlsSpectralGapHost,
+  type SpectralGapCoreProgram,
+  type SpectralLaneDiagnostic,
+} from "@shared/wls-spectral-gap-runtime";
+import {
+  WLS_SPECTRAL_GAP_SELF_VERIFIER_PROFILE,
+  WLS_SPECTRAL_GAP_SELF_VERIFIER_SOURCE,
+  type WlsStandaloneSelfAuditResult,
+} from "@shared/wls-spectral-gap-self-verifier";
+import { compilePythonWavelength, translatePython, PYTHON_SUBSET_VERSION } from "@shared/wavelength-python";
+import { executePythonWavelength, PythonVMError } from "@shared/wavelength-python-vm";
+import { isPythonModule, compilePythonModule, moduleExports, MODULE_PROFILE } from "@shared/wls-python-module";
+import { runModuleInWorker } from "@/lib/wls-module-runner";
+import { LaunchReviewedBuild } from "@/components/launch-reviewed-build";
+import { WlsChannelLab } from "@/components/wls-channel-lab";
+import { SourceCharacterMapPanel } from "@/components/source-character-map-panel";
+import { EXTENDED_BUILD_PROFILE, extendedBuildSample, hasExtendedBuildHeader, WLS_BUILD_SAMPLE } from "@shared/wls-build-contract";
+import { BuildProfileCapabilityError, prepareBuild } from "@shared/wls-build-launch";
+import { contractAppBand, contractAppColor } from "@shared/wls-contract-app-label-rule";
 
 function nmToColor(nm: number): string {
-  if (nm < 450) return "#8b00ff";
-  if (nm < 495) return "#2563eb";
-  if (nm < 520) return "#06b6d4";
-  if (nm < 565) return "#16a34a";
-  if (nm < 590) return "#ca8a04";
-  if (nm < 625) return "#ea580c";
-  return "#dc2626";
+  return contractAppColor(nm);
 }
 function nmToBand(nm: number): string {
-  if (nm < 450) return "SYSTEM";
-  if (nm < 495) return "AUTH";
-  if (nm < 520) return "STREAM";
-  if (nm < 565) return "LOGIC";
-  if (nm < 590) return "INTERFACE";
-  if (nm < 625) return "EVENT";
-  return "STORAGE";
+  return contractAppBand(nm);
 }
 function ceEncode(name: string): { nm: number; psi: string; band: string } {
   return encodeVMName(name);
 }
 
-interface Ins { off: number; op: number; mnem: string; args: string; nm?: number; ch?: string; cmt: string; gateThreshold?: number; gateHigh?: number; gateLow?: number; qSym?: string; }
+interface Ins { off: number; op: number; mnem: string; args: string; nm?: number; ch?: string; cmt: string; gateThreshold?: number; gateHigh?: number; gateLow?: number; qSym?: string; coreProgram?: CoreProgram; spectralGapProgram?: SpectralGapCoreProgram; pythonSource?: string; moduleSource?: string; }
 
 function compileWLS(src: string): Ins[] {
-  assertVmSource(src);
+  if (hasWlsSpectralGapHeader(src)) {
+    assertVmSource(src);
+    const spectral = compileWlsSpectralGap(src);
+    return spectral.core.code.map((instruction, index) => ({
+      off: index * 8, op: 0x20, mnem: instruction.op,
+      args: JSON.stringify(instruction), cmt: `${WLS_SPECTRAL_GAP_RUNTIME_PROFILE} · source line ${instruction.line}`,
+      ...(index === 0 ? { coreProgram: spectral.core, spectralGapProgram: spectral } : {}),
+    }));
+  }
+  if (src.startsWith("# WLS-PY/1\n") || src.startsWith("# WLS-PY/1\r\n")) {
+    const translated = translatePython(src);
+    return compilePythonWavelength(translated).map((i, index) => ({
+      off: index * 8, op: 0x21, mnem: i.op, args: JSON.stringify(i.args),
+      nm: i.nm, cmt: `WLS-PY/1 · Python line ${i.line}`,
+      ...(index === 0 ? {pythonSource: translated} : {}),
+    }));
+  }
+  if (isPythonModule(src)) {
+    const code = compilePythonModule(src);
+    // Empty modules still have an explicit initialization record.
+    return (code.length ? code : [{ op: "PASS", line: 1 }]).map((i, index) => ({
+      off: index * 8, op: 0x22, mnem: i.op, args: JSON.stringify(i),
+      cmt: `${MODULE_PROFILE} · Python line ${i.line}`,
+      ...(index === 0 ? { moduleSource: src } : {}),
+    }));
+  }
+  const extended = hasExtendedBuildHeader(src);
+  if (!extended) assertVmSource(src);
+  if (src.startsWith(`// ${PYTHON_SUBSET_VERSION} `)) {
+    return compilePythonWavelength(src).map((i, index) => ({
+      off: index * 8, op: 0x21, mnem: i.op, args: JSON.stringify(i.args),
+      nm: i.nm, cmt: `WLS-PY/1 · Python line ${i.line}`,
+      ...(index === 0 ? { pythonSource: src } : {}),
+    }));
+  }
+  if (!extended) assertLegacyExecutionSource(src);
   if (!src.trim()) return [];
+  if (extended || usesWlsCore(src)) {
+    const program = extended ? prepareBuild(EXTENDED_BUILD_PROFILE,src).core! : compileWlsCore(src);
+    assertCoreProgramLaneTypes(program);
+    return program.code.map((instruction, index) => ({
+      off: index * 8, op: 0x20, mnem: instruction.op,
+      args: JSON.stringify(instruction), cmt: `${extended ? EXTENDED_BUILD_PROFILE : "WLS-CORE/1"} · source line ${instruction.line}`,
+      ...(index === 0 ? { coreProgram: program } : {}),
+    }));
+  }
   const ins: Ins[] = [];
   let off = 0;
   function add(op: number, mnem: string, args: string, cmt: string, nm?: number, ch?: string, extra?: Partial<Ins>) {
@@ -44,27 +108,27 @@ function compileWLS(src: string): Ins[] {
     const line = raw.trim();
     if (!line) continue;
     if (line.startsWith("//") || line.startsWith(";") || line.startsWith("#")) continue;
-    const mGate = line.match(/GATE\(load\s*>\s*(\d+)\s*→\s*(\d+\.?\d*)nm\s*:\s*(\d+\.?\d*)nm\)/);
+    const mGate = line.match(/^GATE\(load\s*>\s*(\d+)\s*→\s*(\d+\.?\d*)nm\s*:\s*(\d+\.?\d*)nm\)/);
     if (mGate) {
       const thr = parseInt(mGate[1]); const hi = parseFloat(mGate[2]); const lo = parseFloat(mGate[3]);
       add(0x09, "GATE", `load>${thr} → ${hi}nm : ${lo}nm`, `nonlinear switch · threshold at load=${thr}`, undefined, undefined, { gateThreshold: thr, gateHigh: hi, gateLow: lo });
       continue;
     }
-    const m1 = line.match(/@emit\((\d+\.?\d*)nm,\s*(Ψ\([^)]+\))\)/);
+    const m1 = line.match(/^@emit\((\d+\.?\d*)nm,\s*(Ψ\([^)]+\))\)/);
     if (m1) { add(0x03, "EMIT", `λ=${m1[1]}nm  ${m1[2]}`, `emit on ${nmToBand(parseFloat(m1[1]))} band`, parseFloat(m1[1]), m1[2]); continue; }
-    const m2 = line.match(/tune\((\d+\.?\d*)nm\)/);
+    const m2 = line.match(/^tune\((\d+\.?\d*)nm\)/);
     if (m2) { add(0x01, "TUNE", `λ=${m2[1]}nm`, `receiver → ${nmToBand(parseFloat(m2[1]))} band`, parseFloat(m2[1])); continue; }
     const m3 = line.match(/^agent\s+(\w+)/);
     if (m3) { const e = ceEncode(m3[1]); add(0x0A, "AGENT", `"${m3[1]}"  ${e.psi}`, `AI agent λ=${e.nm}nm`, e.nm, e.psi); continue; }
     const m4 = line.match(/^fn\s+(\w+)/);
     if (m4) { const e = ceEncode(m4[1]); add(0x07, "LABEL", `${m4[1]}  ${e.psi}`, `fn → λ=${e.nm}nm`, e.nm, e.psi); continue; }
-    const m5 = line.match(/node\.register\("([^"]+)"/);
+    const m5 = line.match(/^node\.register\("([^"]+)"/);
     if (m5) { const e = ceEncode(m5[1]); add(0x0A, "AGENT", `"${m5[1]}"  ${e.psi}  PUBLIC`, `spectral network node`, e.nm, e.psi); continue; }
-    const m6 = line.match(/oscillate\(([^)]+)\)/);
+    const m6 = line.match(/^oscillate\(([^)]+)\)/);
     if (m6) { add(0x06, "OCS", m6[1].trim(), "non-blocking wave loop"); continue; }
-    const m7 = line.match(/broadcast\(([^)]+)\)/);
+    const m7 = line.match(/^broadcast\(([^)]+)\)/);
     if (m7) { const e = ceEncode(m7[1].replace(/[^a-zA-Z]/g, "") || "data"); add(0x05, "BROAD", m7[1].trim(), `broadcast λ=${e.nm}nm`, e.nm); continue; }
-    const m8 = line.match(/@(\d+\.?\d*)nm\s+let\s+(\w+)\s*:=/);
+    const m8 = line.match(/^@(\d+\.?\d*)nm\s+let\s+(\w+)\s*:=/);
     if (m8) { add(0x02, "PUSH", `@${m8[1]}nm  "${m8[2]}"`, `bind at λ=${m8[1]}nm`, parseFloat(m8[1])); continue; }
     const m9 = line.match(/^\s*emit\s+(.+)/);
     if (m9) { const e = ceEncode(m9[1].replace(/[^a-zA-Z]/g, "") || "out"); add(0x03, "EMIT", m9[1].trim(), `â† create quantum · λ=${e.nm}nm`, e.nm, undefined, { qSym: "â†" }); continue; }
@@ -92,9 +156,7 @@ function compileWLS(src: string): Ins[] {
     if (line.startsWith("∿")) continue;
     if (line.startsWith("?λ ")) { add(0x08, "JMPZ", line.slice(3).trim(), "photon path branch"); continue; }
     if (line === "}" || line.match(/^end\b/)) { add(0xFE, "RET", "", "scope end — wave collapses"); continue; }
-    const word = line.split(/\s/)[0].replace(/[^a-zA-Z]/g, "") || "op";
-    const e = ceEncode(word);
-    add(0x0B, "EXEC", `@${e.nm}nm`, line.slice(0, 60), e.nm);
+    throw new Error("Unsupported contract instruction; no logging-only EXEC fallback is allowed.");
   }
   add(0xFF, "HALT", "", "wavefunction terminated");
   assertBrowserInstructions(ins);
@@ -102,6 +164,8 @@ function compileWLS(src: string): Ins[] {
 }
 
 interface VMState {
+  core?: WlsCoreExecution;
+  error?: string;
   pc: number;
   registers: { nm: number; name: string; value: string; band: string; fockN: number }[];
   agents: { name: string; nm: number; psi: string; status: "ACTIVE" | "IDLE" }[];
@@ -116,7 +180,57 @@ function freshState(): VMState {
   return { pc: 0, registers: [], agents: [], output: [], tuned: 520, halted: false, cycleCount: 0 };
 }
 
+function extractSelfVerifierAudit(
+  core: WlsCoreExecution | undefined,
+  spectralGapProgram: SpectralGapCoreProgram | undefined,
+): WlsStandaloneSelfAuditResult | null {
+  if (!core || !spectralGapProgram || !core.halted || core.error !== null) return null;
+  if (!core.result || typeof core.result !== "object" || Array.isArray(core.result)) return null;
+  const r = core.result as Record<string, CoreValue>;
+  if (r.profile !== WLS_SPECTRAL_GAP_SELF_VERIFIER_PROFILE) return null;
+  return {
+    profile: WLS_SPECTRAL_GAP_SELF_VERIFIER_PROFILE,
+    runtimeProfile: WLS_SPECTRAL_GAP_RUNTIME_PROFILE,
+    laneCheckProfile: WLS_SPECTRAL_LANE_CHECK_PROFILE,
+    passed: r.passed === true,
+    gridBoundariesOk: r.gridBoundariesOk === true,
+    ulp512TransitionOk: r.ulp512TransitionOk === true,
+    negativeRejectionsOk: r.negativeRejectionsOk === true,
+    laneIsolationOk: r.laneIsolationOk === true,
+    merkleAnchorsOk: r.merkleAnchorsOk === true,
+    tupleBijectionOk: r.tupleBijectionOk === true,
+    merkleRoot: String(r.merkleRoot ?? ""),
+    checksPassed: Number(r.checksPassed ?? 0),
+    checksTotal: Number(r.checksTotal ?? 0),
+    cycleCount: core.cycleCount,
+    staticLaneDiagnostics: spectralGapProgram.laneCheck.diagnostics.length,
+  };
+}
+
 function stepVM(state: VMState, ins: Ins[], channelLoad: number): VMState {
+  if (state.halted) return state;
+  if (state.cycleCount >= VM_MAX_CYCLES) return { ...state, halted: true };
+  if (ins[0]?.pythonSource || ins[0]?.moduleSource) throw new Error("This Python profile uses Run All in its bounded Python engine; single-step is not supported.");
+  if (ins[0]?.coreProgram) {
+    const core = state.core ?? new WlsCoreExecution(
+      ins[0].coreProgram,
+      ins[0].spectralGapProgram ? { capabilities: new WlsSpectralGapHost().capabilities } : undefined,
+    );
+    core.step();
+    const output: VMState["output"] = core.output.map(text => ({ text, type: "sys" }));
+    if (core.halted) output.push({
+      text: core.error ? `Execution failed: ${core.error}` : `Result: ${JSON.stringify(core.result)} · HALT (${core.cycleCount} cycles)`,
+      type: "sys",
+    });
+    return {
+      ...state, core, error: core.error ?? undefined, halted: core.halted,
+      pc: core.pc, cycleCount: core.cycleCount, output,
+      registers: [...core.variables].map(([name, value]) => {
+        const encoded = ceEncode(name);
+        return { name, nm: encoded.nm, band: encoded.band, value: JSON.stringify(value), fockN: typeof value === "string" ? core.channels.get(value) ?? 0 : 0 };
+      }),
+    };
+  }
   if (state.cycleCount >= VM_MAX_CYCLES) return { ...state, halted: true };
   if (state.halted || state.pc >= ins.length) return { ...state, halted: true };
   const i = ins[state.pc];
@@ -218,8 +332,7 @@ function stepVM(state: VMState, ins: Ins[], channelLoad: number): VMState {
       break;
     }
     case 0x0B:
-      s.output.push({ text: `EXEC ${i.args.slice(0, 60)}`, nm: i.nm, type: "sys" });
-      break;
+      throw new Error("Unsupported EXEC instruction; logging is not execution.");
     case 0xFE:
       s.output.push({ text: `RET  [wave collapses — scope end]`, type: "sys" });
       break;
@@ -369,9 +482,13 @@ observe(fee)
 
 ∿ Collapse fee channel to classical value
 collapse(fee)` },
+  { label: "Pure build example", color: "#38bdf8", src: WLS_BUILD_SAMPLE },
+  { label: "Python build example", color: "#38bdf8", src: "# WLS-PY/1\nresult = 2 + 3\nprint(result)" },
+  { label: "Extended build example", color: "#38bdf8", src: extendedBuildSample },
 ];
 
 export default function WnspVMPage() {
+  useSuppressFloatingTools();
   const { toast } = useToast();
   usePageMeta({
     title: "WNSP Virtual Machine — Browser-Native Bytecode Interpreter",
@@ -389,20 +506,111 @@ export default function WnspVMPage() {
   const [running, setRunning] = useState(false);
   const [channelLoad, setChannelLoad] = useState(3);
   const runRef = useRef(false);
+  const runEpoch = useRef(0);
   const outputRef = useRef<HTMLDivElement>(null);
   const isProof = src === COMPUTATION_PROOF_SRC;
+  const [handoffNotice, setHandoffNotice] = useState<{ error: boolean; text: string } | null>(null);
+  const [compileError, setCompileError] = useState<{ message: string; diagnostics?: readonly SpectralLaneDiagnostic[] } | null>(null);
+  const [entryField, setEntryField] = useState("");
+  const [fieldArgs, setFieldArgs] = useState("[]");
+  const [localChannels, setLocalChannels] = useState("{}");
+  const coreProgram = instructions[0]?.coreProgram;
+  const spectralGapProgram = instructions[0]?.spectralGapProgram;
+  const pythonSource = instructions[0]?.pythonSource;
+  const moduleSource = instructions[0]?.moduleSource;
+  const launchProfile = hasExtendedBuildHeader(src) ? EXTENDED_BUILD_PROFILE :
+    src.startsWith("# WLS-PY/1\n") || src.startsWith("# WLS-PY/1\r\n") ? "WLS-PY/1" : "WLS-CORE/1";
+  const launchReview = useMemo(() => {
+    if (!loaded || (!coreProgram && !(pythonSource && launchProfile === "WLS-PY/1"))) return null;
+    try {
+      return { program: prepareBuild(launchProfile, src).program };
+    } catch (error) {
+      return { warning: error instanceof BuildProfileCapabilityError ? error.message :
+        "This program could not be prepared for the effect-free server launch profile." };
+    }
+  }, [coreProgram, pythonSource, loaded, launchProfile, src]);
+  const moduleRun = useRef<ReturnType<typeof runModuleInWorker> | null>(null);
+  const [moduleClock, setModuleClock] = useState("");
+  const [moduleResult, setModuleResult] = useState<Awaited<ReturnType<typeof runModuleInWorker>["promise"]> | null>(null);
+  const moduleEntries = useMemo(() => moduleSource ? moduleExports(compilePythonModule(moduleSource)) : [], [moduleSource]);
+  useEffect(() => () => moduleRun.current?.cancel(), []);
+  function replaceSource(source: string) {
+    moduleRun.current?.cancel(); setModuleResult(null);
+    setModuleClock("");
+    runEpoch.current++;
+    runRef.current = false; setRunning(false);
+    setSrc(source); setLoaded(false); setInstructions([]); setVm(freshState());
+    setHandoffNotice(null); setCompileError(null); setEntryField(""); setFieldArgs("[]"); setLocalChannels("{}");
+  }
+
+  function preparedState(state: VMState): VMState {
+    if (!coreProgram || state.core) return state;
+    if (fieldArgs.length > 65_536 || localChannels.length > 65_536) throw new Error("VM inputs exceed the 64 KB safety limit");
+    const args = JSON.parse(fieldArgs), channels = JSON.parse(localChannels);
+    if (!Array.isArray(args)) throw new Error("Field arguments must be a JSON array");
+    if (!channels || typeof channels !== "object" || Array.isArray(channels) ||
+      Object.values(channels).some(value => typeof value !== "number")) throw new Error("Local channels must be a JSON object of numeric occupations");
+    const core = new WlsCoreExecution(coreProgram, {
+      invocation: entryField ? { name: entryField, args: args as CoreValue[] } : undefined,
+      channels,
+      ...(spectralGapProgram ? { capabilities: new WlsSpectralGapHost().capabilities } : {}),
+    });
+    return { ...state, core, pc: core.pc };
+  }
+
+  useEffect(() => {
+    function acceptSource(source: string) {
+      moduleRun.current?.cancel(); setModuleResult(null);
+      setModuleClock("");
+      runEpoch.current++;
+      runRef.current = false;
+      setRunning(false);
+      setSrc(source);
+      setVm(freshState());
+      setLoaded(false);
+      setInstructions([]);
+      setCompileError(null);
+      setEntryField(""); setFieldArgs("[]"); setLocalChannels("{}");
+      try {
+        const program = compileWLS(source);
+        setInstructions(program);
+        setLoaded(true);
+        setHandoffNotice({ error: false, text: `Program received from the WavelengthScript Compiler and compiled for this VM. ${program[0]?.pythonSource ? "Select Run All to execute the bounded Python profile locally; single-step is not supported for this profile." : "Select Step or Run All to execute locally."} No program has run yet.` });
+      } catch (error) {
+        if (error instanceof SpectralLaneTypeError) {
+          setCompileError({ message: error.message, diagnostics: error.diagnostics });
+        }
+        setHandoffNotice({ error: true, text: `Program received, but it cannot run in this VM: ${(error as Error).message} Encoding previews are not executable programs. Edit the source or return to the Compiler.` });
+      }
+    }
+    const source = consumeVmSource();
+    if (source !== null) acceptSource(source);
+    const dispose = receiveVmTabSource(acceptSource, text => setHandoffNotice({ error: true, text }));
+    return () => { dispose(); runEpoch.current++; runRef.current = false; };
+  }, []);
 
   function loadProgram() {
+    moduleRun.current?.cancel(); setModuleResult(null);
+    setModuleClock("");
+    runEpoch.current++;
     runRef.current = false;
     setRunning(false);
+    setCompileError(null);
     let ins: Ins[];
     try { ins = compileWLS(src); }
     catch (error) {
       setLoaded(false);
+      setInstructions([]);
+      setCompileError(
+        error instanceof SpectralLaneTypeError
+          ? { message: error.message, diagnostics: error.diagnostics }
+          : { message: (error as Error).message },
+      );
       toast({ title: "Compilation stopped", description: (error as Error).message, variant: "destructive" });
       return;
     }
     setInstructions(ins);
+    setEntryField(""); setFieldArgs("[]"); setLocalChannels("{}");
     setVm(freshState());
     setLoaded(true);
     setRunning(false);
@@ -410,8 +618,14 @@ export default function WnspVMPage() {
   }
 
   function step(current?: VMState, ins?: Ins[]) {
-    const s = current ?? vm;
+    let s: VMState;
+    try { s = preparedState(current ?? vm); }
+    catch (error) {
+      toast({ title: "Execution stopped", description: (error as Error).message, variant: "destructive" });
+      return current ?? vm;
+    }
     const i = ins ?? instructions;
+    setHandoffNotice(null);
     const next = stepVM(s, i, channelLoad);
     setVm(next);
     setTimeout(() => outputRef.current?.scrollTo({ top: 99999, behavior: "smooth" }), 50);
@@ -420,24 +634,185 @@ export default function WnspVMPage() {
 
   async function runAll() {
     if (!loaded) return;
+    const epoch = ++runEpoch.current;
+    if (moduleSource) {
+      setHandoffNotice(null); setModuleResult(null); setRunning(true);
+      try {
+        if (fieldArgs.length > 65_536) throw new Error("Arguments exceed 64 KB");
+        const args = JSON.parse(fieldArgs);
+        if (!Array.isArray(args)) throw new Error("Arguments must be a JSON array");
+        const now = moduleClock.trim() === "" ? undefined : Number(moduleClock);
+        if (now !== undefined && (!Number.isFinite(now) || now < 0)) throw new Error("Clock must be non-negative epoch seconds, or empty to deny");
+        moduleRun.current = runModuleInWorker(moduleSource, { invocation: entryField ? { name: entryField, args } : undefined, now });
+        const result = await moduleRun.current.promise;
+        if (epoch !== runEpoch.current) return;
+        setModuleResult(result);
+        setVm({ ...freshState(), pc: instructions.length, halted: true, cycleCount: result.cycles,
+          output: [...result.output.map(text => ({ text, type: "emit" as const })),
+            { text: result.invoked ? `${result.invoked} returned:\n${JSON.stringify(result.result, null, 2)}` : "Module initialized; function bodies were not invoked.",
+              type: "emit" as const },
+            { text: `${MODULE_PROFILE} · HALT (${result.cycles} shared work units)`, type: "sys" }] });
+      } catch (error) {
+        if (epoch !== runEpoch.current) return;
+        setVm({ ...freshState(), halted: true, error: (error as Error).message,
+          output: [{ text: `Execution failed: ${(error as Error).message}`, type: "sys" }] });
+      } finally { if (epoch === runEpoch.current) setRunning(false); }
+      return;
+    }
+    if (pythonSource) {
+      setHandoffNotice(null);
+      try {
+        const result = executePythonWavelength(pythonSource);
+        setVm({
+          ...freshState(), pc: instructions.length, halted: true, cycleCount: result.cycles,
+          registers: Object.entries(result.variables).map(([name, value]) => {
+            const e = ceEncode(name);
+            return { name, nm: e.nm, band: e.band, value: JSON.stringify(value), fockN: 0 };
+          }),
+          output: [...result.output.map(text => ({ text, type: "emit" as const })),
+            { text: `WLS-PY/1 · HALT (${result.cycles} cycles)`, type: "sys" }],
+        });
+      } catch (error) {
+        const diagnostics = error instanceof PythonVMError ? error.diagnostics : undefined;
+        const message = (error as Error).message;
+        setVm({
+          ...freshState(), halted: true, error: message, cycleCount: diagnostics?.cycles ?? 0,
+          output: [...(diagnostics?.output ?? []).map(text => ({ text, type: "emit" as const })),
+            { text: `Execution failed: ${message}`, type: "sys" }],
+        });
+      }
+      runRef.current = false; setRunning(false);
+      return;
+    }
     runRef.current = true;
     setRunning(true);
-    let s = vm;
+    let s: VMState;
+    try { s = preparedState(vm); }
+    catch (error) {
+      setRunning(false); runRef.current = false;
+      toast({ title: "Execution stopped", description: (error as Error).message, variant: "destructive" });
+      return;
+    }
     const i = instructions;
-    while (!s.halted && s.pc < i.length && runRef.current) {
+    setHandoffNotice(null);
+    while (!s.halted && s.pc < i.length && runRef.current && runEpoch.current === epoch) {
       s = stepVM(s, i, channelLoad);
       setVm({ ...s });
       await new Promise(r => setTimeout(r, 60));
     }
-    setRunning(false);
-    runRef.current = false;
+    if (runEpoch.current === epoch) {
+      setRunning(false);
+      runRef.current = false;
+    }
   }
 
   function reset() {
+    moduleRun.current?.cancel(); setModuleResult(null);
+    runEpoch.current++;
     setVm(freshState());
     runRef.current = false;
     setRunning(false);
   }
+
+  function runSelfVerifier() {
+    moduleRun.current?.cancel(); setModuleResult(null);
+    setModuleClock("");
+    runEpoch.current++;
+    runRef.current = false;
+    setRunning(false);
+    setHandoffNotice(null);
+    setCompileError(null);
+    setEntryField(""); setFieldArgs("[]"); setLocalChannels("{}");
+    setSrc(WLS_SPECTRAL_GAP_SELF_VERIFIER_SOURCE);
+    try {
+      assertVmSource(WLS_SPECTRAL_GAP_SELF_VERIFIER_SOURCE);
+      const compiled = compileWlsSpectralGapStrict(WLS_SPECTRAL_GAP_SELF_VERIFIER_SOURCE);
+      const ins: Ins[] = compiled.core.code.map((instruction, index) => ({
+        off: index * 8, op: 0x20, mnem: instruction.op,
+        args: JSON.stringify(instruction), cmt: `${WLS_SPECTRAL_GAP_RUNTIME_PROFILE} · source line ${instruction.line}`,
+        ...(index === 0 ? { coreProgram: compiled.core, spectralGapProgram: compiled } : {}),
+      }));
+      const { vm: core } = runWlsSpectralGap(compiled);
+      const output: VMState["output"] = core.output.map(text => ({ text, type: "sys" }));
+      if (core.halted) {
+        output.push({
+          text: core.error ? `Execution failed: ${core.error}` : `Result: ${JSON.stringify(core.result)} · HALT (${core.cycleCount} cycles)`,
+          type: "sys",
+        });
+      }
+      setInstructions(ins);
+      setLoaded(true);
+      setVm({
+        ...freshState(),
+        core,
+        error: core.error ?? undefined,
+        halted: core.halted,
+        pc: core.pc,
+        cycleCount: core.cycleCount,
+        output,
+        registers: [...core.variables].map(([name, value]) => {
+          const encoded = ceEncode(name);
+          return { name, nm: encoded.nm, band: encoded.band, value: JSON.stringify(value), fockN: typeof value === "string" ? core.channels.get(value) ?? 0 : 0 };
+        }),
+      });
+    } catch (error) {
+      setLoaded(false);
+      setInstructions([]);
+      setVm(freshState());
+      setCompileError(
+        error instanceof SpectralLaneTypeError
+          ? { message: error.message, diagnostics: error.diagnostics }
+          : { message: (error as Error).message },
+      );
+      toast({ title: "Self-verifier stopped", description: (error as Error).message, variant: "destructive" });
+    }
+  }
+
+  const selfVerifierAudit = useMemo(
+    () => extractSelfVerifierAudit(vm.core, spectralGapProgram),
+    [vm.core, vm.halted, vm.error, spectralGapProgram],
+  );
+
+  const auditChecks = selfVerifierAudit
+    ? [
+        {
+          id: "grid-boundaries",
+          label: "Grid boundaries",
+          ok: selfVerifierAudit.gridBoundariesOk,
+          detail: "51-bit IEEE-754 Bins 0 & 127 across [380, 780) nm",
+        },
+        {
+          id: "ulp-512",
+          label: "512 nm ULP transition",
+          ok: selfVerifierAudit.ulp512TransitionOk,
+          detail: "Bin 42 exponent e=8 → e=9 boundary",
+        },
+        {
+          id: "negative-rejections",
+          label: "Negative rejections",
+          ok: selfVerifierAudit.negativeRejectionsOk,
+          detail: "Off-grid, half-ULP, guard-band & non-finite inputs",
+        },
+        {
+          id: "lane-isolation",
+          label: "Lane isolation",
+          ok: selfVerifierAudit.laneIsolationOk,
+          detail: "Orthogonal Lanes 1, 2, 4, 5 & zero-copy slicing",
+        },
+        {
+          id: "merkle-anchors",
+          label: "Merkle anchors",
+          ok: selfVerifierAudit.merkleAnchorsOk,
+          detail: "Deterministic SHA-256 & order-sensitive root",
+        },
+        {
+          id: "tuple-bijection",
+          label: "59-bit tuple & frame",
+          ok: selfVerifierAudit.tupleBijectionOk,
+          detail: "Aux-byte, 59-bit tuple & WLSHT001 frame bijection",
+        },
+      ]
+    : [];
 
   const cur = loaded ? instructions[vm.pc] : null;
   const opcodeColor: Record<string, string> = {
@@ -466,18 +841,126 @@ export default function WnspVMPage() {
         </div>
         <div className="flex items-center gap-2">
           {loaded && !vm.halted && <span className="text-[8px] px-2 py-1 rounded border border-emerald-400/30 text-emerald-400/60">PC: {vm.pc}/{instructions.length}</span>}
-          {vm.halted && <span className="text-[8px] px-2 py-1 rounded border border-amber-400/30 text-amber-400/60">HALTED · {vm.cycleCount} cycles</span>}
+          {vm.halted && <span className="text-[8px] px-2 py-1 rounded border border-amber-400/30 text-amber-400/60">{vm.error ? "FAILED" : "HALTED"} · {vm.cycleCount} cycles</span>}
           {running && <span className="text-[8px] px-2 py-1 rounded border border-cyan-400/30 text-cyan-400/60 animate-pulse">EXECUTING…</span>}
         </div>
       </div>
 
       <div className="flex-1 overflow-hidden flex flex-col p-4 gap-4">
-        {/* Sample picker */}
+        <Link href="/wavelength-lang" className="text-xs text-cyan-300 underline">← WavelengthScript Compiler</Link>
+        <WlsChannelLab />
+        {handoffNotice && <p role={handoffNotice.error ? "alert" : "status"}
+          className={`rounded-lg border p-3 text-sm ${handoffNotice.error ? "border-red-400/40 text-red-200" : "border-cyan-400/30 text-cyan-100"}`}>
+          {handoffNotice.text}
+        </p>}
+        {pythonSource && <p className="text-cyan-200 text-xs p-4" role="note">
+          WLS-PY/1: bounded Python computation. Use Run All; single-step is not supported. No imports, network or wallet access.
+          {" "}For the shared receipt and Verifier workflow, compile the Python build example with its explicit <code># WLS-PY/1</code> source header.
+          Translated compiler output remains local; it is not the original Python source required for a server launch.
+        </p>}
+        {moduleSource && (
+          <section className="rounded-xl border border-cyan-400/30 p-3 space-y-3 text-xs" aria-label="Python module execution">
+            <p className="text-cyan-200"><strong>WLS-PY/2 · Protocol module</strong> — local browser worker, exact integers and binary64 floats. No network, filesystem or wallet authority.</p>
+            <p className="text-white/60">Choose an exported function to execute its body. Selecting Module initializes definitions only. Maximum 500,000 shared work units, 4,096 items per collection, 8 MiB cumulative allocation and a 5-second worker deadline. Single-step is not supported.</p>
+            <div className="grid gap-3 sm:grid-cols-3">
+              <label>Entry point
+                <select data-testid="select-vm-module-entry" value={entryField}
+                  onChange={event => { reset(); setEntryField(event.target.value); }}
+                  className="block w-full bg-black border border-white/30 rounded p-2 mt-1">
+                  <option value="">Module / initialize definitions only</option>
+                  {moduleEntries.map(name => <option key={name} value={name}>{name}</option>)}
+                </select>
+              </label>
+              <label>Arguments · JSON array
+                <textarea data-testid="textarea-vm-module-arguments" value={fieldArgs} maxLength={65_536}
+                  onChange={event => { reset(); setFieldArgs(event.target.value); }}
+                  className="block w-full bg-black border border-white/30 rounded p-2 mt-1" />
+              </label>
+              <label>Optional frozen clock · epoch seconds
+                <input data-testid="input-vm-module-clock" value={moduleClock} placeholder="Empty denies clock access"
+                  onChange={event => { reset(); setModuleClock(event.target.value); }}
+                  className="block w-full bg-black border border-white/30 rounded p-2 mt-1" />
+                <button className="text-cyan-300 underline mt-1" onClick={() => { reset(); setModuleClock(String(Date.now() / 1000)); }}>Use current time for this run</button>
+              </label>
+            </div>
+            <p className="text-white/60">Class.method entries construct the class with its defaults. For custom construction or keyword arguments, add a Python wrapper function. The explicit clock is frozen throughout a run so hashes and frames can be reproduced. Module execution does not transmit packets or validate physical hardware.</p>
+            {running && <button onClick={() => { reset(); setHandoffNotice({ error: false, text: "Module worker cancelled; no result was accepted." }); }} className="border rounded p-2 text-amber-200">Cancel module execution</button>}
+            {moduleResult && <div data-testid="module-execution-result" className="space-y-2">
+              <p>{moduleResult.invoked ? `Executed: ${moduleResult.invoked}` : "Initialized only"} · {moduleResult.cycles} work units · {moduleResult.allocatedBytes} allocated bytes</p>
+              <pre className="overflow-auto max-h-64 whitespace-pre-wrap">{JSON.stringify(moduleResult.result, null, 2)}</pre>
+              <details><summary>Dependency execution evidence</summary><pre className="overflow-auto whitespace-pre-wrap">{JSON.stringify(moduleResult.dependencies, null, 2)}</pre></details>
+            </div>}
+          </section>
+        )}
+        {coreProgram && (
+          <section className="rounded-xl border border-cyan-400/30 p-3 space-y-3 text-xs" aria-label="Structured WLS execution">
+            <p className="text-cyan-200">
+              <strong>{spectralGapProgram ? `${WLS_SPECTRAL_GAP_RUNTIME_PROFILE} · Spectral-gap executable language` : "WLS-CORE/1 · Executable language"}</strong> — bounded local software execution, not a live wallet, on-chain governance or a network connection.
+            </p>
+            {spectralGapProgram && (
+              <p className="text-emerald-300 text-[11px]" data-testid="vm-lane-check-passed">
+                Static lane-brand check passed ({WLS_SPECTRAL_LANE_CHECK_PROFILE} · 0 lane violations). Runtime fail-closed handle checks remain active.
+              </p>
+            )}
+            <p className="text-white/60">Module runs define fields without calling their bodies. To execute a body, choose its name and supply its parameters in order. External service calls require an explicitly connected capability and otherwise fail.</p>
+            <div className="grid gap-3 sm:grid-cols-3">
+              <label>Entry point
+                <select data-testid="select-vm-field" value={entryField}
+                  onChange={event => { setEntryField(event.target.value); reset(); }}
+                  className="block w-full bg-black border border-white/30 rounded p-2 mt-1">
+                  <option value="">Module / top-level statements</option>
+                  {[...coreProgram.fields].map(([name, field]) => <option key={name} value={name}>{name}({field.params.join(", ")})</option>)}
+                </select>
+              </label>
+              <label>Arguments · JSON array
+                <textarea data-testid="textarea-vm-arguments" value={fieldArgs} maxLength={65_536}
+                  onChange={event => { setFieldArgs(event.target.value); reset(); }}
+                  className="block w-full bg-black border border-white/30 rounded p-2 mt-1" />
+              </label>
+              <label>Local channel occupations · JSON object
+                <textarea data-testid="textarea-vm-channels" value={localChannels} maxLength={65_536}
+                  onChange={event => { setLocalChannels(event.target.value); reset(); }}
+                  className="block w-full bg-black border border-white/30 rounded p-2 mt-1" />
+              </label>
+            </div>
+          </section>
+        )}
+        {compileError && (
+          <div role="alert" data-testid="vm-compile-error" className="border border-red-500/40 bg-red-950/20 rounded-xl p-3 space-y-2 text-xs text-red-200">
+            <p className="font-bold">
+              {compileError.diagnostics?.length
+                ? `Compile-time lane check failed (${WLS_SPECTRAL_LANE_CHECK_PROFILE}) — rejected before any VM instruction executed`
+                : "Compilation stopped"}
+            </p>
+            {compileError.diagnostics?.length ? (
+              <ul className="space-y-1 font-mono text-[11px]" data-testid="vm-lane-diagnostics">
+                {compileError.diagnostics.map((d, idx) => (
+                  <li key={`${d.code}-${d.line}-${idx}`}>
+                    <span className="text-amber-300 font-bold">Line {d.line}</span>{" "}
+                    <span className="text-red-300">[{d.code}]</span>{" "}
+                    <span className="text-white/70">({d.operation}):</span> {d.message}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p>{compileError.message}</p>
+            )}
+          </div>
+        )}
+        {vm.error && <p role="alert" className="border border-red-500/40 rounded p-3 text-sm text-red-200">{vm.error}</p>}
+        {/* Sample picker & one-click self-verifier */}
         <div className="flex items-center gap-2 flex-wrap">
+          <button
+            onClick={runSelfVerifier}
+            className="flex items-center gap-1.5 text-[10px] font-bold px-3 py-1.5 rounded-full border border-emerald-400/50 bg-emerald-500/10 text-emerald-300 hover:border-emerald-400/80 hover:bg-emerald-500/20 transition-all"
+            data-testid="button-run-wls-self-verifier"
+          >
+            <ShieldCheck size={12} /> Run WLS Self-Verifier
+          </button>
           <span className="text-white/20 text-[9px] uppercase tracking-widest">Load program:</span>
           {SAMPLES.map(s => (
             <button key={s.label}
-              onClick={() => { setSrc(s.src); setInstructions([]); setVm(freshState()); setLoaded(false); }}
+              onClick={() => replaceSource(s.src)}
               className="text-[9px] px-2.5 py-1 rounded-full border transition-all"
               style={{ borderColor: s.color + "40", color: s.color, background: s.color + "10" }}
               data-testid={`button-sample-${s.label.toLowerCase().replace(/\s+/g, "-")}`}
@@ -485,14 +968,98 @@ export default function WnspVMPage() {
           ))}
         </div>
 
+        {/* Structured WLS-CORE-GAP/1 self-verifier audit output */}
+        {selfVerifierAudit && (
+          <section
+            aria-label="WLS self-verifier audit output"
+            data-testid="wls-self-verifier-audit"
+            className={`rounded-xl border p-3.5 space-y-3 text-xs flex-shrink-0 ${
+              selfVerifierAudit.passed
+                ? "border-emerald-400/40 bg-emerald-950/20"
+                : "border-red-500/40 bg-red-950/20"
+            }`}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
+                <ShieldCheck size={14} className={selfVerifierAudit.passed ? "text-emerald-400" : "text-red-400"} />
+                <span className="font-bold text-white/90">{selfVerifierAudit.profile}</span>
+                <span
+                  data-testid="wls-self-verifier-status"
+                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                    selfVerifierAudit.passed
+                      ? "border-emerald-400/50 bg-emerald-500/15 text-emerald-300"
+                      : "border-red-400/50 bg-red-500/15 text-red-300"
+                  }`}
+                >
+                  {selfVerifierAudit.passed ? "PASS" : "FAIL"} · {selfVerifierAudit.checksPassed}/{selfVerifierAudit.checksTotal} checks
+                </span>
+              </div>
+              <div className="flex items-center gap-2 flex-wrap text-[10px] text-white/60">
+                <span>{selfVerifierAudit.runtimeProfile}</span>
+                <span>·</span>
+                <span>{selfVerifierAudit.laneCheckProfile} ({selfVerifierAudit.staticLaneDiagnostics} violations)</span>
+                <span>·</span>
+                <span>{selfVerifierAudit.cycleCount} cycles</span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+              {auditChecks.map(check => (
+                <div
+                  key={check.id}
+                  data-testid={`audit-check-${check.id}`}
+                  className={`rounded-lg border p-2.5 space-y-1 ${
+                    check.ok
+                      ? "border-emerald-400/30 bg-black/40"
+                      : "border-red-500/40 bg-red-950/30"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-1.5">
+                    <span className="font-bold text-[11px] text-white/90">{check.label}</span>
+                    <span className={`inline-flex items-center gap-1 text-[10px] font-bold ${check.ok ? "text-emerald-300" : "text-red-300"}`}>
+                      {check.ok ? <CheckCircle2 size={11} /> : <XCircle size={11} />}
+                      {check.ok ? "PASS" : "FAIL"}
+                    </span>
+                  </div>
+                  <p className="text-[10px] text-white/55 leading-snug">{check.detail}</p>
+                </div>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 rounded-lg border border-white/10 bg-black/40 px-3 py-2 text-[11px]">
+              <span className="text-white/50 uppercase tracking-wider text-[9px] flex-shrink-0">Merkle root (SHA-256):</span>
+              <code data-testid="wls-self-verifier-merkle-root" className="text-cyan-300 font-mono break-all select-all flex-1">
+                {selfVerifierAudit.merkleRoot}
+              </code>
+              <button
+                type="button"
+                onClick={() => {
+                  navigator.clipboard?.writeText(selfVerifierAudit.merkleRoot).then(
+                    () => toast({ title: "Copied Merkle root", description: selfVerifierAudit.merkleRoot }),
+                    () => toast({ title: "Copy failed", description: "Select the hash text to copy manually.", variant: "destructive" }),
+                  );
+                }}
+                className="inline-flex items-center gap-1 text-[10px] px-2 py-1 rounded border border-white/15 text-white/60 hover:text-white/90 hover:border-white/30 transition-colors flex-shrink-0"
+                data-testid="button-copy-merkle-root"
+              >
+                <Copy size={10} /> Copy
+              </button>
+            </div>
+
+            <p className="text-[10px] text-white/45">
+              Executed locally in {selfVerifierAudit.runtimeProfile} under strict {selfVerifierAudit.laneCheckProfile} with zero foreign-language dependencies. Verifies deterministic software encoding, lane isolation, and structural Merkle anchoring only — not a cryptographic primitive.
+            </p>
+          </section>
+        )}
+
         {/* Computation Proof channel load control */}
         {isProof && (
-          <div className="border border-emerald-400/20 rounded-xl px-4 py-3 flex items-center gap-6 flex-shrink-0" style={{ background: "rgba(16,185,129,0.04)" }}>
+          <div className="border border-emerald-400/20 rounded-xl px-4 py-3 flex flex-wrap items-center gap-3 sm:gap-6 flex-shrink-0" style={{ background: "rgba(16,185,129,0.04)" }}>
             <div className="flex items-center gap-2 flex-shrink-0">
               <FlaskConical size={11} className="text-emerald-400" />
               <span className="text-emerald-400 text-[9px] uppercase tracking-widest font-bold">Computation Proof</span>
             </div>
-            <div className="flex items-center gap-3 flex-1">
+            <div className="flex items-center gap-3 flex-1 min-w-[180px]">
               <span className="text-white/40 text-[9px] flex-shrink-0">Channel Load:</span>
               <input
                 type="range" min={0} max={10} step={1} value={channelLoad}
@@ -507,28 +1074,29 @@ export default function WnspVMPage() {
           </div>
         )}
 
-        <div className="flex-1 overflow-hidden grid grid-cols-5 gap-4 min-h-0">
+        <div className="flex-1 overflow-y-auto lg:overflow-hidden grid grid-cols-1 lg:grid-cols-5 gap-4 min-h-0">
           {/* Left: source + controls */}
-          <div className="col-span-2 flex flex-col gap-3 min-h-0">
-            <div className="border border-white/10 rounded-xl overflow-hidden flex-1 flex flex-col min-h-0" style={{ background: "rgba(255,255,255,0.01)" }}>
-              <div className="px-3 py-2 border-b border-white/5 flex items-center justify-between flex-shrink-0">
+          <div className="lg:col-span-2 flex flex-col gap-3 min-h-0 min-w-0">
+            <div className="border border-white/10 rounded-xl overflow-hidden flex-1 flex flex-col min-h-[200px] lg:min-h-0" style={{ background: "rgba(255,255,255,0.01)" }}>
+              <div className="px-3 py-2 border-b border-white/5 flex flex-wrap items-center justify-between gap-2 flex-shrink-0">
                 <span className="text-white/30 text-[9px] uppercase tracking-widest">WavelengthScript Source</span>
-                <button onClick={loadProgram} className="flex items-center gap-1.5 text-[9px] px-2.5 py-1 rounded-lg border border-violet-400/40 text-violet-400 hover:border-violet-400/70 transition-all">
+                <button onClick={loadProgram} data-testid="button-vm-compile" className="flex items-center gap-1.5 text-[9px] px-2.5 py-1 rounded-lg border border-violet-400/40 text-violet-400 hover:border-violet-400/70 transition-all">
                   <Cpu size={9} /> Compile & Load
                 </button>
               </div>
               <textarea
-                className="flex-1 bg-transparent p-3 text-[10px] text-white/70 outline-none resize-none font-mono leading-relaxed min-h-0"
+                className="flex-1 min-h-[160px] bg-transparent p-3 text-[11px] text-white/80 outline-none resize-none font-mono leading-relaxed lg:min-h-0"
                 value={src}
-                onChange={e => { setSrc(e.target.value); setLoaded(false); }}
+                onChange={e => replaceSource(e.target.value)}
                 spellCheck={false}
                 data-testid="textarea-vm-source"
               />
             </div>
+            <SourceCharacterMapPanel source={src} label="VM source" fileStem="wnsp-vm" testId="vm-character-map" />
 
             {/* Controls */}
-            <div className="flex gap-2">
-              <button onClick={() => step()} disabled={!loaded || vm.halted}
+            <div className="flex flex-wrap gap-2">
+              <button onClick={() => step()} disabled={!loaded || vm.halted || running || !!pythonSource || !!moduleSource}
                 className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-cyan-400/40 text-cyan-400 text-[10px] font-bold hover:border-cyan-400/70 disabled:opacity-30 transition-all"
                 data-testid="button-vm-step">
                 <StepForward size={11} /> Step
@@ -578,7 +1146,7 @@ export default function WnspVMPage() {
                     const col = nmToColor(r.nm);
                     const bars = Math.min(r.fockN, 6);
                     return (
-                      <div key={r.nm} className="flex items-center gap-2 text-[9px]">
+                      <div key={`${r.name}-${r.nm}`} className="flex items-center gap-2 text-[9px]">
                         <div className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: col }} />
                         <span className="font-bold w-14 flex-shrink-0" style={{ color: col }}>{r.nm}nm</span>
                         <span className="text-white/40 flex-shrink-0 w-16 truncate">{r.name}</span>
@@ -618,7 +1186,7 @@ export default function WnspVMPage() {
           </div>
 
           {/* Middle: instruction list */}
-          <div className="col-span-2 flex flex-col min-h-0">
+          <div className="lg:col-span-2 flex flex-col min-h-0 min-w-0">
             <div className="border border-white/10 rounded-xl overflow-hidden flex flex-col min-h-0" style={{ background: "rgba(255,255,255,0.01)" }}>
               <div className="px-3 py-2 border-b border-white/5 flex-shrink-0">
                 <span className="text-white/30 text-[9px] uppercase tracking-widest">Instruction Stream — {instructions.length} instructions</span>
@@ -641,7 +1209,7 @@ export default function WnspVMPage() {
                       <span className="text-white/20 w-8 flex-shrink-0 text-right font-mono">{idx.toString().padStart(3, "0")}</span>
                       {isCurrent && <span className="text-violet-400 flex-shrink-0">▶</span>}
                       <span className={`font-bold flex-shrink-0 w-12 ${isDone ? "opacity-40" : ""}`} style={{ color: col }}>{i.mnem}</span>
-                      <span className="text-white/40 truncate flex-1">{i.args}</span>
+                      <span className="text-white/50 break-all whitespace-pre-wrap flex-1">{i.args}</span>
                       {i.nm && <div className="w-2 h-2 rounded-full flex-shrink-0 mt-0.5" style={{ background: nmToColor(i.nm), opacity: isDone ? 0.3 : 1 }} />}
                       {isHalt && <Zap size={9} className="text-amber-400/50 flex-shrink-0" />}
                       {isGate && !isDone && <FlaskConical size={9} className="text-emerald-400/60 flex-shrink-0" />}
@@ -649,11 +1217,24 @@ export default function WnspVMPage() {
                   );
                 })}
               </div>
+              {launchReview?.warning
+                ? <p className="border-t border-white/10 p-3 text-xs text-amber-200" role="status">
+                    {launchReview.warning} Use Run All to test locally, or compile a Python, Pure or Extended build example for a server receipt.
+                  </p>
+                : launchReview?.program && !entryField && fieldArgs === "[]" && localChannels === "{}"
+                ? <LaunchReviewedBuild snapshot={{ profile:launchProfile, source: src, program: launchReview.program }}
+                    unavailable="Compile a supported effect-free build to launch." />
+                : <p className="border-t border-white/10 p-3 text-xs text-gray-400">
+                    Launch supports original Python source with a # WLS-PY/1 header and pure, top-level WLS-CORE/1 programs without custom inputs.
+                    The explicit WLS-CORE-LAUNCH/2 profile raises the source limit to 128 KiB.
+                    Compile a build example to use the same private receipt → proof → optional public block → WLS Verifier workflow as CE→SE.
+                    Other profiles and custom-input runs remain local; they do not create a server receipt or a replayable proof.
+                  </p>}
             </div>
           </div>
 
           {/* Right: output stream */}
-          <div className="col-span-1 flex flex-col min-h-0">
+          <div className="lg:col-span-1 flex flex-col min-h-0 min-w-0">
             <div className="border border-white/10 rounded-xl overflow-hidden flex flex-col min-h-0" style={{ background: "rgba(255,255,255,0.01)" }}>
               <div className="px-3 py-2 border-b border-white/5 flex items-center justify-between flex-shrink-0">
                 <span className="text-white/30 text-[9px] uppercase tracking-widest">Output Stream</span>

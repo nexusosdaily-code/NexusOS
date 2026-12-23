@@ -10,6 +10,7 @@ import react from "@vitejs/plugin-react";
 import path from "path";
 
 export const alias = {
+  "@workspace/api-client-react": path.resolve(__dirname, "lib", "api-client-react", "src"),
   "@shared": path.resolve(__dirname, "shared"),
   "@": path.resolve(__dirname, "client", "src"),
 };

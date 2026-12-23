@@ -1,5 +1,6 @@
 import { assertBrowserInstructions, VM_MAX_CYCLES, VM_MAX_SOURCE_LENGTH } from "./vm-security";
-import { compilePythonWavelength } from "./wavelength-python";
+import { compilePythonWavelength, validatePythonInstructions } from "./wavelength-python";
+import { encodeBuildProgram } from "./wls-build-contract";
 import { PythonSubsetError, type PyInstruction, type PyValue } from "./wavelength-python-expression";
 
 export interface PythonVMResult extends PythonVMDiagnostics {
@@ -22,7 +23,26 @@ const numeric = (value: PyValue): value is number | boolean =>
 
 /** Identical pure engine in browser and Node. No eval, network, DOM or wallet APIs. */
 export function executePythonWavelength(source: string): PythonVMResult {
-  const code = compilePythonWavelength(source);
+  return executeInstructions(compilePythonWavelength(source));
+}
+
+export const PYTHON_COMPILED_LIMIT = 4 * VM_MAX_SOURCE_LENGTH;
+
+/** Replay exact canonical instructions, not the Python source or a browser approximation. */
+export function executeCompiledPythonWls(program: string) {
+  if (typeof program !== "string" || program.length > PYTHON_COMPILED_LIMIT ||
+      new TextEncoder().encode(program).length > PYTHON_COMPILED_LIMIT) throw new Error("Compiled program is too large");
+  const value = JSON.parse(program);
+  if (value?.profile !== "WLS-PY/1" || !Array.isArray(value?.instructions)) throw new Error("Unsupported compiled program");
+  const instructions = validatePythonInstructions(value.instructions);
+  if (program !== encodeBuildProgram("WLS-PY/1", instructions.map(({op,nm,line,args}) => ({op,nm,line,args}))) ||
+      instructions.length < 2) throw new Error("Compiled program is not canonical");
+  const execution = executeInstructions(instructions);
+  if (execution.trace.at(-1)?.op !== "HALT") throw new Error("Build did not reach HALT");
+  return { cycles: execution.cycles, result: { output: execution.output } };
+}
+
+function executeInstructions(code: PyInstruction[]): PythonVMResult {
   assertBrowserInstructions(code);
   const globals = new Map<string, PyValue>();
   const functions = new Map<string, { start: number; end: number; params: string[]; locals: Set<string> }>();
@@ -144,9 +164,10 @@ export function executePythonWavelength(source: string): PythonVMResult {
           if (stack.length < count) fail(i, "Invalid bytecode: missing call arguments");
           const args = count ? stack.splice(stack.length - count, count) : [];
           if (name === "print") {
-            const text = args.map(display).join(" ");
-            outputSize += text.length + 1;
+            const parts = args.map(display);
+            outputSize += parts.reduce((size, part) => size + part.length, Math.max(1, parts.length));
             if (outputSize > VM_MAX_SOURCE_LENGTH) fail(i, "Output exceeds the safety limit");
+            const text = parts.join(" ");
             output.push(text); stack.push(null); break;
           }
           if (globals.has(name) || localNames?.has(name)) fail(i, `Variable is not a callable function: ${name}`);

@@ -13,6 +13,8 @@ export const SPECTRAL_GAP_PREPRINT = {
   doiUrl: "https://doi.org/10.5281/zenodo.25299578",
   githubPaperUrl:
     "https://github.com/nexusosdaily-code/NexusOS/blob/main/docs/wls-spectral-gap-comparative-paper.md",
+  scientificAttributionUrl:
+    "https://github.com/nexusosdaily-code/NexusOS/blob/main/docs/scientific-attribution-and-prior-art-disclosure.md",
   title:
     "51-Bit IEEE-754 Spectral-Gap Stack & Comparative Preprint",
   paperTitle:
@@ -61,9 +63,9 @@ export const SPECTRAL_GAP_ESTABLISHED_LAYERS: readonly SpectralGapLayerRecord[] 
     layer: "Layer 4 · 59-bit Hilbert tuples & clean-room proof",
     profile: "WLS_SPECTRAL_GAP_TUPLES/1",
     established:
-      "Extends the 51-bit scalar into exact 59-bit fixed-width tuples (λ0, m, p, ±k̂) spanning 2^51 × 200 ≈ 4.50 × 10^17 software coordinate states, backed by frozen IEEE-754 golden vectors and a zero-import clean-room verifier using raw DataView and BigInt rational arithmetic.",
+      "Extends the 51-bit scalar into exact 59-bit fixed-width tuples (λ0, m, p, ±k̂) spanning 2^51 × 200 ≈ 4.50 × 10^17 software coordinate states, backed by frozen IEEE-754 golden vectors, a zero-import clean-room verifier, and the WLS-native self-verifier (WLS_SPECTRAL_GAP_SELF_VERIFIER/1) running inside WLS-CORE-GAP/1.",
     verification:
-      "Zero-import static check and 100% golden-vector agreement verified via scripts/wls-spectral-gap-bijection-vectors.ts --check and server/wls-spectral-gap-bijection.test.ts.",
+      "Zero-import static check, 100% golden-vector agreement in both the clean-room verifier and the WLS-native self-verifier (shared/wls-spectral-gap-self-verifier.ts) verified via scripts/wls-spectral-gap-bijection-vectors.ts --check, server/wls-spectral-gap-bijection.test.ts, and server/wls-spectral-gap-self-verifier.test.ts.",
   },
   {
     layer: "Layer 5 · Temporal framing & medium calibration",
@@ -106,9 +108,23 @@ export const SPECTRAL_GAP_PRIOR_WORK: readonly SpectralGapPriorWorkEntry[] = [
   {
     domain: "Error-correcting codes & color perception",
     researchers:
-      "Richard W. Hamming (1950); Irving S. Reed & Gustave Solomon (1960); Gaurav Sharma, Wencheng Wu & Edul N. Dalal (CIEDE2000, 2005)",
+      "Évariste Galois (finite fields); Richard W. Hamming (1950); Irving S. Reed & Gustave Solomon (1960); Gaurav Sharma, Wencheng Wu & Edul N. Dalal (CIEDE2000, 2005)",
     differentiation:
       "Uses standard finite-field coding and CIEDE2000 without claiming new bounds, aligning GF(2^41) parity directly to the 41-bit lane word and decoupling ΔE00 ≥ 15 human swatches from the exact 51-bit carrier.",
+  },
+  {
+    domain: "Classical & quantum physics foundations",
+    researchers:
+      "James Clerk Maxwell (1865); Max Planck (1900); Albert Einstein (1905); Claude E. Shannon (1948); Nikola Tesla & Walter Russell (historical conceptual inspiration)",
+    differentiation:
+      "Models f=c/λ, E=hf, and relativistic energy-equivalent mass Λ=E/c² (photons have zero rest mass) deterministically in WLS_SPECTRAL_PHYSICS/1; credits Russell's 8-tone octave strictly as a symmetric software indexing convention, not an experimentally proven cosmology.",
+  },
+  {
+    domain: "Post-quantum cryptography & WebRTC transport",
+    researchers:
+      "NIST FIPS 203 (ML-KEM / CRYSTALS-Kyber) & FIPS 204 (ML-DSA / CRYSTALS-Dilithium); Daniel J. Bernstein (X25519); Barbosa et al. (X-Wing); Daemen & Rijmen (AES); McGrew & Viega (GCM); Ralph Merkle (1979); W3C/IETF WebRTC & TURN working groups",
+    differentiation:
+      "Spectral encoding never replaces cryptography: all secrecy, authentication, and Merkle integrity remain 100% anchored to these audited standards, while live WebRTC getStats() telemetry drives adaptive GF(2^41) parity and backpressure pacing.",
   },
 ];
 
@@ -117,6 +133,7 @@ export const SPECTRAL_GAP_BOUNDARIES: readonly string[] = [
   "Encoding is not cryptography: spectral-gap frames, Hamming(47,41), Reed-Solomon, and (T, P, v, t) envelopes provide zero confidentiality or sender authentication. Real security remains 100% delegated to X-Wing (ML-KEM-768 + X25519), AES-256-GCM, ML-DSA-65, and SHA-256.",
   "No free CPU speedup from simulating physics: modeling (T, P, v) on silicon CPUs consumes compute rather than creating free bandwidth; it is justified only when driving concrete software behavior such as adaptive parity, deskewing, or future sensor calibration.",
   "No sensor-free physical proof: software-supplied temperature, pressure, velocity, or time values do not prove physical location or environment unless bound to trusted hardware sensors.",
+  "WavelengthScript is strictly WLS-only: no Python, Rust, WebAssembly, or other foreign-language runtimes or dependencies are imported, invoked, or required inside WavelengthScript.",
   "Preprint status: the Zenodo manuscript (DOI: 10.5281/zenodo.25299578) records verified in-repository engineering and mathematical proofs, not independent external peer review.",
 ];
 
@@ -137,31 +154,31 @@ export const SPECTRAL_GAP_DIRECTIONS: readonly SpectralGapDirectionEntry[] = [
   },
   {
     number: 2,
-    title: "Multi-language clean-room verifiers (Rust / WebAssembly / Python)",
+    title: "WLS-native spectral-gap self-verifier (strictly WLS-only)",
     detail:
-      "Port the zero-import verifier to WebAssembly and native Rust/Python packages so browsers, affordable mobile devices, and independent auditors can verify .wlsproof files and spectral-gap frames without TypeScript.",
-    status: "Proposed engineering track · golden vectors frozen",
+      "Execute canonical WavelengthScript (WLS-CORE-GAP/1) self-verification programs under strict static lane checking to validate 51-bit IEEE-754 packing, 512 nm ULP transitions, lane isolation, Merkle anchors, and frozen golden vectors with zero Python, Rust, or other foreign-language dependencies inside WavelengthScript.",
+    status: "Complete (WLS_SPECTRAL_GAP_SELF_VERIFIER/1 native WLS-CORE-GAP/1 self-verifier passing 100% of frozen golden vectors and negative rejection cases; WavelengthScript strictly WLS-only)",
   },
   {
     number: 3,
-    title: "SIMD / WebAssembly zero-copy frame pipelines",
+    title: "Zero-copy Float64Array frame & GF(2^41) pipeline optimization",
     detail:
-      "Vectorize Hamming(47,41) syndrome checks, GF(2^41) Reed-Solomon decoding, and Merkle hashing over 8-byte-aligned Float64Array buffers to speed up P2P file-chunk verification on everyday mobile hardware.",
-    status: "Proposed performance track · frame layout ready",
+      "Accelerate Hamming(47,41) syndrome checks, GF(2^41) Reed-Solomon encoding and decoding, and contiguous Float64Array Merkle hashing in pure WLS-compatible TypeScript using bit-parallel 32-bit arithmetic, precomputed generator tables, and reusable typed-array scratch buffers — with zero WebAssembly or foreign-language runtimes.",
+    status: "Complete (bit-parallel 32-bit Hamming(47,41), table-accelerated GF(2^41) Reed-Solomon with incremental Chien search, and zero-copy little-endian Float64Array Merkle hashing verified bit-identical to frozen vectors)",
   },
   {
     number: 4,
     title: "Live telemetry-driven adaptive FEC for WebRTC P2P & Wave Vault",
     detail:
       "Connect WLS_SPECTRAL_CHANNEL/1's stress score to measured WebRTC packet-loss, RTT jitter, and TURN-relay telemetry so NexusOS P2P file transfers and Wave Vault syncs automatically adjust parity overhead on real mobile and cross-network links.",
-    status: "Proposed product track · aligns with core P2P sharing",
+    status: "Step 2 complete (live WebRTC getStats() adaptive GF(2^41) parity & dynamic backpressure pacing verified)",
   },
   {
     number: 5,
     title: "Compile-time static lane-brand type checking in WavelengthScript",
     detail:
       "Promote lane brands (such as LaneFrame<1> Messaging vs LaneFrame<5> Financial Receipts) from runtime handle checks into a static WavelengthScript compiler pass that rejects cross-lane misuse before a single VM instruction executes.",
-    status: "Proposed compiler track · runtime enforcement live",
+    status: "Step 3 complete (WLS_SPECTRAL_LANE_CHECK/1 strict compile-time lane checking enforced by default)",
   },
   {
     number: 6,

@@ -2,12 +2,12 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { build } from "esbuild";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { COLLECTION_PROGRAM_FILES, COLLECTION_V0_1_PROGRAM_IDS } from "../shared/wls-library-catalogue";
-import { COLLECTION_PROGRAM_IDS, getCollectionProgramSource } from "../shared/wls-library";
-import { readCollectionProgramSource } from "../shared/wls-library-node";
-import { STRING_COLLECTION_SOURCE } from "../shared/wls-string-collections";
-import { RECIPIENT_COLLECTION_SOURCE } from "../shared/wls-recipient-collections";
-import { COLLECTION_LIMITS, CollectionVMError, compileCollection, executeCollection } from "../shared/wls-collection-vm";
+import { COLLECTION_PROGRAM_FILES, COLLECTION_V0_1_PROGRAM_IDS } from "@shared/wls-library-catalogue";
+import { COLLECTION_PROGRAM_IDS, getCollectionProgramSource } from "@shared/wls-library";
+import { readCollectionProgramSource } from "@shared/wls-library-node";
+import { STRING_COLLECTION_SOURCE } from "@shared/wls-string-collections";
+import { RECIPIENT_COLLECTION_SOURCE } from "@shared/wls-recipient-collections";
+import { COLLECTION_LIMITS, CollectionVMError, compileCollection, executeCollection } from "@shared/wls-collection-vm";
 import { collectionLibraryArtifactURL, renderCollectionLibraryArtifact } from "../scripts/wls-library-artifact";
 
 vi.mock("node:fs/promises", async importOriginal => {

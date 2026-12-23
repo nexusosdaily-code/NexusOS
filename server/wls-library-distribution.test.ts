@@ -914,6 +914,8 @@ describe("relocated WavelengthScript library distributions", () => {
       "wls-library-sources.generated.ts", "wls-collection-vm.ts", "wnsp-model.ts",
       "wls-library-inputs.ts",
       "wls-library-compiler.ts",
+      "wls-binary-compiler.ts",
+      "wls-binary-v2-compiler.ts",
     ]) {
       await cp(path.join(repository, "shared", file), path.join(staging, "shared", file));
     }
@@ -1054,6 +1056,8 @@ console.log(JSON.stringify({ cwd: process.cwd(), ids: COLLECTION_PROGRAM_IDS, po
         "wls-library-sources.generated.ts", "wls-collection-vm.ts", "wnsp-model.ts",
         "wls-library-inputs.ts",
         "wls-library-compiler.ts",
+        "wls-binary-compiler.ts",
+        "wls-binary-v2-compiler.ts",
       ]) {
         await cp(path.join(repository, "shared", file), path.join(sourceDirectory, "shared", file));
       }
@@ -1231,6 +1235,8 @@ console.log(JSON.stringify({
         "wls-library-sources.generated.ts", "wls-collection-vm.ts", "wnsp-model.ts",
         "wls-library-inputs.ts",
         "wls-library-compiler.ts",
+        "wls-binary-compiler.ts",
+        "wls-binary-v2-compiler.ts",
       ]) {
         await cp(path.join(repository, "shared", file), path.join(sourceDirectory, "shared", file));
       }
@@ -1484,6 +1490,8 @@ describe.each([
         "wls-library-sources.generated.ts", "wls-collection-vm.ts", "wnsp-model.ts",
         "wls-library-inputs.ts",
         "wls-library-compiler.ts",
+        "wls-binary-compiler.ts",
+        "wls-binary-v2-compiler.ts",
       ]) {
         await cp(path.join(repository, "shared", file), path.join(sourceDirectory, "shared", file));
       }
@@ -1621,7 +1629,7 @@ describe.each([
       await mkdir(path.join(sourceDirectory, "shared"), { recursive: true });
       await mkdir(bundleDirectory);
       await mkdir(unrelatedCwd);
-      for (const file of ["wls-collection-vm.ts", "wls-library-compiler.ts", "wls-library-inputs.ts", "wls-library-sources.generated.ts", "wnsp-model.ts"]) {
+      for (const file of ["wls-collection-vm.ts", "wls-library-compiler.ts", "wls-binary-compiler.ts", "wls-binary-v2-compiler.ts", "wls-library-inputs.ts", "wls-library-sources.generated.ts", "wnsp-model.ts"]) {
         await cp(path.join(repository, "shared", file), path.join(sourceDirectory, "shared", file));
       }
       await cp(path.join(repository, "shared/wls-library"), path.join(sourceDirectory, "shared/wls-library"), { recursive: true });

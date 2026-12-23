@@ -60,3 +60,7 @@ export const RELATED_WORK = [
 
 export const INTEROPERABILITY_BOUNDARY =
   "A compatible electronic adapter can demonstrate gateway-mediated interoperability without native photonic execution. Native execution and direct optical exchange are separate claims requiring hardware-specific validation. Systems must agree on mapping versions, operation semantics, framing, precision, errors and security—not merely a wavelength label.";
+
+// Keep the eagerly loaded metadata summary separate from the lazy evidence body.
+export const WLS_PROTOCOL_DESCRIPTION =
+  "WLS-PY/2 runs the unchanged WNSP protocol through a validated WLS representation in a browser worker, with explicit inputs and canonical SHA-256. Tested compatibility is bounded, not unrestricted Python or physical photonic execution; historical priority is not established.";

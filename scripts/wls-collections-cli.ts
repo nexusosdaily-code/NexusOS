@@ -28,7 +28,10 @@ const usage = `Usage:
   tsx scripts/wls-collections-cli.ts package-run-locked <manifest.json> <lock.json> <program-id> <inputs.json> [--trace]
   tsx scripts/wls-collections-cli.ts package-test-locked <manifest.json> <lock.json> <suite.json>
 
-Local WLS-COLLECTION/1 and WLS-MAP/1 tooling only. No website, database or network is started.
+Local WLS-COLLECTION/1, WLS-MAP/1, WLS-BINARY/1 and WLS-BINARY/2 source tooling only.
+Binary source accepts integer JSON inputs and BYTES_HEX literals, not implicit JSON byte arrays.
+Retained package commands support only their declared collection/map profiles.
+No website, database or network is started.
 The program has no filesystem, network, storage or financial instructions.
 `;
 

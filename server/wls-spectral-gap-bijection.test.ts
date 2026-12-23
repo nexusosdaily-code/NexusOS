@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Te Rata Pou / NexusOS (https://wnsp.io)
 
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -61,7 +62,7 @@ import {
   generateSpectralGapBijectionVectors,
   serializeSpectralGapBijectionVectors,
 } from "../scripts/wls-spectral-gap-bijection-vectors";
-import type { WlsPolarisation, WlsPropagationDir } from "@shared/wls-spectral-gap-tuples";
+import type { WlsPolarisation, WlsPropagationDir } from "@shared/wls-pq-envelope";
 
 /** Deterministic xorshift64* PRNG for reproducible property-based testing. */
 function makePrng(seed: bigint): () => bigint {
@@ -371,5 +372,20 @@ describe("Independent clean-room verifier isolation & committed golden vectors",
     expect(ieee754HexToFloat64(float64ToIeee754Hex(512.0))).toBe(512.0);
     expect(cleanDecodeIeee754Hex("4080000000000000").bin).toBe(42);
     expect(SPECTRAL_GAP_MAX_51BIT_VALUE).toBe((1n << 51n) - 1n);
+  });
+
+  it("passes 100% in the zero-dependency Python clean-room verifier (scripts/verify_spectral_gap_cleanroom.py)", () => {
+    const scriptPath = resolve(process.cwd(), "scripts/verify_spectral_gap_cleanroom.py");
+    const stdout = execFileSync("python3", [scriptPath, SPECTRAL_GAP_BIJECTION_VECTORS_PATH], {
+      encoding: "utf8",
+    });
+    const report = JSON.parse(stdout) as Record<string, unknown>;
+    expect(report.verifier).toBe("python-cleanroom/1");
+    expect(report.passed).toBe(true);
+    expect(report.binBoundaryCount).toBe(SPECTRAL_GAP_BINS * 2);
+    expect(report.ulp512TransitionCount).toBe(7);
+    expect(report.tupleVectorCount).toBe(38);
+    expect(report.frameTupleCount).toBe(4);
+    expect(report.negativeRejectionCount).toBeGreaterThanOrEqual(15);
   });
 });

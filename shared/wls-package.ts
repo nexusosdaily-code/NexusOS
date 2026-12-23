@@ -11,6 +11,21 @@ import { MAP_SET_V0_16_PROGRAM_IDS } from "./wls-library-catalogue";
 import { MAP_SET_V0_17_PROGRAM_IDS } from "./wls-library-catalogue";
 import { MAP_SET_V0_18_PROGRAM_IDS } from "./wls-library-catalogue";
 import { MAP_SET_BATCH_SURFACES } from "./wls-library-catalogue";
+import { BINARY_LIBRARY_RELEASE, BINARY_PROGRAM_IDS, isBinaryProgramId, type BinaryProgramId } from "./wls-binary-library-catalogue";
+import { getBinaryProgramSource } from "./wls-binary-library";
+import { STREAM_LIBRARY_RELEASE, STREAM_PROGRAM_IDS, isStreamProgramId, requireStreamProgramId,
+  getStreamProgramSource, type StreamProgramId } from "./wls-binary-stream-library";
+export { BINARY_LIBRARY_RELEASE } from "./wls-binary-library-catalogue";
+export { STREAM_LIBRARY_RELEASE } from "./wls-binary-stream-library";
+
+export function requirePackageProgramId(value: unknown): LibraryProgramId | BinaryProgramId | StreamProgramId {
+  if (isStreamProgramId(value)) return value;
+  return isBinaryProgramId(value) ? value : requireLibraryProgramId(value);
+}
+export function getPackageProgramSource(id: string): string {
+  if (isStreamProgramId(id)) return getStreamProgramSource(id);
+  return isBinaryProgramId(id) ? getBinaryProgramSource(id) : getCollectionProgramSource(id);
+}
 
 export const COLLECTION_PACKAGE_PROFILE = "WLS-PACKAGE/1";
 export const COLLECTION_PACKAGE_TEXT_LIMIT = 8_192;
@@ -94,8 +109,45 @@ export function resolveCollectionPackage(text: string) {
   ]) || manifest.profile !== COLLECTION_PACKAGE_PROFILE) return fail("Unsupported or malformed package manifest.");
   if (typeof manifest.name !== "string" || manifest.name.length > 64 ||
     !/^[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*$/.test(manifest.name)) fail("Invalid package name.");
-  if (manifest.name === COLLECTION_LIBRARY_RELEASE.name) fail("A consumer package cannot depend on itself.");
+  if (manifest.name === COLLECTION_LIBRARY_RELEASE.name || manifest.name === BINARY_LIBRARY_RELEASE.name ||
+      manifest.name === STREAM_LIBRARY_RELEASE.name) fail("A consumer package cannot depend on itself.");
   if (typeof manifest.version !== "string" || !version.test(manifest.version)) fail("Package version must be an exact bounded major.minor.patch version.");
+  if (record(manifest.dependencies) && exactKeys(manifest.dependencies, [STREAM_LIBRARY_RELEASE.name])) {
+    if (manifest.dependencies[STREAM_LIBRARY_RELEASE.name] !== STREAM_LIBRARY_RELEASE.version) fail("Unsupported streaming dependency version; an exact local version is required.");
+    if (manifest.executionProfile !== STREAM_LIBRARY_RELEASE.executionProfile) fail("Dependency execution profile mismatch.");
+    if (!Array.isArray(manifest.programs) || !manifest.programs.length ||
+        manifest.programs.length > STREAM_PROGRAM_IDS.length) return fail("Declare a bounded nonempty program list.");
+    const programs = manifest.programs.map(requireStreamProgramId);
+    if (new Set(programs).size !== programs.length) fail("Duplicate package program.");
+    for (const id of programs) {
+      const source = getStreamProgramSource(id);
+      if (executionProfile(source) !== STREAM_LIBRARY_RELEASE.executionProfile) fail("Packaged source execution profile mismatch.");
+      compileLibraryProgram(source);
+    }
+    return Object.freeze({
+      profile: COLLECTION_PACKAGE_PROFILE, name: manifest.name as string, version: manifest.version as string,
+      executionProfile: STREAM_LIBRARY_RELEASE.executionProfile,
+      dependencies: Object.freeze([STREAM_LIBRARY_RELEASE]), programs: Object.freeze(programs),
+    });
+  }
+  if (record(manifest.dependencies) && exactKeys(manifest.dependencies, [BINARY_LIBRARY_RELEASE.name])) {
+    if (manifest.dependencies[BINARY_LIBRARY_RELEASE.name] !== BINARY_LIBRARY_RELEASE.version) fail("Unsupported binary dependency version; an exact local version is required.");
+    if (manifest.executionProfile !== BINARY_LIBRARY_RELEASE.executionProfile) fail("Dependency execution profile mismatch.");
+    if (!Array.isArray(manifest.programs) || !manifest.programs.length || manifest.programs.length > BINARY_PROGRAM_IDS.length) return fail("Declare a bounded nonempty program list.");
+    const programs = manifest.programs.map(requirePackageProgramId);
+    if (new Set(programs).size !== programs.length) fail("Duplicate package program.");
+    for (const id of programs) {
+      if (!isBinaryProgramId(id)) fail("Program is not available in this dependency version.");
+      const source = getBinaryProgramSource(id);
+      if (executionProfile(source) !== BINARY_LIBRARY_RELEASE.executionProfile) fail("Packaged source execution profile mismatch.");
+      compileLibraryProgram(source);
+    }
+    return Object.freeze({
+      profile: COLLECTION_PACKAGE_PROFILE, name: manifest.name as string, version: manifest.version as string,
+      executionProfile: BINARY_LIBRARY_RELEASE.executionProfile,
+      dependencies: Object.freeze([BINARY_LIBRARY_RELEASE]), programs: Object.freeze(programs),
+    });
+  }
   if (manifest.executionProfile !== COLLECTION_PROFILE && manifest.executionProfile !== MAP_PROFILE) fail("Unsupported package execution profile.");
   if (!record(manifest.dependencies) || !exactKeys(manifest.dependencies, [COLLECTION_LIBRARY_RELEASE.name])) {
     return fail("Declare only the supported local collection dependency.");
@@ -168,9 +220,9 @@ export function resolveCollectionPackage(text: string) {
 /** Only fixed catalogue IDs explicitly declared by this manifest can be loaded. */
 export function getCollectionPackageProgramSource(text: string, program: string): string {
   const manifest = resolveCollectionPackage(text);
-  const id = requireLibraryProgramId(program);
-  if (!manifest.programs.includes(id)) fail("Program is not declared by this package.");
-  return getCollectionProgramSource(id);
+  const id = requirePackageProgramId(program);
+  if (!manifest.programs.some(program => program === id)) fail("Program is not declared by this package.");
+  return getPackageProgramSource(id);
 }
 
 /**

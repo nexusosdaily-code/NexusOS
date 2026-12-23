@@ -1,27 +1,40 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { LaunchReviewedBuild } from "@/components/launch-reviewed-build";
+import { SourceCharacterMapPanel } from "@/components/source-character-map-panel";
 import { usePageMeta } from "@/hooks/use-page-meta";
+import { useSuppressFloatingTools } from "@/lib/floating-tools-visibility";
 import { ProjectDirection } from "@/components/project-direction";
-import { Link } from "wouter";
+import { WlsProtocolDisclosure } from "@/components/wls-protocol-disclosure";
+import { SpectralGapResearchRecord } from "@/components/spectral-gap-research-record";
+import { WLS_PROTOCOL_DESCRIPTION } from "@shared/research-positioning";
+import { Link, useLocation } from "wouter";
+import { queueVmSource, openVmInNewTab } from "@/lib/vm-source-handoff";
+import { usesWlsCore } from "@shared/wls-core-parser";
+import { compileWlsCore } from "@shared/wls-core-runtime";
+import {
+  assertCoreProgramLaneTypes,
+  compileWlsSpectralGap,
+  hasWlsSpectralGapHeader,
+  SpectralLaneTypeError,
+  WLS_SPECTRAL_LANE_CHECK_PROFILE,
+  type SpectralLaneDiagnostic,
+  type SpectralLaneTypecheckReport,
+} from "@shared/wls-spectral-lane-typecheck";
+import { EXTENDED_BUILD_PROFILE, extendedBuildSample, hasExtendedBuildHeader, WLS_BUILD_SAMPLE, type BuildProfile } from "@shared/wls-build-contract";
+import { prepareBuild } from "@shared/wls-build-launch";
+import { translatePython, compilePythonWavelength, PYTHON_SUBSET_DESCRIPTION, PYTHON_SUBSET_VERSION } from "@shared/wavelength-python";
+import { translateBrowserPython, isPythonModule, compilePythonModule, MODULE_PROFILE } from "@shared/wls-python-module";
+import { assertLegacyExecutionSource } from "@shared/vm-security";
+import { contractAppBand, contractAppColor } from "@shared/wls-contract-app-label-rule";
 import { ArrowLeft, Code2, Zap, Globe, Cpu, Radio, Database, Play, Copy, ChevronRight, Atom, BookOpen, Layers } from "lucide-react";
 
 // ── Physics helpers ───────────────────────────────────────────────────────────
+// Stage 3 migration 15: band and colour rules reuse the WLS-authored rules (shared/wls-contract-app-label-rule.ts).
 function nmToColor(nm: number): string {
-  if (nm < 450) return "#8b00ff";
-  if (nm < 495) return "#2563eb";
-  if (nm < 520) return "#06b6d4";
-  if (nm < 565) return "#16a34a";
-  if (nm < 590) return "#ca8a04";
-  if (nm < 625) return "#ea580c";
-  return "#dc2626";
+  return contractAppColor(nm);
 }
 function nmToBand(nm: number): string {
-  if (nm < 450) return "SYSTEM";
-  if (nm < 495) return "AUTH";
-  if (nm < 520) return "STREAM";
-  if (nm < 565) return "LOGIC";
-  if (nm < 590) return "INTERFACE";
-  if (nm < 625) return "EVENT";
-  return "STORAGE";
+  return contractAppBand(nm);
 }
 import { encodeVMName } from "@shared/wnsp-model";
 function ceEncode(name: string) {
@@ -32,12 +45,14 @@ function ceEncode(name: string) {
 // ── WavelengthScript transpiler ───────────────────────────────────────────────
 function transpile(src: string, srcLang: "python" | "javascript" | "rust"): string {
   if (!src.trim()) return "";
+  if (srcLang === "python") return translateBrowserPython(src);
 
   const lines = src.split("\n");
   const out: string[] = [
+    "// WLS-ENCODING-PREVIEW/1",
     `∿ ── WavelengthScript v2.0 · AGPL-3.0 · NexusOS ────────────────`,
     `∿ Source: ${srcLang.toUpperCase()} → WLS transpilation`,
-    `∿ Generated: ${new Date().toISOString()}`,
+    `∿ Mode: deterministic WLS-2.0 preview`,
     `∿ Supported symbols receive software spectral labels; native photonic execution is not demonstrated.`,
     ``,
   ];
@@ -151,8 +166,62 @@ function transpile(src: string, srcLang: "python" | "javascript" | "rust"): stri
 // ── WNSP Bytecode Compiler ─────────────────────────────────────────────────────
 interface Ins { off: number; op: number; mnem: string; args: string; nm?: number; ch?: string; cmt: string; }
 
-function compileWLS(src: string): { assembly: string; hex: string; manifest: Array<{ symbol: string; nm: number; psi: string; band: string }>; instrCount: number } {
+function compileWLS(src: string): { assembly: string; hex: string; manifest: Array<{ symbol: string; nm: number; psi: string; band: string }>; instrCount: number; laneCheck?: SpectralLaneTypecheckReport } {
   if (!src.trim()) return { assembly: "", hex: "", manifest: [], instrCount: 0 };
+  if (hasWlsSpectralGapHeader(src)) {
+    const gapProgram = compileWlsSpectralGap(src);
+    const profile = gapProgram.profile;
+    const serialized = JSON.stringify({ profile, instructions: gapProgram.core.code });
+    return {
+      assembly: `; ${profile} — executable structured instructions (${WLS_SPECTRAL_LANE_CHECK_PROFILE} verified)\n` + gapProgram.core.code.map((instruction, index) =>
+        `${(index * 8).toString(16).padStart(6, "0")}  ${instruction.op.padEnd(7)} ${JSON.stringify(instruction)}`).join("\n"),
+      hex: `; ${profile} — UTF-8 instruction serialization (not the legacy hashed hex preview)\n` +
+        Array.from(new TextEncoder().encode(serialized), byte => byte.toString(16).padStart(2, "0")).join(" "),
+      manifest: [...gapProgram.core.fields.keys()].map(symbol => ({ symbol, ...ceEncode(symbol) })),
+      instrCount: gapProgram.core.code.length,
+      laneCheck: gapProgram.laneCheck,
+    };
+  }
+  if (isPythonModule(src)) {
+    const code = compilePythonModule(src);
+    const serialized = JSON.stringify({ profile: MODULE_PROFILE, instructions: code });
+    return {
+      assembly: `; ${MODULE_PROFILE} — validated structured module instructions; bodies run only on invocation\n` +
+        code.map((i, index) => `${(index * 8).toString(16).padStart(6, "0")} ${i.op} ${JSON.stringify(i)}`).join("\n"),
+      hex: `; ${MODULE_PROFILE} — UTF-8 bytecode serialization, not physical hardware machine code\n` +
+        Array.from(new TextEncoder().encode(serialized), b => b.toString(16).padStart(2, "0")).join(" "),
+      manifest: [], instrCount: code.length,
+    };
+  }
+  if (src.startsWith(`// ${PYTHON_SUBSET_VERSION} `)) {
+    const instructions = compilePythonWavelength(src);
+    const serialized = JSON.stringify({ profile: PYTHON_SUBSET_VERSION, instructions });
+    return {
+      assembly: `; ${PYTHON_SUBSET_VERSION} — executable bounded Python instructions\n` + instructions.map((i, index) =>
+        `${(index * 8).toString(16).padStart(6, "0")}  ${i.op.padEnd(8)} ${JSON.stringify(i.args)}  ; Python line ${i.line}`).join("\n"),
+      hex: `; ${PYTHON_SUBSET_VERSION} — UTF-8 instruction serialization, not native hardware machine code\n` +
+        Array.from(new TextEncoder().encode(serialized), b => b.toString(16).padStart(2, "0")).join(" "),
+      manifest: [], instrCount: instructions.length,
+    };
+  }
+  const extended = hasExtendedBuildHeader(src);
+  if (!extended) assertLegacyExecutionSource(src);
+  if (extended || usesWlsCore(src)) {
+    const reviewed = extended ? prepareBuild(EXTENDED_BUILD_PROFILE,src) : null;
+    const program = reviewed?.core ?? compileWlsCore(src);
+    const laneCheck = assertCoreProgramLaneTypes(program);
+    const profile = extended ? EXTENDED_BUILD_PROFILE : program.profile;
+    const serialized = reviewed?.program ?? JSON.stringify({ profile, instructions: program.code });
+    return {
+      assembly: `; ${profile} — executable structured instructions\n` + program.code.map((instruction, index) =>
+        `${(index * 8).toString(16).padStart(6, "0")}  ${instruction.op.padEnd(7)} ${JSON.stringify(instruction)}`).join("\n"),
+      hex: `; ${profile} — UTF-8 instruction serialization (not the legacy hashed hex preview)\n` +
+        Array.from(new TextEncoder().encode(serialized), byte => byte.toString(16).padStart(2, "0")).join(" "),
+      manifest: [...program.fields.keys()].map(symbol => ({ symbol, ...ceEncode(symbol) })),
+      instrCount: program.code.length,
+      laneCheck,
+    };
+  }
   const ins: Ins[] = [];
   const symbols = new Map<string, { nm: number; psi: string; band: string }>();
   let off = 0;
@@ -205,7 +274,7 @@ function compileWLS(src: string): { assembly: string; hex: string; manifest: Arr
 
   const asmLines = [
     `; ── WNSP Bytecode Assembly v1.0 ────────────────────────────────────`,
-    `; NexusOS · AGPL-3.0 · ${new Date().toISOString().slice(0, 19)}Z`,
+    `; NexusOS · AGPL-3.0 · deterministic WNSP-1.0`,
     `; Hilbert-space: 51,200 orthogonal channels · E=hf · Λ=hf/c²`,
     `; ────────────────────────────────────────────────────────────────────`,
     ``,
@@ -519,6 +588,7 @@ field escrow(
   channel condition  : @540nm,
   channel amount     : @550nm
 ) → @648nm {
+  entangle Ψ(depositor) → Ψ(beneficiary)  ∿ binding is scoped to this field's parameters
   channel escrow_ch := Ψ(depositor.wdm, depositor.oam, V)  ∿ derive escrow channel
   observe escrow_ch ← amount                                 ∿ lock funds in channel
 
@@ -532,7 +602,6 @@ field escrow(
   }
 }
 
-entangle Ψ(depositor) → Ψ(beneficiary)  ∿ atomic spectral binding
 `;
 
 const SAMPLE_WLS_GOVERNANCE_V2 = `∿ WavelengthScript v2.0 · AGPL-3.0 · NexusOS
@@ -567,7 +636,10 @@ field castVote(
   collapse record
 }
 
-entangle Ψ(voter) → Ψ(proposal)  ∿ vote binding
+field bindVote(channel voter: @468nm, channel proposal: @540nm) → @540nm {
+  entangle Ψ(voter) → Ψ(proposal)  ∿ explicit channel-reference parameters
+  collapse proposal
+}
 `;
 
 const SAMPLE_WLS_WALLET_V2 = `∿ WavelengthScript v2.0 · AGPL-3.0 · NexusOS
@@ -599,38 +671,30 @@ field walletHistory(channel owner: @468nm) → @648nm {
 }
 `;
 
-const SAMPLE_PYTHON = `import math
+const SAMPLE_PYTHON = `# Supported, local-only Python example
+def add(a, b):
+    return a + b
 
-def lambda_energy(freq_hz, mass):
-    h = 6.626e-34
-    c = 2.998e8
-    # Lambda Boson equation
-    energy = h * freq_hz
-    lambda_mass = energy / (c ** 2)
-    return lambda_mass
-
-class SpectralNode:
-    def __init__(self, name, freq):
-        self.name = name
-        self.freq = freq
-
-    def broadcast(self, payload):
-        print(f"Emitting {payload} at {self.freq}Hz")
+result = add(3, 4)
+print("Hello from WLS")
+print(result)
 `;
 
 export default function WavelengthLangPage() {
+  useSuppressFloatingTools();
   usePageMeta({
     title: "WavelengthScript — spectral-coordinate software language",
-    description: "WavelengthScript is the programming-language component of a spectral-coordinate framework. Its compiler and VM run on conventional computers; native photonic execution and historical priority are not established.",
+    description: WLS_PROTOCOL_DESCRIPTION,
     canonical: "https://wnsp.io/wavelength-lang",
     ogTitle: "WavelengthScript — spectral-coordinate software language",
-    ogDescription: "A spectral-coordinate language associated with WNSP encoding, addressing and protocol research. Software execution is distinct from unproven native photonic execution or historical priority.",
+    ogDescription: WLS_PROTOCOL_DESCRIPTION,
     twitterTitle: "WavelengthScript v1.0",
-    twitterDescription: "The language the universe runs on. Agents at spectral addresses. Photon packets. E=hf computation costs. WNSP bytecode.",
+    twitterDescription: WLS_PROTOCOL_DESCRIPTION,
   });
   const [srcLang, setSrcLang]   = useState<"python" | "javascript" | "rust">("python");
   const [source, setSource]     = useState(SAMPLE_PYTHON);
   const [output, setOutput]     = useState("");
+  const [transpileError, setTranspileError] = useState("");
   const [activeTab, setActiveTab] = useState<"spec" | "grammar" | "transpiler" | "compiler" | "ai" | "sdk">("spec");
   const [grammarExample, setGrammarExample] = useState<"transfer" | "contract" | "governance" | "wallet">("transfer");
   const [fockChannels, setFockChannels] = useState([
@@ -657,12 +721,67 @@ export default function WavelengthLangPage() {
   const [compilerSrc, setCompilerSrc]   = useState(SAMPLE_WLS);
   const [compileView, setCompileView]   = useState<"asm" | "hex" | "manifest">("asm");
   const [compiled, setCompiled] = useState<ReturnType<typeof compileWLS> | null>(null);
+  const [compilerPythonSource, setCompilerPythonSource] = useState<string | null>(null);
+  const compilerLaunch = useMemo(() => {
+    if (!compiled) return null;
+    const profile: BuildProfile = compilerPythonSource !== null ? "WLS-PY/1" :
+      hasExtendedBuildHeader(compilerSrc) ? EXTENDED_BUILD_PROFILE : "WLS-CORE/1";
+    const original = compilerPythonSource ?? compilerSrc;
+    try {
+      return {snapshot: {profile, source: original, program: prepareBuild(profile, original).program}};
+    } catch {
+      return {warning: "This compiled profile is local-only or requires external effects. It does not produce a replayable server receipt. Use a Pure or Extended build example, or send supported original Python from the Transpiler tab."};
+    }
+  }, [compiled, compilerSrc, compilerPythonSource]);
   const [copiedBc, setCopiedBc] = useState(false);
+  const [, navigate] = useLocation();
+  const [vmOpenError, setVmOpenError] = useState("");
+  const [laneDiagnostics, setLaneDiagnostics] = useState<readonly SpectralLaneDiagnostic[]>([]);
+  function compileProgram() {
+    setVmOpenError("");
+    setLaneDiagnostics([]);
+    try { setCompiled(compileWLS(compilerSrc)); }
+    catch (error) {
+      setCompiled(null);
+      if (error instanceof SpectralLaneTypeError) {
+        setLaneDiagnostics(error.diagnostics);
+      }
+      setVmOpenError(`Compilation stopped: ${(error as Error).message}`);
+    }
+  }
+
+  function replaceCompilerSource(value: string, originalPython: string | null = null) {
+    setCompilerSrc(value);
+    setCompilerPythonSource(originalPython);
+    setCompiled(null);
+    setVmOpenError("");
+    setLaneDiagnostics([]);
+  }
+
+  function openInVm(newTab = false) {
+    if (!compiled) return;
+    try {
+      const vmSource = compilerPythonSource !== null
+        ? (compilerPythonSource.startsWith("# WLS-PY/1\n") ? compilerPythonSource : `# WLS-PY/1\n${compilerPythonSource}`)
+        : compilerSrc;
+      if (newTab) {
+        openVmInNewTab(vmSource);
+        setVmOpenError("");
+        return;
+      }
+      queueVmSource(vmSource);
+      navigate("/wnsp-vm");
+    } catch (error) {
+      setVmOpenError((error as Error).message);
+    }
+  }
 
   const liveResult = liveEncode ? ceEncode(liveEncode) : null;
 
   function runTranspile() {
-    setOutput(transpile(source, srcLang));
+    setOutput(""); setTranspileError(""); setCopied(false);
+    try { setOutput(transpile(source, srcLang)); }
+    catch (error) { setTranspileError((error as Error).message); }
   }
 
   function copyOutput() {
@@ -681,33 +800,33 @@ export default function WavelengthLangPage() {
   );
 
   return (
-    <div className="min-h-screen bg-black text-white flex flex-col" style={{ fontFamily: "monospace" }}>
+    <div className="min-h-screen overflow-x-hidden bg-black text-white flex flex-col" style={{ fontFamily: "monospace" }}>
 
       {/* Header */}
-      <div className="border-b border-white/10 px-6 py-4 flex items-center justify-between flex-shrink-0">
-        <div className="flex items-center gap-3">
+      <div className="border-b border-white/10 px-4 sm:px-6 py-3 sm:py-4 flex flex-wrap items-center justify-between gap-2 flex-shrink-0">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3 min-w-0">
           <Link href="/nexus-command">
             <button className="text-white/30 hover:text-white/60 transition-colors" aria-label="Back to Nexus Command"><ArrowLeft size={15} /></button>
           </Link>
           <div className="flex items-center gap-2">
-            <Code2 size={13} className="text-violet-400" />
+            <Code2 size={13} className="text-violet-400 shrink-0" />
             <span className="text-sm font-bold tracking-wider text-violet-400">WAVELENGTH SCRIPT</span>
-            <div className="w-1.5 h-1.5 rounded-full bg-violet-400 animate-pulse" />
+            <div className="w-1.5 h-1.5 rounded-full bg-violet-400 animate-pulse shrink-0" />
           </div>
-          <span className="text-white/20 text-[10px]">WLS v1.0 · Code in light · Build AI on the wave · AGPL-3.0</span>
+          <span className="text-white/30 text-[10px] w-full sm:w-auto">WLS v1.0 · Code in light · Build AI on the wave · AGPL-3.0</span>
         </div>
-        <div className="flex items-center gap-2">
-          <span className="text-[8px] px-2 py-1 rounded border border-violet-400/20 text-violet-400/50">OPEN SPEC</span>
-          <span className="text-[8px] px-2 py-1 rounded border border-emerald-400/20 text-emerald-400/50">FREE FOREVER</span>
+        <div className="flex items-center gap-2 shrink-0">
+          <span className="text-[8px] px-2 py-1 rounded border border-violet-400/20 text-violet-400/60">OPEN SPEC</span>
+          <span className="text-[8px] px-2 py-1 rounded border border-emerald-400/20 text-emerald-400/60">FREE FOREVER</span>
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-6 space-y-6">
+      <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
 
         {/* Hero */}
-        <div className="border border-violet-400/20 rounded-xl p-6" style={{ background: "linear-gradient(180deg, rgba(139,0,255,0.06) 0%, rgba(0,0,0,0) 100%)" }}>
+        <div className="border border-violet-400/20 rounded-xl p-4 sm:p-6" style={{ background: "linear-gradient(180deg, rgba(139,0,255,0.06) 0%, rgba(0,0,0,0) 100%)" }}>
           <div className="h-1.5 rounded-full w-full mb-5" style={{ background: "linear-gradient(to right, #8b00ff, #2563eb, #06b6d4, #16a34a, #ca8a04, #ea580c, #dc2626)" }} />
-          <div className="grid grid-cols-2 gap-8">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
             <div>
               <div className="text-violet-400/50 text-[9px] uppercase tracking-widest mb-2">WavelengthScript</div>
               <h1 className="text-2xl font-bold text-white mb-3 leading-tight">
@@ -719,10 +838,19 @@ export default function WavelengthLangPage() {
                 run on conventional computers; photonic execution and cross-system compatibility need testing.
                 Earlier colour alphabets, optical encodings and photonic languages are distinct related work.
               </p>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 {["Transpiles from Python/JS/Rust", "AI agents on Ψ channels", "AGPL-3.0 open spec", "CE→SE type system"].map(t => (
                   <span key={t} className="text-[9px] px-2 py-1 rounded-full border border-white/10 text-white/30">{t}</span>
                 ))}
+                <a
+                  href="https://doi.org/10.5281/zenodo.25449294"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-testid="link-wls-zenodo-doi"
+                  className="text-[10px] px-2.5 py-1 rounded-full border border-cyan-400/35 bg-cyan-400/10 text-cyan-200 hover:bg-cyan-400/20 transition-colors"
+                >
+                  Zenodo Preprint DOI · 10.5281/zenodo.25449294 ↗
+                </a>
               </div>
             </div>
             <div className="border border-white/5 rounded-xl p-4" style={{ background: "rgba(139,0,255,0.04)" }}>
@@ -764,6 +892,8 @@ export default function WavelengthLangPage() {
         </div>
 
         <ProjectDirection />
+        <WlsProtocolDisclosure />
+        <SpectralGapResearchRecord variant="compact" surface="wavelength_lang" />
 
         {/* Tab bar */}
         <div className="flex flex-wrap gap-2">
@@ -771,6 +901,14 @@ export default function WavelengthLangPage() {
           {TAB("grammar",    "WLS v2.0 Grammar")}
           {TAB("transpiler", "Transpiler")}
           {TAB("compiler",   "Compiler → Bytecode")}
+          <Link href="/wnsp-vm" onClick={event => {
+            if (compiled && event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+              event.preventDefault();
+              openInVm();
+            }
+          }} className="px-4 py-2 text-[11px] font-bold uppercase tracking-wider rounded-lg text-cyan-300 border border-cyan-400/30 hover:bg-cyan-400/10" data-testid="tab-open-vm">
+            Virtual Machine →
+          </Link>
           {TAB("ai",         "AI Integration")}
           {TAB("sdk",        "SDK — Other Languages")}
         </div>
@@ -1170,7 +1308,7 @@ literal      ::= INT | FLOAT | STRING | "|" INT "⟩"   ∿ Fock state literal`}
                               : grammarExample === "contract"   ? SAMPLE_WLS_CONTRACT
                               : grammarExample === "governance" ? SAMPLE_WLS_GOVERNANCE_V2
                               : SAMPLE_WLS_WALLET_V2;
-                    setCompilerSrc(src);
+                    replaceCompilerSource(src);
                     setActiveTab("compiler");
                   }}
                   className="flex items-center gap-1.5 text-[9px] px-3 py-1.5 rounded-lg border border-violet-400/30 text-violet-400/70 hover:text-violet-400 hover:border-violet-400/50 transition-all"
@@ -1221,10 +1359,11 @@ literal      ::= INT | FLOAT | STRING | "|" INT "⟩"   ∿ Fock state literal`}
         {activeTab === "transpiler" && (
           <div className="space-y-4">
             <div className="text-white/25 text-[11px] leading-relaxed">
-              Try supported Python, JavaScript, or Rust examples. The experimental transpiler rewrites supported
-              constructs into WavelengthScript syntax with spectral labels. This is not arbitrary-language
-              equivalence or verified native photonic execution.
+              Python uses retained WLS-PY/1 when supported, or the separately bounded WLS-PY/2 module compiler for richer programs.
+              JavaScript and Rust here produce encoding previews only, not executable programs.
+              This is software execution, not native photonic execution.
             </div>
+            {srcLang === "python" && <p className="text-white/50 text-[11px]">Both profiles continue to bytecode and local VM execution. WLS-PY/2 supports protocol classes, documentation, collections, exact integers, binary64 math and allowlisted dependencies. Paste the complete protocol without stripping comments or docstrings. It is not general Python: arbitrary imports, filesystem, network and wallet access remain unavailable. The VM lists exported functions and requests explicit clock input where needed.</p>}
 
             <div className="grid grid-cols-2 gap-4">
               {/* Input */}
@@ -1232,7 +1371,7 @@ literal      ::= INT | FLOAT | STRING | "|" INT "⟩"   ∿ Fock state literal`}
                 <div className="px-4 py-2.5 border-b border-white/5 flex items-center justify-between">
                   <div className="flex gap-2">
                     {(["python", "javascript", "rust"] as const).map(l => (
-                      <button key={l} onClick={() => setSrcLang(l)}
+                      <button key={l} onClick={() => { setSrcLang(l); setOutput(""); setTranspileError(""); setCopied(false); }}
                         className={`text-[9px] uppercase px-2 py-1 rounded transition-all ${srcLang === l ? "text-violet-300 bg-violet-400/15 border border-violet-400/30" : "text-white/25 hover:text-white/50"}`}>
                         {l}
                       </button>
@@ -1244,11 +1383,14 @@ literal      ::= INT | FLOAT | STRING | "|" INT "⟩"   ∿ Fock state literal`}
                   className="w-full bg-transparent p-4 text-[11px] text-white/70 outline-none resize-none font-mono leading-relaxed"
                   rows={22}
                   value={source}
-                  onChange={e => setSource(e.target.value)}
+                  onChange={e => { setSource(e.target.value); setOutput(""); setTranspileError(""); setCopied(false); }}
                   placeholder="Paste your Python, JavaScript, or Rust code here…"
                   data-testid="textarea-source"
                   spellCheck={false}
                 />
+              </div>
+              <div className="col-span-2">
+                <SourceCharacterMapPanel source={source} label="transpiler source" fileStem="wavelength-lang-transpiler" testId="transpiler-character-map" />
               </div>
 
               {/* Output */}
@@ -1261,13 +1403,14 @@ literal      ::= INT | FLOAT | STRING | "|" INT "⟩"   ∿ Fock state literal`}
                     </button>
                   )}
                 </div>
-                <pre className="p-4 text-[10px] text-violet-200/80 font-mono leading-relaxed overflow-auto h-[22rem] whitespace-pre-wrap">
+                <pre data-testid="transpiler-output" className="p-4 text-[10px] text-violet-200/80 font-mono leading-relaxed overflow-auto h-[22rem] whitespace-pre-wrap">
                   {output || <span className="text-white/15">Click "Transpile →" to convert your code to WavelengthScript…</span>}
                 </pre>
               </div>
             </div>
 
-            <div className="flex justify-center">
+            {transpileError && <p role="alert" className="text-red-300 text-xs">Transpilation stopped: {transpileError}</p>}
+            <div className="flex justify-center gap-3 flex-wrap">
               <button
                 onClick={runTranspile}
                 className="flex items-center gap-2 px-6 py-3 rounded-xl border border-violet-400/40 text-violet-400 font-bold text-sm hover:border-violet-400/70 hover:bg-violet-400/05 transition-all"
@@ -1275,6 +1418,12 @@ literal      ::= INT | FLOAT | STRING | "|" INT "⟩"   ∿ Fock state literal`}
               >
                 <Play size={14} /> Transpile {srcLang} → WavelengthScript
               </button>
+              <button
+                data-testid="button-transpiler-to-compiler"
+                disabled={!output || srcLang !== "python"}
+                onClick={() => { replaceCompilerSource(output, srcLang === "python" && output.startsWith(`// ${PYTHON_SUBSET_VERSION} `) ? source : null); setActiveTab("compiler"); }}
+                className="px-4 py-3 rounded-xl border border-cyan-400/40 text-cyan-300 text-sm disabled:opacity-30"
+              >Use output in Compiler →</button>
             </div>
           </div>
         )}
@@ -1300,10 +1449,12 @@ literal      ::= INT | FLOAT | STRING | "|" INT "⟩"   ∿ Fock state literal`}
                 { label: "Contract v2.0",      src: SAMPLE_WLS_CONTRACT,      col: "#3b82f6" },
                 { label: "Governance v2.0",    src: SAMPLE_WLS_GOVERNANCE_V2, col: "#8b00ff" },
                 { label: "Wallet v2.0",        src: SAMPLE_WLS_WALLET_V2,     col: "#22c55e" },
+                { label: "Pure build example", src: WLS_BUILD_SAMPLE,        col: "#38bdf8" },
+                { label: "Extended build example", src: extendedBuildSample, col: "#38bdf8" },
               ]).map(({ label, src, col }) => (
                 <button
                   key={label}
-                  onClick={() => { setCompilerSrc(src); setCompiled(null); }}
+                  onClick={() => replaceCompilerSource(src)}
                   className="text-[9px] px-2.5 py-1 rounded-full border transition-all hover:opacity-90"
                   style={{ borderColor: col + "40", color: col, background: col + "10" }}
                   data-testid={`button-sample-${label.toLowerCase().replace(/\s+/g, "-")}`}
@@ -1324,11 +1475,14 @@ literal      ::= INT | FLOAT | STRING | "|" INT "⟩"   ∿ Fock state literal`}
                   className="w-full bg-transparent p-4 text-[11px] text-white/70 outline-none resize-none font-mono leading-relaxed"
                   rows={22}
                   value={compilerSrc}
-                  onChange={e => setCompilerSrc(e.target.value)}
+                  onChange={e => replaceCompilerSource(e.target.value)}
                   placeholder="Write WavelengthScript here…"
                   data-testid="textarea-compiler-source"
                   spellCheck={false}
                 />
+              </div>
+              <div className="col-span-2">
+                <SourceCharacterMapPanel source={compilerSrc} label="WavelengthScript source" fileStem="wavelength-lang-compiler" testId="compiler-character-map" />
               </div>
 
               {/* Output */}
@@ -1386,14 +1540,32 @@ literal      ::= INT | FLOAT | STRING | "|" INT "⟩"   ∿ Fock state literal`}
               </div>
             </div>
 
+            {compilerLaunch?.snapshot && <LaunchReviewedBuild snapshot={compilerLaunch.snapshot}
+              unavailable="Compile a supported effect-free program to launch." />}
+            {compilerLaunch?.warning && <p role="status" className="text-xs text-amber-200">{compilerLaunch.warning}</p>}
+            {compiled && <p className="text-xs text-cyan-200">
+              Compiler, CE→SE and VM use the same receipt and proof workflow. Opening source in the VM does not run or publish it.
+              A separate launch creates a new receipt; verify an existing receipt with its original saved proof instead.
+            </p>}
+
             {/* Compile button + stats */}
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <button
-                onClick={() => setCompiled(compileWLS(compilerSrc))}
+                onClick={compileProgram}
                 className="flex items-center gap-2 px-6 py-3 rounded-xl border border-violet-400/40 text-violet-400 font-bold text-sm hover:border-violet-400/70 hover:bg-violet-400/05 transition-all"
                 data-testid="button-compile"
               >
                 <Cpu size={14} /> Compile → WNSP Bytecode
+              </button>
+              <button type="button" onClick={() => openInVm()} disabled={!compiled || !compilerSrc.trim()}
+                data-testid="button-open-in-vm"
+                className="flex items-center gap-2 px-6 py-3 rounded-xl border border-cyan-400/40 text-cyan-300 font-bold text-sm hover:bg-cyan-400/10 disabled:opacity-40">
+                <Play size={14} /> Open in VM →
+              </button>
+              <button type="button" onClick={() => openInVm(true)} disabled={!compiled || !compilerSrc.trim()}
+                data-testid="button-open-vm-new-tab"
+                className="flex items-center gap-2 px-6 py-3 rounded-xl border border-cyan-400/40 text-cyan-300 font-bold text-sm hover:bg-cyan-400/10 disabled:opacity-40">
+                <Cpu size={14} /> Open VM in new tab ↗
               </button>
               {compiled && (
                 <div className="flex items-center gap-6 text-[10px] text-white/30">
@@ -1403,6 +1575,37 @@ literal      ::= INT | FLOAT | STRING | "|" INT "⟩"   ∿ Fock state literal`}
                 </div>
               )}
             </div>
+
+            <p className="text-xs text-white/50">
+              Open in VM carries this program to the VM for validation and compilation, without running it automatically.
+              Pure WLS-CORE/1 builds keep a 64 KiB source limit. WLS-CORE-LAUNCH/2 supports up to 128 KiB of UTF-8 source.
+              Optional private attachments have a separate 16 MiB total limit and are not VM inputs.
+              {" "}Choose Open VM in new tab to keep the Compiler open; keep it open until the program appears in the VM.
+              Encoding-preview output is not a guarantee of executable instructions.
+            </p>
+            {compiled?.laneCheck?.ok && hasWlsSpectralGapHeader(compilerSrc) && (
+              <p className="text-xs text-emerald-300" data-testid="compiler-lane-check-passed">
+                Static lane-brand check passed ({WLS_SPECTRAL_LANE_CHECK_PROFILE} · 0 lane violations).
+              </p>
+            )}
+            {laneDiagnostics.length > 0 ? (
+              <div role="alert" data-testid="compiler-lane-diagnostics" className="rounded-xl border border-red-500/40 bg-red-950/20 p-3 space-y-2 text-xs text-red-200">
+                <p className="font-bold">
+                  Compile-time lane check failed ({WLS_SPECTRAL_LANE_CHECK_PROFILE}) — rejected before any VM instruction executed
+                </p>
+                <ul className="space-y-1 font-mono text-[11px]">
+                  {laneDiagnostics.map((d, idx) => (
+                    <li key={`${d.code}-${d.line}-${idx}`}>
+                      <span className="text-amber-300 font-bold">Line {d.line}</span>{" "}
+                      <span className="text-red-300">[{d.code}]</span>{" "}
+                      <span className="text-white/70">({d.operation}):</span> {d.message}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : vmOpenError ? (
+              <p role="alert" className="text-sm text-red-300">{vmOpenError}</p>
+            ) : null}
 
             {/* Opcode reference */}
             <div className="border border-white/10 rounded-xl p-5" style={{ background: "rgba(255,255,255,0.01)" }}>
