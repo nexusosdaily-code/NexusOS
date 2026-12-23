@@ -3,6 +3,12 @@ import ts from "typescript";
 import { readFileSync } from "node:fs";
 import { encodeVMName } from "../shared/wnsp-model";
 import * as limits from "../shared/vm-security";
+import { contractAppBand } from "../shared/wls-contract-app-label-rule";
+import { usesWlsCore } from "../shared/wls-core-parser";
+import { PYTHON_SUBSET_VERSION } from "../shared/wavelength-python";
+import { hasExtendedBuildHeader } from "../shared/wls-build-contract";
+import { isPythonModule } from "../shared/wls-python-module";
+import { hasWlsSpectralGapHeader } from "../shared/wls-spectral-lane-typecheck";
 
 /** Run the real pure browser functions without importing React or live services. */
 function browserFunctions(page: string) {
@@ -15,7 +21,7 @@ function browserFunctions(page: string) {
   const exported = page === "learn" ? "{compileWLS, transpile}" :
     `{compileWLS, stepVM, fresh: ${page === "wnsp-vm" ? "freshState" : "freshVM"}}`;
   const js = ts.transpileModule(functions, { compilerOptions: { target: ts.ScriptTarget.ES2020 } }).outputText;
-  const dependencies = { ...limits, encodeVMName, ceEncode: encodeVMName };
+  const dependencies = { ...limits, encodeVMName, ceEncode: encodeVMName, isPythonModule, hasExtendedBuildHeader, PYTHON_SUBSET_VERSION, usesWlsCore, contractAppBand, hasWlsSpectralGapHeader };
   return new Function(...Object.keys(dependencies), `${js};return ${exported}`)(...Object.values(dependencies));
 }
 
@@ -27,7 +33,7 @@ describe.each(["wnsp-vm", "spectral-ide", "contract-app", "learn"])("%s browser 
     expect(() => browserFunctions(page).compileWLS("x".repeat(limits.VM_MAX_SOURCE_LENGTH + 1))).toThrow(/source limit/);
   });
   it("rejects too many instructions within an otherwise small source", () => {
-    expect(() => browserFunctions(page).compileWLS("x\n".repeat(limits.BROWSER_VM_MAX_INSTRUCTIONS))).toThrow(/instruction.*safety/);
+    expect(() => browserFunctions(page).compileWLS("tune(520nm)\n".repeat(limits.BROWSER_VM_MAX_INSTRUCTIONS))).toThrow(/instruction.*safety/);
   });
 });
 

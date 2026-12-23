@@ -8,6 +8,9 @@ import { ResearchPositioning } from "@/components/research-positioning";
 import { ProjectDirection } from "@/components/project-direction";
 import { trackEvent } from "@/lib/analytics";
 import { HARDWARE_EVIDENCE_CORRECTION } from "@shared/hardware-readiness";
+import { WlsProtocolDisclosure } from "@/components/wls-protocol-disclosure";
+import { SpectralGapResearchRecord } from "@/components/spectral-gap-research-record";
+import { SPECTRAL_GAP_PREPRINT } from "@shared/wls-spectral-gap-research-record";
 
 const REPOSITORY_URL = "https://github.com/nexusosdaily-code/NexusOS";
 const PRIOR_ART_URL = `${REPOSITORY_URL}/blob/main/PRIOR_ART.md`;
@@ -150,6 +153,15 @@ export default function ResearchTransparencyPage() {
             >
               Original numbered disclosures
             </a>
+            <a
+              href={SPECTRAL_GAP_PREPRINT.doiUrl}
+              onClick={() => trackEvent("research_link_opened", { surface: "research_transparency", destination: "zenodo_preprint" })}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center rounded-md border border-cyan-800 bg-cyan-950/35 px-4 text-xs font-medium text-cyan-200 hover:border-cyan-500 hover:bg-cyan-950/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300"
+            >
+              Zenodo preprint (DOI {SPECTRAL_GAP_PREPRINT.doi})
+            </a>
           </div>
         </header>
 
@@ -190,6 +202,18 @@ export default function ResearchTransparencyPage() {
         </section>
 
         <ResearchPositioning />
+        <WlsProtocolDisclosure />
+        <SpectralGapResearchRecord variant="full" surface="research_transparency" />
+        <section className="rounded-xl border border-cyan-800/60 bg-cyan-950/20 p-5">
+          <h2 className="text-lg font-semibold text-cyan-100">Current and previous development</h2>
+          <p className="mt-2 text-sm leading-6 text-slate-300">Inspect the consolidated development history and the read-only explorer audit. Implemented software, historical disclosures, settlement evidence and future goals remain distinct.</p>
+          <div className="mt-3 flex flex-wrap gap-4 text-sm text-cyan-300 underline underline-offset-4">
+            <Link href="/development-record">Development record</Link>
+            <a href="/development-record#nexusos-wls-verifier">NexusOS and WLS Verifier disclosure</a>
+            <Link href="/nexus-explorer">Blockchain explorer</Link>
+            <a href="/explorer-audit.html">Enhancement audit</a>
+          </div>
+        </section>
 
         <section aria-labelledby="categories-heading" className="mb-12">
           <div className="mb-5 max-w-2xl">

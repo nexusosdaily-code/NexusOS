@@ -1,5 +1,5 @@
 import { encodeVMName } from "./wnsp-model";
-import { assertBrowserInstructions, assertVmSource } from "./vm-security";
+import { assertBrowserInstructions, assertVmSource, VM_MAX_SOURCE_LENGTH } from "./vm-security";
 import {
   expressionInstructions, PY_IDENTIFIER, PY_RESERVED, PythonSubsetError,
   type PyInstruction, type PyOp, type PyValue,
@@ -49,6 +49,9 @@ export function translatePython(source: string): string {
     if (raw.includes("\t")) throw new PythonSubsetError(number, "Use spaces, not tabs");
     const text = withoutComment(raw);
     if (!text.trim()) return;
+    if (/^(?:[rubf]*)?(?:"""|''')/i.test(text.trimStart())) {
+      throw new PythonSubsetError(number, "Multiline strings/docstrings are not supported; use # comments for documentation");
+    }
     const indent = text.length - text.trimStart().length;
     const statement = text.trim();
     if (/[^ ]/.test(text.slice(0, indent))) throw new PythonSubsetError(number, "Use spaces for indentation");
@@ -155,19 +158,32 @@ export function compilePythonWavelength(source: string): PyInstruction[] {
     throw new PythonSubsetError(1, "Missing supported WavelengthScript subset version");
   }
   const result: PyInstruction[] = [];
-  let functionOpen = false;
   source.split("\n").forEach((raw, index) => {
     if (!raw.trim() || raw.trimStart().startsWith("//")) return;
     const match = raw.match(/^@(\d+(?:\.\d+)?)nm ([A-Z]+) (.+)$/);
     const fail = (): never => { throw new PythonSubsetError(index + 1, "Invalid WavelengthScript subset instruction"); };
     if (!match || !Object.prototype.hasOwnProperty.call(ARITY, match[2])) return fail();
-    const op = match[2] as PyOp;
-    const nm = Number(match[1]);
     let data: { line: number; args: PyValue[] };
     try { data = JSON.parse(match[3]); } catch { return fail(); }
-    if (!data || !Number.isSafeInteger(data.line) || data.line < 1 ||
-        !Array.isArray(data.args) || data.args.some(v =>
-          !(v === null || typeof v === "boolean" || typeof v === "string" ||
+    result.push({ op: match[2] as PyOp, nm: Number(match[1]), line: data?.line, args: data?.args });
+    assertBrowserInstructions(result);
+  });
+  return validatePythonInstructions(result);
+}
+
+/** Shared validator for assembly output and imported compiled instructions. */
+export function validatePythonInstructions(result: unknown[]): PyInstruction[] {
+  assertBrowserInstructions(result);
+  let functionOpen = false;
+  result.forEach((value, index) => {
+    const fail = (): never => { throw new PythonSubsetError(index + 1, "Invalid WavelengthScript subset instruction"); };
+    if (!value || typeof value !== "object" || Object.keys(value).sort().join(",") !== "args,line,nm,op") return fail();
+    const data = value as PyInstruction;
+    const {op, nm} = data;
+    if (typeof op !== "string" || !Object.prototype.hasOwnProperty.call(ARITY, op) ||
+        !Number.isSafeInteger(data.line) || data.line < 1 ||
+        !Array.isArray(data.args) || data.args.length > 257 || data.args.some(v =>
+          !(v === null || typeof v === "boolean" || (typeof v === "string" && v.length <= VM_MAX_SOURCE_LENGTH) ||
             (typeof v === "number" && Number.isSafeInteger(v))))) return fail();
     if (nm !== encodeVMName(op).nm) return fail();
     if (op === "FUNC") {
@@ -183,30 +199,29 @@ export function compilePythonWavelength(source: string): PyInstruction[] {
         (typeof data.args[0] !== "string" || !PY_IDENTIFIER.test(data.args[0]) ||
           PY_RESERVED.has(data.args[0]) || (op !== "CALL" && data.args[0] === "print"))) return fail();
     if (op === "CALL" && (typeof data.args[1] !== "number" || data.args[1] < 0 || data.args[1] > 256)) return fail();
-    result.push({ op, nm, line: data.line, args: data.args });
-    assertBrowserInstructions(result);
   });
-  if (functionOpen || result.at(-1)?.op !== "HALT" ||
-      result.slice(0, -1).some(i => i.op === "HALT")) {
+  const code = result as PyInstruction[];
+  if (functionOpen || code.at(-1)?.op !== "HALT" ||
+      code.slice(0, -1).some(i => i.op === "HALT")) {
     throw new PythonSubsetError(1, "Program must end with one top-level HALT");
   }
   // Every jump is forward and stays within its execution frame. Validate all
   // instructions, including unreachable branches, before any execution.
   let owner = -1;
-  const owners = result.map((instruction, index) => {
+  const owners = code.map((instruction, index) => {
     const current = owner;
     if (instruction.op === "FUNC") owner = index;
     if (instruction.op === "END") owner = -1;
     return current;
   });
-  result.forEach((instruction, index) => {
+  code.forEach((instruction, index) => {
     if (!["JUMP", "JFALSE", "JFALSEKEEP", "JTRUEKEEP"].includes(instruction.op)) return;
     const target = instruction.args[0];
     if (typeof target !== "number" || !Number.isSafeInteger(target) ||
-        target <= index || target >= result.length || owners[target] !== owners[index] ||
-        result[target].op === "END") {
+        target <= index || target >= code.length || owners[target] !== owners[index] ||
+        code[target].op === "END") {
       throw new PythonSubsetError(instruction.line, "Invalid bytecode branch target");
     }
   });
-  return result;
+  return code;
 }

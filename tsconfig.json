@@ -18,7 +18,8 @@
     "types": ["node", "vite/client", "vitest/globals"],
     "paths": {
       "@/*": ["./client/src/*"],
-      "@shared/*": ["./shared/*"]
+      "@shared/*": ["./shared/*"],
+      "@workspace/api-client-react": ["./lib/api-client-react/src"]
     }
   }
 }

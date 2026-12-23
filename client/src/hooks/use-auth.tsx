@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect, useCallback, useRef, type ReactNode } from "react";
-import { useLocation } from "wouter";
+import { useLocation, useSearch } from "wouter";
 import { queryClient } from "@/lib/queryClient";
 
 interface User {
@@ -42,6 +42,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       const res = await fetch("/api/auth/me", {
         credentials: "include",
+        cache: "no-store",
       });
       if (generation !== sessionGeneration.current) return;
 
@@ -114,8 +115,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 }
 
+/** Public tools can offer optional signed-in actions without requiring an auth tree in embeds. */
+export const useOptionalAuth = () => useContext(AuthContext);
+
 export function useAuth() {
-  const context = useContext(AuthContext);
+  const context = useOptionalAuth();
   if (!context) {
     throw new Error("useAuth must be used within an AuthProvider");
   }
@@ -125,15 +129,18 @@ export function useAuth() {
 export function ProtectedRoute({ children }: { children: ReactNode }) {
   const { isAuthenticated, isLoading } = useAuth();
   const [location, setLocation] = useLocation();
+  const search = useSearch();
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
       if (location && location !== "/auth") {
-        sessionStorage.setItem("auth_redirect", location);
+        // Keep the query string so shared links (e.g. /secure-docs?read=<id>)
+        // still pre-fill their page after the reader signs in.
+        sessionStorage.setItem("auth_redirect", search ? `${location}?${search}` : location);
       }
       setLocation("/auth", { replace: true });
     }
-  }, [isLoading, isAuthenticated, location, setLocation]);
+  }, [isLoading, isAuthenticated, location, search, setLocation]);
 
   if (isLoading) {
     return (

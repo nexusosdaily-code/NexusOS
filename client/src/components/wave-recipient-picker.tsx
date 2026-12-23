@@ -7,10 +7,13 @@ type Props = {
   isAuthenticated: boolean;
   accountKey?: string;
   onSelect: (waveAddress: string) => void;
+  onSelectRecipient?: (recipient: Recipient) => void;
   variant?: "dark" | "light";
+  buttonLabel?: string;
+  excludeUsername?: string;
 };
 
-export default function WaveRecipientPicker({ isAuthenticated, accountKey, onSelect, variant = "dark" }: Props) {
+export default function WaveRecipientPicker({ isAuthenticated, accountKey, onSelect, onSelectRecipient, variant = "dark", buttonLabel, excludeUsername }: Props) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [recipients, setRecipients] = useState<Recipient[]>([]);
@@ -72,6 +75,7 @@ export default function WaveRecipientPicker({ isAuthenticated, accountKey, onSel
     };
   }, [open, isAuthenticated, accountKey, query]);
 
+  const visibleRecipients = recipients.filter(recipient => recipient.username !== excludeUsername);
   const close = () => {
     generation.current++;
     openedForAccount.current = undefined;
@@ -91,8 +95,8 @@ export default function WaveRecipientPicker({ isAuthenticated, accountKey, onSel
   };
 
   return <div className="relative">
-    {!open ? <button type="button" disabled={!isAuthenticated} onClick={() => { openedForAccount.current = accountKey; setOpen(true); }} className={`inline-flex min-h-11 items-center gap-2 rounded-lg border ${border} px-3 text-xs font-semibold ${text} transition hover:border-cyan-300/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 disabled:cursor-not-allowed disabled:opacity-50`} aria-label="Browse recipient directory" data-testid="recipient-picker-open">
-      <Users className="h-4 w-4" /> Browse directory
+    {!open ? <button type="button" disabled={!isAuthenticated} onClick={() => { openedForAccount.current = accountKey; setOpen(true); }} className={`inline-flex min-h-11 items-center gap-2 rounded-lg border ${border} px-3 text-xs font-semibold ${text} transition hover:border-cyan-300/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 disabled:cursor-not-allowed disabled:opacity-50`} aria-label={buttonLabel ?? "Browse recipient directory"} data-testid="recipient-picker-open">
+      <Users className="h-4 w-4" /> {buttonLabel ?? "Browse directory"}
     </button> : <section className={`mt-2 rounded-xl border ${border} ${surface} p-3`} aria-label="Recipient directory" data-testid="recipient-picker">
       <div className="flex items-center justify-between gap-3">
         <h3 className={`text-xs font-semibold ${text}`}>Choose a recipient</h3>
@@ -105,10 +109,10 @@ export default function WaveRecipientPicker({ isAuthenticated, accountKey, onSel
       </div>
       {loading ? <div role="status" aria-live="polite" className={`mt-3 flex min-h-14 items-center gap-2 text-xs ${muted}`}><LoaderCircle className="h-4 w-4 animate-spin" />Searching directory…</div>
         : error ? <div className="mt-3 rounded-lg border border-rose-300/25 bg-rose-300/[0.06] p-3" role="alert"><p className={`flex items-center gap-2 text-xs ${light ? "text-[#8a5040]" : "text-rose-200"}`}><AlertTriangle className="h-4 w-4" />{error}</p><button type="button" onClick={retry} className={`mt-2 inline-flex min-h-11 items-center rounded-lg border ${border} px-3 text-xs font-semibold ${text}`} data-testid="recipient-picker-retry">Retry</button></div>
-        : recipients.length ? <ul className="mt-2 max-h-56 space-y-2 overflow-y-auto" aria-label="Matching recipients">
-          {recipients.map(recipient => <li key={`${recipient.username}:${recipient.waveAddress}`} className={`flex flex-col gap-2 rounded-lg border ${border} p-2.5 sm:flex-row sm:items-center`}>
+        : visibleRecipients.length ? <ul className="mt-2 max-h-56 space-y-2 overflow-y-auto" aria-label="Matching recipients">
+          {visibleRecipients.map(recipient => <li key={`${recipient.username}:${recipient.waveAddress}`} className={`flex flex-col gap-2 rounded-lg border ${border} p-2.5 sm:flex-row sm:items-center`}>
             <div className="min-w-0 flex-1"><div className={`text-sm font-semibold ${text}`}>{recipient.username}</div><div className={`mt-0.5 break-all font-mono text-[11px] ${muted}`}>{recipient.waveAddress}</div></div>
-            <button type="button" onClick={() => { onSelect(recipient.waveAddress); close(); }} className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-cyan-300 px-3 text-xs font-semibold text-slate-950 hover:bg-cyan-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-200" data-testid="recipient-picker-select"><Check className="h-4 w-4" />Select</button>
+            <button type="button" onClick={() => { onSelect(recipient.waveAddress); onSelectRecipient?.(recipient); close(); }} className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-cyan-300 px-3 text-xs font-semibold text-slate-950 hover:bg-cyan-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-200" data-testid="recipient-picker-select"><Check className="h-4 w-4" />Select</button>
           </li>)}
           {hasMore && <li className={`px-2 py-1 text-[11px] ${muted}`}>More matches are available; refine your search.</li>}
         </ul> : <div className={`mt-3 rounded-lg border border-dashed ${border} px-3 py-5 text-center text-xs ${muted}`} data-testid="recipient-picker-empty">No matching recipients. Try another search.</div>}

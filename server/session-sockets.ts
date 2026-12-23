@@ -7,6 +7,8 @@ export interface SocketSession {
   expiresAt: Date;
 }
 type Entry = { session: SocketSession; sockets: Set<WebSocket> };
+export type SocketEndOutcome = "session_ended" | "session_check_rejected" | "session_check_unavailable" |
+  "signaling_limit" | "transport_disconnected" | "stream_ended" | "server_shutdown";
 
 const MAX_BATCH = 200;
 const MAX_PENDING_PER_SOCKET = 64;
@@ -106,7 +108,7 @@ export class SessionSockets {
     }
     const waiting = this.pending.get(ws) ?? [];
     if (waiting.length >= MAX_PENDING_PER_SOCKET) {
-      this.revoke(this.sockets.get(ws)!.session.id);
+      this.revoke(this.sockets.get(ws)!.session.id, "signaling_limit");
       return Promise.resolve(false);
     }
     const result = new Promise<boolean>(resolve => waiting.push(resolve));
@@ -119,17 +121,20 @@ export class SessionSockets {
   }
 
   /** All route sends must pass here, including unsolicited notifications. */
-  send(ws: WebSocket, data: string, source?: WebSocket, closeAfter = false): void {
+  send(ws: WebSocket, data: string, source?: WebSocket, closeAfter = false, onSent?: () => void): void {
     void Promise.all([this.authorize(ws), source ? this.authorize(source) : Promise.resolve(true)]).then(([valid, sourceValid]) => {
       // Revocation/expiry can occur after the database check resolves.
       if (!valid || !sourceValid || !this.live(ws) || (source && !this.live(source))) return;
       try {
         ws.send(data, error => {
-          if (error) this.close(ws, 1011, "Connection unavailable");
-          else if (closeAfter) this.close(ws, 1000, "Stream ended");
+          if (error) this.close(ws, 1011, "Connection unavailable", "transport_disconnected");
+          else {
+            if (closeAfter) this.close(ws, 1000, "Stream ended", "stream_ended");
+            onSent?.();
+          }
         });
       } catch {
-        this.close(ws, 1011, "Connection unavailable");
+        this.close(ws, 1011, "Connection unavailable", "transport_disconnected");
       }
     });
   }
@@ -176,7 +181,7 @@ export class SessionSockets {
                 (ws.readyState !== WebSocket.OPEN || this.sockets.get(ws) !== entry)) {
               this.detach(ws);
             } else {
-              this.revoke(entry.session.id);
+              this.revoke(entry.session.id, failed ? "session_check_unavailable" : "session_check_rejected");
             }
           }
           for (const resolve of resolvers) resolve(accepted && this.live(ws, entry));
@@ -188,19 +193,19 @@ export class SessionSockets {
     }
   }
 
-  revoke(id: string): void {
+  revoke(id: string, outcome: SocketEndOutcome = "session_ended"): void {
     const entry = this.entries.get(id);
     if (!entry) return;
     this.entries.delete(id); // Invalidate synchronously, before close handshake.
-    for (const ws of [...entry.sockets]) this.close(ws, 1008, "Session ended");
+    for (const ws of [...entry.sockets]) this.close(ws, 1008, "Session ended", outcome);
     this.scheduleExpiry();
   }
 
-  private close(ws: WebSocket, code: number, reason: string): void {
+  private close(ws: WebSocket, code: number, reason: string, outcome: SocketEndOutcome): void {
     this.detach(ws);
     // Route cleanup must not wait for a potentially unresponsive peer's
-    // close handshake. This is a server-only lifecycle event, not a message.
-    ws.emit("session-ended");
+    // close handshake. This server-only event exposes a fixed outcome, not the reason.
+    ws.emit("session-ended", outcome);
     if (ws.readyState === WebSocket.OPEN) ws.close(code, reason);
     // ws bounds its close handshake internally; an unresponsive peer is not
     // retained in this registry while that handshake completes.
@@ -240,7 +245,7 @@ export class SessionSockets {
     this.disposed = true;
     sessionLifecycle.off("session", this.onSession);
     sessionLifecycle.off("user", this.onUser);
-    for (const id of [...this.entries.keys()]) this.revoke(id);
+    for (const id of [...this.entries.keys()]) this.revoke(id, "server_shutdown");
   }
 }
 

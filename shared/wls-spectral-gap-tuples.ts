@@ -51,10 +51,12 @@ import {
   unpackSpectralGap,
   unpackWavelengthTo51Bits,
 } from "./wls-spectral-gap";
-export const WLS_POLARISATIONS = ["H", "V"] as const;
-export const WLS_PROPAGATION_DIRS = ["+k", "-k"] as const;
-export type WlsPolarisation = (typeof WLS_POLARISATIONS)[number];
-export type WlsPropagationDir = (typeof WLS_PROPAGATION_DIRS)[number];
+import {
+  WLS_POLARISATIONS,
+  WLS_PROPAGATION_DIRS,
+  type WlsPolarisation,
+  type WlsPropagationDir,
+} from "./wls-pq-envelope";
 
 export const SPECTRAL_GAP_TUPLE_PROFILE = "WLS_SPECTRAL_GAP_TUPLES/1" as const;
 
@@ -102,7 +104,8 @@ export type HilbertTupleErrorCode =
   | "INVALID_PACKED_59"
   | "INVALID_TUPLE_BYTES"
   | "INVALID_FRAME"
-  | "BUFFER_BOUNDS";
+  | "BUFFER_BOUNDS"
+  | "STANDING_WAVE_MISMATCH";
 
 export class HilbertTupleError extends Error {
   readonly code: HilbertTupleErrorCode;
@@ -704,3 +707,471 @@ export function computeHilbertTupleFrameAnchor(frame: HilbertTupleFrame): string
 
 /** Total CE128 bins re-exported for tuple callers. */
 export const HILBERT_WAVELENGTH_BINS = SPECTRAL_GAP_BINS;
+
+// ── Standing-Wave Bidirectional Ack-Latch (Claim #11, WLS_STANDING_WAVE_LATCH/1) ──
+
+export const STANDING_WAVE_LATCH_PROFILE = "WLS_STANDING_WAVE_LATCH/1" as const;
+export const STANDING_WAVE_DEFAULT_MAX_IN_FLIGHT = 256;
+export const STANDING_WAVE_MAX_IN_FLIGHT = 4_096;
+export const STANDING_WAVE_DEFAULT_MAX_SETTLED_HISTORY = 4_096;
+
+const STANDING_WAVE_CHUNK_TUPLE_DOMAIN = UTF8.encode("WLS_STANDING_WAVE_CHUNK_TUPLE/1\0");
+
+function normalizeHilbertTupleInput(input: HilbertTuple | bigint): HilbertTuple {
+  if (typeof input === "bigint") {
+    return unpackHilbertTuple59(input);
+  }
+  if (!input || typeof input !== "object") {
+    throw new HilbertTupleError("INVALID_FRAME", "Expected a HilbertTuple or 59-bit packed bigint.");
+  }
+  const verified = packHilbertTuple({
+    lambdaNm: input.lambdaNm,
+    oam: input.oam,
+    pol: input.pol,
+    dir: input.dir,
+  });
+  if (typeof input.packed59 === "bigint" && input.packed59 !== verified.packed59) {
+    throw new HilbertTupleError(
+      "STANDING_WAVE_MISMATCH",
+      "HilbertTuple packed59 does not match its coordinate fields.",
+    );
+  }
+  return verified;
+}
+
+/**
+ * Produces the exact bidirectional standing-wave mirror of a 59-bit Hilbert tuple
+ * by inverting only the propagation direction coordinate (`+k` <-> `-k`) while
+ * keeping `(λ, m, p)` bit-for-bit identical (`packed59 ^ 1n`).
+ *
+ * Strictly a classical protocol state primitive — not physical optical trapping.
+ */
+export function mirrorHilbertTuple(tupleOrPacked: HilbertTuple | bigint): HilbertTuple {
+  const verified = normalizeHilbertTupleInput(tupleOrPacked);
+  return unpackHilbertTuple59(verified.packed59 ^ 1n);
+}
+
+/**
+ * Returns true iff `forward` is a valid `+k` tuple, `reverse` is a valid `-k`
+ * tuple, and their `(λ, m, p)` coordinates are bit-for-bit identical.
+ * Never throws on malformed inputs; returns `false` fail-closed.
+ */
+export function isStandingWavePair(
+  forward: HilbertTuple | bigint,
+  reverse: HilbertTuple | bigint,
+): boolean {
+  try {
+    const f = normalizeHilbertTupleInput(forward);
+    const r = normalizeHilbertTupleInput(reverse);
+    return f.dir === "+k" && r.dir === "-k" && (f.packed59 ^ 1n) === r.packed59;
+  } catch {
+    return false;
+  }
+}
+
+export interface DeriveChunkHilbertTupleParams {
+  /** Non-negative chunk sequence index. */
+  readonly chunkIndex: number;
+  /** Optional active Hub lane identifier (0..15, defaults to 2 = P2P_FILE_SHARING). */
+  readonly laneId?: number;
+  /** Optional transfer/upload session identifier. */
+  readonly sessionId?: string;
+  /** Optional SHA-256 hex digest or anchor of the chunk payload. */
+  readonly payloadAnchorHex?: string;
+  /** Optional explicit OAM mode (0..49); derived deterministically if omitted. */
+  readonly oam?: number;
+  /** Optional polarisation ("H" | "V", defaults to "H"). */
+  readonly pol?: WlsPolarisation;
+  /** Optional propagation direction ("+k" | "-k", defaults to "+k"). */
+  readonly dir?: WlsPropagationDir;
+}
+
+/**
+ * Deterministically maps chunk metadata onto an exact on-grid 59-bit Hilbert
+ * tuple `(λ, m, p, ±k̂)` so outgoing `+k` chunks and their `-k` mirror acks are
+ * uniquely paired without altering any encrypted payload or wire format.
+ */
+export function deriveChunkHilbertTuple(params: DeriveChunkHilbertTupleParams): HilbertTuple {
+  if (!params || typeof params !== "object") {
+    throw new HilbertTupleError("INVALID_FRAME", "deriveChunkHilbertTuple requires a parameter object.");
+  }
+  const { chunkIndex } = params;
+  if (typeof chunkIndex !== "number" || !Number.isSafeInteger(chunkIndex) || chunkIndex < 0) {
+    throw new HilbertTupleError("INVALID_FRAME", `chunkIndex must be a non-negative safe integer (received ${String(chunkIndex)}).`);
+  }
+  const laneId = params.laneId ?? 2;
+  if (typeof laneId !== "number" || !Number.isInteger(laneId) || laneId < 0 || laneId > 15) {
+    throw new HilbertTupleError("INVALID_FRAME", `laneId must be an integer 0..15 (received ${String(laneId)}).`);
+  }
+  const sessionId = params.sessionId ?? "";
+  if (typeof sessionId !== "string" || sessionId.length > 256) {
+    throw new HilbertTupleError("INVALID_FRAME", "sessionId must be a string up to 256 characters.");
+  }
+  const payloadAnchorHex = params.payloadAnchorHex ?? "";
+  if (typeof payloadAnchorHex !== "string" || payloadAnchorHex.length > 128) {
+    throw new HilbertTupleError("INVALID_FRAME", "payloadAnchorHex must be a string up to 128 characters.");
+  }
+  const pol: WlsPolarisation = params.pol ?? "H";
+  const dir: WlsPropagationDir = params.dir ?? "+k";
+  encodePolarisationBit(pol);
+  encodeDirectionBit(dir);
+
+  const descriptor = UTF8.encode(`${laneId}|${sessionId}|${chunkIndex}|${payloadAnchorHex}`);
+  const msg = new Uint8Array(STANDING_WAVE_CHUNK_TUPLE_DOMAIN.length + descriptor.length);
+  msg.set(STANDING_WAVE_CHUNK_TUPLE_DOMAIN, 0);
+  msg.set(descriptor, STANDING_WAVE_CHUNK_TUPLE_DOMAIN.length);
+  const digest = sha256(msg);
+
+  // Pack 51 bits deterministically from digest[0..6] (masked to SPECTRAL_GAP_MAX_51BIT_VALUE).
+  let bits51 = 0n;
+  for (let i = 0; i < 7; i++) {
+    bits51 = (bits51 << 8n) | BigInt(digest[i]);
+  }
+  bits51 &= SPECTRAL_GAP_MAX_51BIT_VALUE;
+  const lambdaNm = pack51BitsToWavelength(bits51);
+  const oam = params.oam !== undefined ? validateOam(params.oam) : digest[7] % HILBERT_OAM_COUNT;
+  return packHilbertTuple({ lambdaNm, oam, pol, dir });
+}
+
+export interface StandingWaveLatchEntry {
+  readonly chunkIndex: number;
+  readonly forwardTuple: HilbertTuple;
+  readonly expectedAckTuple: HilbertTuple;
+  readonly latchedAtMs: number;
+  readonly retransmitCount: number;
+}
+
+export interface StandingWaveLatchOptions {
+  /** Contiguous already-verified chunk index watermark (for resumed sessions). Defaults to 0. */
+  readonly initialSettledIndex?: number;
+  /** Maximum concurrent in-flight latched chunks (1..4096). Defaults to 256. */
+  readonly maxInFlight?: number;
+  /** Maximum retained settled tuple records for duplicate suppression. Defaults to 4096. */
+  readonly maxSettledHistory?: number;
+}
+
+export type StandingWaveLatchResult =
+  | {
+      readonly status: "latched";
+      readonly chunkIndex: number;
+      readonly forwardTuple: HilbertTuple;
+      readonly expectedAckTuple: HilbertTuple;
+      readonly inFlightCount: number;
+    }
+  | {
+      readonly status: "duplicate_in_flight";
+      readonly chunkIndex: number;
+      readonly forwardTuple: HilbertTuple;
+      readonly expectedAckTuple: HilbertTuple;
+      readonly retransmitCount: number;
+      readonly inFlightCount: number;
+    }
+  | {
+      readonly status: "already_settled";
+      readonly chunkIndex: number;
+      readonly forwardTuple: HilbertTuple;
+      readonly inFlightCount: number;
+    };
+
+export type StandingWaveAckResult =
+  | {
+      readonly status: "acked";
+      readonly chunkIndex: number;
+      readonly forwardTuple: HilbertTuple;
+      readonly reverseTuple: HilbertTuple;
+      readonly inFlightCount: number;
+      readonly contiguousSettledIndex: number;
+    }
+  | {
+      readonly status: "duplicate_ack";
+      readonly chunkIndex: number;
+      readonly reverseTuple: HilbertTuple;
+      readonly duplicateAckCount: number;
+      readonly inFlightCount: number;
+      readonly contiguousSettledIndex: number;
+    };
+
+export interface StandingWaveLatchStats {
+  readonly profile: typeof STANDING_WAVE_LATCH_PROFILE;
+  readonly latchedCount: number;
+  readonly ackedCount: number;
+  readonly duplicateLatchCount: number;
+  readonly duplicateAckCount: number;
+  readonly inFlightCount: number;
+  readonly contiguousSettledIndex: number;
+}
+
+/**
+ * Standing-Wave Bidirectional Ack-Latch (Claim #11).
+ *
+ * Pairs each outgoing `+k` Hilbert tuple with its exact `-k` mirror
+ * acknowledgement tuple. A chunk remains latched in-flight until its exact
+ * mirror `-k` tuple arrives, while duplicate transmissions and duplicate acks
+ * are cleanly suppressed and mismatched tuples fail closed.
+ *
+ * Classical protocol state machine — makes no claim of physical optical trapping.
+ */
+export class StandingWaveAckLatch {
+  readonly profile = STANDING_WAVE_LATCH_PROFILE;
+  private readonly inFlight = new Map<
+    number,
+    {
+      forwardTuple: HilbertTuple;
+      expectedAckTuple: HilbertTuple;
+      latchedAtMs: number;
+      retransmitCount: number;
+    }
+  >();
+  private readonly settled = new Map<number, bigint>();
+  private readonly maxInFlight: number;
+  private readonly maxSettledHistory: number;
+  private contiguousSettledIndex: number;
+  private latchedCount = 0;
+  private ackedCount = 0;
+  private duplicateLatchCount = 0;
+  private duplicateAckCount = 0;
+
+  constructor(options?: StandingWaveLatchOptions) {
+    const initialSettledIndex = options?.initialSettledIndex ?? 0;
+    const maxInFlight = options?.maxInFlight ?? STANDING_WAVE_DEFAULT_MAX_IN_FLIGHT;
+    const maxSettledHistory = options?.maxSettledHistory ?? STANDING_WAVE_DEFAULT_MAX_SETTLED_HISTORY;
+    if (!Number.isSafeInteger(initialSettledIndex) || initialSettledIndex < 0) {
+      throw new HilbertTupleError("INVALID_FRAME", "initialSettledIndex must be a non-negative safe integer.");
+    }
+    if (!Number.isSafeInteger(maxInFlight) || maxInFlight < 1 || maxInFlight > STANDING_WAVE_MAX_IN_FLIGHT) {
+      throw new HilbertTupleError(
+        "INVALID_FRAME",
+        `maxInFlight must be an integer in 1..${STANDING_WAVE_MAX_IN_FLIGHT}.`,
+      );
+    }
+    if (!Number.isSafeInteger(maxSettledHistory) || maxSettledHistory < 1) {
+      throw new HilbertTupleError("INVALID_FRAME", "maxSettledHistory must be a positive safe integer.");
+    }
+    this.contiguousSettledIndex = initialSettledIndex;
+    this.maxInFlight = maxInFlight;
+    this.maxSettledHistory = maxSettledHistory;
+  }
+
+  /**
+   * Latches an outgoing `+k` chunk tuple. Fails closed if `forward` is not `+k`
+   * or if `chunkIndex` is bound to a conflicting tuple. Suppresses duplicate
+   * latches of the exact same `(chunkIndex, forwardTuple)`.
+   */
+  latchOutgoing(
+    chunkIndex: number,
+    forward: HilbertTuple | bigint,
+    nowMs = Date.now(),
+  ): StandingWaveLatchResult {
+    if (typeof chunkIndex !== "number" || !Number.isSafeInteger(chunkIndex) || chunkIndex < 0) {
+      throw new HilbertTupleError("INVALID_FRAME", "chunkIndex must be a non-negative safe integer.");
+    }
+    if (typeof nowMs !== "number" || !Number.isFinite(nowMs) || nowMs < 0) {
+      throw new HilbertTupleError("INVALID_FRAME", "nowMs must be a non-negative finite number.");
+    }
+    const forwardTuple = normalizeHilbertTupleInput(forward);
+    if (forwardTuple.dir !== "+k") {
+      throw new HilbertTupleError(
+        "STANDING_WAVE_MISMATCH",
+        `Outgoing standing-wave latch requires "+k" direction (received "${forwardTuple.dir}").`,
+      );
+    }
+
+    const settledPacked = this.settled.get(chunkIndex);
+    if (settledPacked !== undefined) {
+      if (settledPacked !== forwardTuple.packed59) {
+        throw new HilbertTupleError(
+          "STANDING_WAVE_MISMATCH",
+          `Chunk ${chunkIndex} was already settled with a different +k tuple.`,
+        );
+      }
+      this.duplicateLatchCount += 1;
+      return Object.freeze({
+        status: "already_settled" as const,
+        chunkIndex,
+        forwardTuple,
+        inFlightCount: this.inFlight.size,
+      });
+    }
+    if (chunkIndex < this.contiguousSettledIndex) {
+      this.duplicateLatchCount += 1;
+      return Object.freeze({
+        status: "already_settled" as const,
+        chunkIndex,
+        forwardTuple,
+        inFlightCount: this.inFlight.size,
+      });
+    }
+
+    const existing = this.inFlight.get(chunkIndex);
+    if (existing) {
+      if (existing.forwardTuple.packed59 !== forwardTuple.packed59) {
+        throw new HilbertTupleError(
+          "STANDING_WAVE_MISMATCH",
+          `Chunk ${chunkIndex} is already latched in-flight with a different +k tuple.`,
+        );
+      }
+      existing.retransmitCount += 1;
+      this.duplicateLatchCount += 1;
+      return Object.freeze({
+        status: "duplicate_in_flight" as const,
+        chunkIndex,
+        forwardTuple: existing.forwardTuple,
+        expectedAckTuple: existing.expectedAckTuple,
+        retransmitCount: existing.retransmitCount,
+        inFlightCount: this.inFlight.size,
+      });
+    }
+
+    if (this.inFlight.size >= this.maxInFlight) {
+      throw new HilbertTupleError(
+        "BUFFER_BOUNDS",
+        `Standing-wave latch capacity reached (${this.maxInFlight} in-flight chunks).`,
+      );
+    }
+
+    const expectedAckTuple = mirrorHilbertTuple(forwardTuple);
+    this.inFlight.set(chunkIndex, {
+      forwardTuple,
+      expectedAckTuple,
+      latchedAtMs: nowMs,
+      retransmitCount: 0,
+    });
+    this.latchedCount += 1;
+
+    return Object.freeze({
+      status: "latched" as const,
+      chunkIndex,
+      forwardTuple,
+      expectedAckTuple,
+      inFlightCount: this.inFlight.size,
+    });
+  }
+
+  /**
+   * Matches an inbound `-k` mirror acknowledgement tuple against the latched
+   * `+k` chunk tuple. Releases the chunk on exact match, suppresses duplicate
+   * acks for already-settled chunks, and fails closed on any mismatch.
+   */
+  acknowledge(chunkIndex: number, reverse: HilbertTuple | bigint): StandingWaveAckResult {
+    if (typeof chunkIndex !== "number" || !Number.isSafeInteger(chunkIndex) || chunkIndex < 0) {
+      throw new HilbertTupleError("INVALID_FRAME", "chunkIndex must be a non-negative safe integer.");
+    }
+    const reverseTuple = normalizeHilbertTupleInput(reverse);
+    if (reverseTuple.dir !== "-k") {
+      throw new HilbertTupleError(
+        "STANDING_WAVE_MISMATCH",
+        `Standing-wave acknowledgement requires "-k" direction (received "${reverseTuple.dir}").`,
+      );
+    }
+
+    const pending = this.inFlight.get(chunkIndex);
+    if (pending) {
+      if (!isStandingWavePair(pending.forwardTuple, reverseTuple)) {
+        throw new HilbertTupleError(
+          "STANDING_WAVE_MISMATCH",
+          `Inbound -k ack tuple does not mirror latched +k tuple for chunk ${chunkIndex}.`,
+        );
+      }
+      this.inFlight.delete(chunkIndex);
+      this.settled.set(chunkIndex, pending.forwardTuple.packed59);
+      this.ackedCount += 1;
+
+      while (this.settled.has(this.contiguousSettledIndex)) {
+        this.contiguousSettledIndex += 1;
+      }
+      if (this.settled.size > this.maxSettledHistory) {
+        for (const key of this.settled.keys()) {
+          if (key < this.contiguousSettledIndex) {
+            this.settled.delete(key);
+            if (this.settled.size <= this.maxSettledHistory) break;
+          }
+        }
+      }
+
+      return Object.freeze({
+        status: "acked" as const,
+        chunkIndex,
+        forwardTuple: pending.forwardTuple,
+        reverseTuple,
+        inFlightCount: this.inFlight.size,
+        contiguousSettledIndex: this.contiguousSettledIndex,
+      });
+    }
+
+    const settledPacked = this.settled.get(chunkIndex);
+    if (settledPacked !== undefined) {
+      if (!isStandingWavePair(settledPacked, reverseTuple)) {
+        throw new HilbertTupleError(
+          "STANDING_WAVE_MISMATCH",
+          `Duplicate -k ack tuple does not match settled +k tuple for chunk ${chunkIndex}.`,
+        );
+      }
+      this.duplicateAckCount += 1;
+      return Object.freeze({
+        status: "duplicate_ack" as const,
+        chunkIndex,
+        reverseTuple,
+        duplicateAckCount: this.duplicateAckCount,
+        inFlightCount: this.inFlight.size,
+        contiguousSettledIndex: this.contiguousSettledIndex,
+      });
+    }
+
+    if (chunkIndex < this.contiguousSettledIndex) {
+      this.duplicateAckCount += 1;
+      return Object.freeze({
+        status: "duplicate_ack" as const,
+        chunkIndex,
+        reverseTuple,
+        duplicateAckCount: this.duplicateAckCount,
+        inFlightCount: this.inFlight.size,
+        contiguousSettledIndex: this.contiguousSettledIndex,
+      });
+    }
+
+    throw new HilbertTupleError(
+      "STANDING_WAVE_MISMATCH",
+      `Received -k ack for unlatched chunk ${chunkIndex}.`,
+    );
+  }
+
+  isInFlight(chunkIndex: number): boolean {
+    return this.inFlight.has(chunkIndex);
+  }
+
+  isSettled(chunkIndex: number): boolean {
+    return chunkIndex < this.contiguousSettledIndex || this.settled.has(chunkIndex);
+  }
+
+  getInFlight(chunkIndex: number): StandingWaveLatchEntry | null {
+    const entry = this.inFlight.get(chunkIndex);
+    if (!entry) return null;
+    return Object.freeze({
+      chunkIndex,
+      forwardTuple: entry.forwardTuple,
+      expectedAckTuple: entry.expectedAckTuple,
+      latchedAtMs: entry.latchedAtMs,
+      retransmitCount: entry.retransmitCount,
+    });
+  }
+
+  inFlightIndices(): number[] {
+    return Array.from(this.inFlight.keys()).sort((a, b) => a - b);
+  }
+
+  getContiguousSettledIndex(): number {
+    return this.contiguousSettledIndex;
+  }
+
+  getStats(): StandingWaveLatchStats {
+    return Object.freeze({
+      profile: STANDING_WAVE_LATCH_PROFILE,
+      latchedCount: this.latchedCount,
+      ackedCount: this.ackedCount,
+      duplicateLatchCount: this.duplicateLatchCount,
+      duplicateAckCount: this.duplicateAckCount,
+      inFlightCount: this.inFlight.size,
+      contiguousSettledIndex: this.contiguousSettledIndex,
+    });
+  }
+}
