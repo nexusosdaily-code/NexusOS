@@ -13,6 +13,9 @@ Per-chunk envelope signing and checking use the browser's built-in ML-DSA-65 whe
 - Because of that failure the later steps of test:all did not run in the chain. They were run one by one: all passed, except the type check step, which had already passed separately.
 - Dependency audit: 0 critical, 0 high, 3 moderate. Static analysis: no findings. Privacy data-flow scan: the higher-severity findings are in test files; the 4 findings outside tests are low.
 
+## GitHub checks
+On the first run of the pull request, "Types and isolated release build" passed and "Disposable PostgreSQL and native browser safeguards" FAILED: a Firefox lifecycle test timed out after 3 s while closing its browser context. That job was re-run once on the same code and passed. The cause was not investigated.
+
 ## Limits
 - Only Chromium 159 was measured. Public documentation reports no built-in ML-DSA in Safari (including all iPhone browsers) or released Firefox, so those keep the slower method. No real phones were tested.
 - Browser and server run on one machine in this test; real network speed will differ.
