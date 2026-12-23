@@ -41,13 +41,10 @@ export const getQueryFn: <T>(options: {
   on401: UnauthorizedBehavior;
 }) => QueryFunction<T> =
   ({ on401: unauthorizedBehavior }) =>
-  async ({ queryKey, signal }) => {
+  async ({ queryKey }) => {
     const res = await fetch(queryKey[0] as string, {
       credentials: "include",
       headers: getAuthHeaders(),
-      signal,
-      ...(["/api/auth/me", "/api/wallet", "/api/lightning/balance"].includes(queryKey[0] as string)
-        ? { cache: "no-store" as const } : {}),
     });
 
     if (unauthorizedBehavior === "returnNull" && res.status === 401) {
@@ -57,17 +54,6 @@ export const getQueryFn: <T>(options: {
     await throwIfResNotOk(res);
     return await res.json();
   };
-
-// Public chain observations must not stay "fresh" forever in an open tab.
-// Poll only active foreground observers; reconnect/focus also rechecks the source.
-export const publicChainQueryOptions = {
-  staleTime: 15_000,
-  refetchInterval: 30_000,
-  refetchIntervalInBackground: false,
-  refetchOnMount: "always" as const,
-  refetchOnWindowFocus: "always" as const,
-  refetchOnReconnect: "always" as const,
-};
 
 export const queryClient = new QueryClient({
   defaultOptions: {
@@ -83,14 +69,3 @@ export const queryClient = new QueryClient({
     },
   },
 });
-
-queryClient.setQueryDefaults(["/api/blockchain/chain"], publicChainQueryOptions);
-
-// Financial snapshots must not inherit the general infinite-freshness policy.
-for (const endpoint of ["/api/wallet", "/api/lightning/balance"]) {
-  queryClient.setQueryDefaults([endpoint], {
-    staleTime: 0,
-    refetchOnMount: "always",
-    refetchOnWindowFocus: "always",
-  });
-}

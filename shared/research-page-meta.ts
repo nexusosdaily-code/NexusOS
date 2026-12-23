@@ -1,5 +1,5 @@
 import { RESEARCH_EVIDENCE } from "./research-evidence";
-import { PROJECT_DESCRIPTION, WLS_PROTOCOL_DESCRIPTION } from "./research-positioning";
+import { PROJECT_DESCRIPTION } from "./research-positioning";
 
 export interface ResearchPageMeta {
   title: string;
@@ -8,17 +8,13 @@ export interface ResearchPageMeta {
 
 /** Shared by browser and server so previews cannot restore older overclaims. */
 export const RESEARCH_PAGE_META: Record<string, ResearchPageMeta> = {
-  "/development-record": {
-    title: "NexusOS — development history and verified improvements",
-    description: "Evidence-backed WavelengthScript, encoding, collaboration and blockchain improvements, with implementation limits and financial verification boundaries.",
-  },
   "/": {
     title: "NexusOS — WavelengthScript and blockchain development",
     description: `${PROJECT_DESCRIPTION} The application runs on conventional computers; native photonic execution and historical priority are not established.`,
   },
   "/research-transparency": {
     title: "NexusOS — software priorities, future vision and evidence",
-    description: WLS_PROTOCOL_DESCRIPTION,
+    description: `${PROJECT_DESCRIPTION} Compare related work, mapping limits and evidence for all 20 research Acts. This is not a finding of historical priority or native photonic interoperability.`,
   },
   "/wnsp": {
     title: "WNSP — encoding technology for WavelengthScript and blockchain",
@@ -38,15 +34,11 @@ export const RESEARCH_PAGE_META: Record<string, ResearchPageMeta> = {
   },
   "/wavelength-lang": {
     title: "WavelengthScript — language technology driving blockchain development",
-    description: WLS_PROTOCOL_DESCRIPTION,
+    description: "WavelengthScript and the blockchain have always been NexusOS's primary focus. Explore language tools on conventional computers today, distinct from a century-long vision for future generations. Native photonic execution and historical priority are not established.",
   },
   "/blockchain": {
-    title: "NexusOS blockchain explorer — records and evidence",
-    description: "Read-only block and public commitment inspection, with owner-scoped financial evidence. Public hash linkage is not private source verification, provider settlement, independently distributed consensus or proof of reserves.",
-  },
-  "/nexus-explorer": {
-    title: "NexusOS explorer — blocks, commitments and owned evidence",
-    description: "Inspect bounded public block records and explicitly public contract execution summaries. Private receipts require their owner. Legacy labels, source verification and external settlement remain distinct.",
+    title: "NexusOS blockchain — driven by WavelengthScript technology",
+    description: "WavelengthScript is the vehicle for NexusOS blockchain development, with WNSP encoding and software ledger records. Encoding does not replace hashes, signatures, transaction authorisation or consensus. Future hardware is not a prerequisite.",
   },
   "/protocol": {
     title: "WNSP — protocol models and evidence boundaries",

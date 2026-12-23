@@ -22,6 +22,9 @@ The code is the project's current version, so it differs from the 18 December st
 
 The cause was that this change was still missing files the app needs, including two background worker scripts, and older library tools and an older file-transfer test were left beside newer code. We sent it before completing a full build.
 
+### Second version (commit 85f4195)
+GitHub's database and browser safeguards passed. Its build check **failed**: tests passed (240 files), then the first-page script was 35.2 KB (limit 35 KB). Two files we had restored locally were left unchanged in the pull request. The next version restores them.
+
 ### After the fix (this version, run in the workspace on a copy of this repository)
 | Check | Result |
 |---|---|
