@@ -6,28 +6,49 @@ Preprint: https://doi.org/10.5281/zenodo.25362862 (18 December 2026)
 The preprint names 13 test files and points to this repository. Only 6 of them were here when it was published; other test files and code they depend on were missing. This change adds them. It was added after the preprint came out.
 
 ## What was tested
-A fresh clone of this repository at commit 28543fca with the files in this change added. Node 22. Run by Replit Agent, which also helped write the code and the preprint, so this is not an independent reproduction.
+A copy of this repository at commit 28543fca with the files in this change added. Node 22. Run by Replit Agent, which also helped write the code and the preprint, so this is not an independent reproduction.
 
 The code is the project's current version, so it differs from the 18 December state and the counts differ from the preprint (138 tests).
 
 ## Results
+
+### First version of this change (commit 3a27a6e)
 | Check | Result |
 |---|---|
-| The preprint's 13 test files | 13 passed, 177 tests passed, 0 failed, 0 skipped |
-| Type check (tsc --noEmit) | passed |
-| Server and client test projects, final run | 9,659 passed, **1 failed, 24 skipped**; 239 files passed, 1 failed, 3 skipped |
-| `npm run build` (full publish build) | **not completed**: stopped by a time limit on this machine |
-| Database, browser and other excluded test groups | **not run** |
+| The preprint's 13 test files | 13 passed, 177 tests, 0 failed, 0 skipped |
+| Type check | passed |
+| GitHub: database and native browser safeguards | passed |
+| GitHub: types and release build | **failed**: tests passed (9,660 passed, 24 skipped), then the build failed because the first-page script was 79.2 KB (limit 35 KB) |
 
-The one failure in the final run was `server/unicode-ce.test.ts`, "matches the standalone Python reference in both directions". The same file passed 69 of 69 when run alone. We believe its 3 second time limit was exceeded under load, but that is not proven.
+The cause was that this change was still missing files the app needs, including two background worker scripts, and older library tools and an older file-transfer test were left beside newer code. We sent it before completing a full build.
 
-**Not cleared.** The founder's rule of 23 December 2026: tests may not be skipped in an audit and must all pass before anything goes live. This run does not meet that rule.
+### After the fix (this version, run in the workspace on a copy of this repository)
+| Check | Result |
+|---|---|
+| `npm run build` (full publish build) | passed: 9,663 tests passed, 0 failed, 24 skipped by the build (run separately below); first-page script 35.0 KB (limit 35 KB) |
+| Browser session tests | 2 passed |
+| Live video browser tests | 21 passed |
+| Wave Vault storage tests, Chromium, Firefox and WebKit | 23 passed, 0 skipped |
+| Database tests (temporary PostgreSQL, synthetic data) | 324 passed, 2 skipped (Firefox and WebKit not set up in that run; covered by the row above) |
+| `python3 tests/test_wnsp_protocol.py` | 44 passed |
+| Browser file transfer tests | 13 of 14 passed within their limits |
+| **256 MiB browser file transfer** | **failed at its 3 minute limit.** With the limit temporarily raised it passed: 330 seconds, file verified. The limit in this repository is unchanged |
+
+**Not cleared.** The founder's rule of 23 December 2026: tests may not be skipped in an audit and must all pass before anything goes live. One test does not pass within its limit on our machine. The "complete collections" browser group was run by GitHub only.
+
+### Time limits we did raise
+These stopped unfinished calculations on a busy machine. No expected result was changed.
+- Python reference comparisons: 3 s to 15 s (`server/unicode-ce.test.ts`, `scripts/wls-fractional-learning-reference.ts`)
+- Fraction comparison test: 5 s to 30 s
+- Python privacy regression inside `security-regression-ci.test.ts`: 5 s to 25 s
 
 ## Changes beyond adding files
 - `@tanstack/react-query` raised to ~5.104.1; the added generated API client needs it.
 - `lib/api-client-react` added, with path aliases.
 - `server/browser-vm-security.test.ts`: the test now supplies the new functions the programming page uses, and its "too many instructions" case uses a valid instruction so that the limit is what rejects it.
 - `scripts/verify_spectral_gap_cleanroom.py` added because one of the named tests runs it (needs Python 3). It is a separate checker and is not part of WavelengthScript.
+
+- Library tools, their tests and the browser file-transfer test updated to match the newer code.
 
 ## Run the preprint's tests
 ```bash

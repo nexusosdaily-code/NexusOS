@@ -54,7 +54,10 @@ function bytes(value: MapVMValue): number {
   return 32 + value.entries.reduce((sum, [key, item]) => sum + 32 + 2 * (key.length + item.length), 0);
 }
 
-export function executeMap(source: string, inputs: Readonly<Record<string, unknown>>) {
+export function executeMap(source: string, inputs: Readonly<Record<string, unknown>>, cycleBudget: number = MAP_LIMITS.cycles) {
+  if (!Number.isSafeInteger(cycleBudget) || cycleBudget < 0 || cycleBudget > MAP_LIMITS.cycles) {
+    fail("Map caller cycle budget must reduce, never raise, the native limit.");
+  }
   const code = compileMap(source);
   if (inputs === null || typeof inputs !== "object" || Array.isArray(inputs) ||
     ![Object.prototype, null].includes(Object.getPrototypeOf(inputs))) fail("Map inputs must be a record.");
@@ -97,7 +100,7 @@ export function executeMap(source: string, inputs: Readonly<Record<string, unkno
     put(name, Object.freeze({ entries: Object.freeze(entries) }));
   const trace: { op: string; nm: number; line: number }[] = [];
   for (let pc = 0; pc < code.length;) {
-    if (trace.length >= MAP_LIMITS.cycles) fail("Map cycle limit exceeded.");
+    if (trace.length >= cycleBudget) fail("Map cycle limit exceeded.");
     const ins = code[pc++];
     trace.push({ op: ins.op, nm: ins.nm, line: ins.line });
     const [a, b, c, d] = ins.args as string[];

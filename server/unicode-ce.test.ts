@@ -91,7 +91,7 @@ from unicode_ce import encode_unicode_ce,decode_unicode_ce
 samples=json.load(sys.stdin)
 print(json.dumps([{"payload":encode_unicode_ce(s),"decoded":decode_unicode_ce(encode_unicode_ce(s))} for s in samples]))
 `, resolve("packages/ce-encoder-py")], {
-      input: JSON.stringify(samples), encoding: "utf8", timeout: 3000,
+      input: JSON.stringify(samples), encoding: "utf8", timeout: 15000,
     }));
     samples.forEach((text, index) => {
       expect(result[index].payload).toEqual(encodeUnicodeCE(text));

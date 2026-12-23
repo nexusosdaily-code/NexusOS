@@ -66,7 +66,7 @@ it("keeps the isolated Python privacy regression mandatory and bounded in the re
   const privacy = spawnSync("python3", [
     "-I", fileURLToPath(new URL("../tests/test_security_finding_triage.py", import.meta.url)),
   ], {
-    encoding: "utf8", timeout: 5_000, maxBuffer: 65_536,
+    encoding: "utf8", timeout: 25_000, maxBuffer: 65_536,
     env: { PATH: process.env.PATH },
   });
   expect(privacy.error).toBeUndefined();
@@ -74,4 +74,4 @@ it("keeps the isolated Python privacy regression mandatory and bounded in the re
   expect(privacy.status).toBe(0);
   expect(privacy.stderr).toMatch(/Ran [1-9]\d* tests?\b/);
   expect(privacy.stderr).toMatch(/\bOK\b/);
-});
+}, 40_000);

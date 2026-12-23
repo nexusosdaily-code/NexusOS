@@ -76,7 +76,7 @@ function plan(text: string): TestCase[] {
   });
 }
 
-function equal(left: Value, right: Value): boolean {
+function equal(left: unknown, right: Value): boolean {
   if (Array.isArray(left) && Array.isArray(right)) {
     return left.length === right.length && left.every((item, index) => item === right[index]);
   }
@@ -121,6 +121,8 @@ function executeCases(cases: readonly PlannedCase[]) {
     try {
       const result = executeLibraryProgram(test.source, test.inputs);
       if ("error" in test.expect) return { name: test.name, program: test.program, passed: false, reason: "missing-error" };
+      // The retained JSON collection suite has no binary expectations.
+      if (result.value instanceof Uint8Array) return { name: test.name, program: test.program, passed: false, reason: "value-mismatch" };
       const passed = equal(result.value, test.expect.value);
       return { name: test.name, program: test.program, passed, reason: passed ? "matched-value" : "value-mismatch" };
     } catch (error) {

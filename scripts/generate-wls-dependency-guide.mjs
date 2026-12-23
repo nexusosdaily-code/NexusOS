@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { dirname, resolve } from "node:path";
+import { dirname, resolve, posix } from "node:path";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const read = path => readFileSync(resolve(root, path), "utf8");
@@ -9,13 +9,14 @@ const overview = "docs/wavelengthscript-dependencies.md";
 // Include the complete linked dependency guides, rather than metadata-only
 // summaries. No application code, private uploads or credentials are imported.
 const docs = [...new Set([overview, ...[...read(overview).matchAll(/\]\(([^)]+\.md)\)/g)]
-  .map(match => `docs/${match[1]}`)])];
+  .map(match => posix.normalize(`docs/${match[1]}`))])];
 for (const path of docs) {
-  if (!/^docs\/(?:wavelengthscript-[a-z0-9-]+|WAVELENGTHSCRIPT_POSITIONING)\.md$/.test(path)) {
+  if (!/^docs\/(?:wavelengthscript-[a-z0-9-]+|WAVELENGTHSCRIPT_POSITIONING)\.md$/.test(path) &&
+      !["reports/wls-protocol-execution.md", "reports/wls-protocol-dependency-coverage.md"].includes(path)) {
     throw new Error("Unexpected dependency guide path.");
   }
 }
-const id = path => path.slice(5, -3);
+const id = path => path.replace(/^(?:docs|reports)\//, "").slice(0, -3);
 const title = path => read(path).split("\n").find(line => line.startsWith("# "))?.slice(2) ?? path;
 const sections = docs.map(path => `<section id="${id(path)}"><h2>${escape(title(path))}</h2><p>Repository source: <code>${escape(path)}</code></p><pre>${escape(read(path))}</pre><a href="#contents">Back to contents</a></section>`).join("\n");
 const html = `<!doctype html>

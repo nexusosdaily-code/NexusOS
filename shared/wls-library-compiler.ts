@@ -1,4 +1,6 @@
 import { encodeVMName } from "./wnsp-model";
+import { BINARY_PROFILE, compileBinary } from "./wls-binary-compiler";
+import { BINARY_PROFILE as BINARY_V2_PROFILE, compileBinary as compileBinaryV2 } from "./wls-binary-v2-compiler";
 
 /** Compiler-only module: never imports generated artifacts or execution adapters. */
 export const COLLECTION_PROFILE = "WLS-COLLECTION/1";
@@ -121,5 +123,8 @@ export function compileLibraryProgram(source: string) {
   if (typeof source !== "string" || source.length > COLLECTION_LIMITS.sourceLength) {
     throw new CollectionVMError("Library source exceeds its size limit.");
   }
-  return source.split("\n", 1)[0].trim() === MAP_PROFILE ? compileMap(source) : compileCollection(source);
+  const profile = source.split("\n", 1)[0].trim();
+  if (profile === BINARY_V2_PROFILE) return compileBinaryV2(source);
+  if (profile === BINARY_PROFILE) return compileBinary(source);
+  return profile === MAP_PROFILE ? compileMap(source) : compileCollection(source);
 }

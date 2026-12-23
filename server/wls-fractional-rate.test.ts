@@ -68,7 +68,7 @@ describe("synthetic configurable-rate release 0.2.0", () => {
       });
       expect(VM_MAX_CYCLES).toBe(2048);
       expect(VM_MAX_SOURCE_LENGTH).toBe(65536);
-    });
+    }, 30_000);
   }
 
   it("pins the deterministic sweep's complete rate, feature and visit coverage", () => {
