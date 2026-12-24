@@ -11,6 +11,7 @@ import { browserSocketToken } from "../browser-session-policy";
 import { canViewStream, watchPrivateStream } from "../p2p-stream-access";
 import { DirectoryCallInvitations } from "../directory-call-invitations";
 import { createStreamSchema } from "@shared/schema";
+import { registerPublicLaneInviteRoutes } from "../public-lane-invites";
 import { z } from "zod";
 
 /** Compile the real app stylesheet for opt-in mobile layout checks. */
@@ -67,10 +68,13 @@ export function wireLiveVideoRoutes(app: Express, server: Server, storage: any, 
   const wired = new Function(
     "httpServer", "storage", "socketSessions", "connectedClients", "WebSocketServer", "WebSocket",
     "browserSocketToken", "boundedSocketLookup", "SocketPeers", "canViewStream", "watchPrivateStream", "DirectoryCallInvitations",
+    // No relay provider in this isolated fixture: it must never reach an outside service.
+    "p2pRelayProviderFromEnvironment",
     section("  const wss = new WebSocketServer", "  // AUTHENTICATION ROUTES") +
       "; return {wss, streamingWss, streamClients, endPrivateCall, directoryCalls, privateCalls};",
   )(server, storage, registry, connectedClients, WebSocketServer, WebSocket,
-    browserSocketToken, boundedSocketLookup, SocketPeers, canViewStream, watchPrivateStream, DirectoryCallInvitations);
+    browserSocketToken, boundedSocketLookup, SocketPeers, canViewStream, watchPrivateStream, DirectoryCallInvitations,
+    () => undefined);
   const auth = (req: any, res: any, next: any) => {
     const session = storage.sessions.get(req.cookies.auth_token);
     if (!session) return res.sendStatus(401);
@@ -86,10 +90,10 @@ export function wireLiveVideoRoutes(app: Express, server: Server, storage: any, 
     section("function validateRequest", "async function secureProxyToSpectralAPI") + "; return validateRequest;",
   )(z);
   new Function("app", "storage", "authenticate", "optionalAuth", "canViewStream", "logAction",
-    "validateRequest", "createStreamSchema", "checkRateLimit", "endPrivateCall",
+    "validateRequest", "createStreamSchema", "checkRateLimit", "endPrivateCall", "registerPublicLaneInviteRoutes",
     section('  app.post("/api/streams",', '  app.patch("/api/streams/:streamId/settings"') +
     section('  app.post("/api/streams/:streamId/join"', '  app.post("/api/streams/:streamId/recordings"'),
-  )(app, storage, auth, optional, canViewStream, async () => {}, validate, createStreamSchema, async () => true, wired.endPrivateCall);
+  )(app, storage, auth, optional, canViewStream, async () => {}, validate, createStreamSchema, async () => true, wired.endPrivateCall, registerPublicLaneInviteRoutes);
   new Function("app", "authenticate", "z", "storage", "resolveDirectoryCallTarget", "canViewStream", "streamClients",
     "socketSessions", "privateCalls", "directoryCalls", "connectedClients",
     privateCallRoutesSource(source),
