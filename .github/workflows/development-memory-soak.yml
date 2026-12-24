@@ -25,9 +25,7 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: "22.23.4"
-          cache: npm
-      - run: node scripts/prepare-public-ci-lock.mjs
-      - run: npm ci --no-audit --no-fund
+      - run: corepack enable && pnpm install --frozen-lockfile
       - run: node node_modules/playwright-core/cli.js install --with-deps chromium
       - name: Three-hour isolated CE–SE plateau and slow-leak sensitivity
         run: npm run test:development-memory-soak

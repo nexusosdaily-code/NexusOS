@@ -5,6 +5,12 @@ with read-only repository permissions, no persisted checkout credential and no
 application/provider secrets. Superseded runs are cancelled. The build job is
 limited to 30 minutes; the fixture job to 20 minutes.
 
+## Package installs (24 December 2026)
+
+The project is a pnpm workspace. Both jobs now install with
+`corepack enable && pnpm install --frozen-lockfile`. References below to
+`npm ci` and the lockfile translation step describe the earlier setup.
+
 ## Security regression coverage
 
 The required **Types and isolated release build** job runs the synthetic

@@ -31,10 +31,7 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: "22.23.4"
-          cache: npm
-      - name: Translate registry proxy URLs without changing locked packages
-        run: node scripts/prepare-public-ci-lock.mjs
-      - run: npm ci --no-audit --no-fund
+      - run: corepack enable && pnpm install --frozen-lockfile
       - run: npm run check:types
       - name: Synthetic physics privacy regression
         # Standard-library AST inspection only; never import/execute the demo.
@@ -56,10 +53,7 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: "22.23.4"
-          cache: npm
-      - name: Translate registry proxy URLs without changing locked packages
-        run: node scripts/prepare-public-ci-lock.mjs
-      - run: npm ci --no-audit --no-fund
+      - run: corepack enable && pnpm install --frozen-lockfile
       - name: Install disposable database tools
         run: |
           sudo apt-get update

@@ -21,7 +21,7 @@ function assertCompleteWorkerCi(root: string) {
   const install = steps.findIndex((step: any) =>
     step.run === installCommand);
   const dependencies = steps.findIndex((step: any) =>
-    step.run === "npm ci --no-audit --no-fund");
+    step.run === "corepack enable && pnpm install --frozen-lockfile");
   const workers = steps.filter((step: any) =>
     step.run === workerCommand);
   expect(dependencies).toBeGreaterThanOrEqual(0);

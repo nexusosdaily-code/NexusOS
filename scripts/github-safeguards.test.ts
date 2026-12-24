@@ -58,7 +58,7 @@ describe("pull-request safeguard boundaries", () => {
     expect(workflow).toContain("install --with-deps chromium firefox webkit");
     expect(workflow).toContain("WNSP_TEST_CHROMIUM_PATH");
     expect(workflow).toContain("if: ${{ always() }}");
-    expect(workflow.match(/run: node scripts\/prepare-public-ci-lock\.mjs/g)).toHaveLength(2);
+    expect(workflow.match(/run: corepack enable && pnpm install --frozen-lockfile\n/g)).toHaveLength(2);
   });
 
   it("requires separate Firefox and WebKit locked-package checks after the matching install", () => {
