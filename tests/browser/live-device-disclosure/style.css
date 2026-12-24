@@ -1,0 +1,17 @@
+@import "../../../client/src/index.css";
+@source "../../../client/src/components/LiveDeviceTestDisclosure.tsx";
+@source "./main.tsx";
+
+/* No fixture-only wrapping, sizing or overflow fixes. */
+
+/* Simulate a user's text-spacing stylesheet, independently of font scaling. */
+html[data-text-spacing] body,
+html[data-text-spacing] body * {
+  line-height: 1.5 !important;
+  letter-spacing: .12em !important;
+  word-spacing: .16em !important;
+}
+
+html[data-text-spacing] p {
+  margin-bottom: 2em !important;
+}

@@ -73,8 +73,9 @@ for request in json.load(sys.stdin):
     results.append(result)
 print(json.dumps(results))
 `;
+  // 15s subprocess budget prevents spurious ETIMEDOUT under hosted 4-worker CPU load (3s failed at 3036ms).
   return JSON.parse(execFileSync("python3", ["-I", "-c", source], {
-    input: JSON.stringify(requests), encoding: "utf8", timeout: 15000, maxBuffer: 262_144,
+    input: JSON.stringify(requests), encoding: "utf8", timeout: 15_000, maxBuffer: 262_144,
     env: { PATH: process.env.PATH ?? "" },
   })) as FractionalReferenceResult[];
 }

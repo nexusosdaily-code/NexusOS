@@ -1,0 +1,163 @@
+{
+  "schema": "WLS_STAGE01_READINESS/1",
+  "scope": "Stage 0 capability inventory and Stage 1 supported-profile reference semantics. All financial and non-financial operations are in inventory scope.",
+  "stage2MayBegin": false,
+  "policy": "Do not begin Stage 2 while any required Stage 0–1 acceptance criterion is unresolved. This report neither changes runtime authority nor certifies universal transaction integration.",
+  "inventory": {
+    "revision": "1.8",
+    "totalRegistrations": 991,
+    "pendingSemanticReviews": 0,
+    "sourceBoundaryReviews": 991,
+    "stage0ScopeAcceptance": "founder-approved",
+    "unreviewedCapabilityClasses": 0
+  },
+  "deviceResourceBaseline": {
+    "approvalStatus": "founder-approved",
+    "revision": "1.0",
+    "approvedOn": "2026-11-28",
+    "scope": "documentation-and-test-baseline",
+    "runtimeAuthorityChanged": false,
+    "physicalDeviceCoverageExtended": false
+  },
+  "stage1Acceptance": {
+    "state": "missing-or-stale"
+  },
+  "conformance": {
+    "revision": "1.2",
+    "positive": 93,
+    "negative": 29,
+    "manifestSha256": "1303f790002d75ac4fd7f94275a23da41734e5e489304572aa3cc6fd57f01d68",
+    "opcodeCoverage": [
+      {
+        "profile": "WLS-PY/1",
+        "required": [
+          "CONST",
+          "LOAD",
+          "STORE",
+          "ADD",
+          "SUB",
+          "MUL",
+          "FLOORDIV",
+          "MOD",
+          "POS",
+          "NEG",
+          "CALL",
+          "DROP",
+          "FUNC",
+          "END",
+          "RETURN",
+          "HALT",
+          "EQ",
+          "NE",
+          "LT",
+          "LE",
+          "GT",
+          "GE",
+          "JUMP",
+          "JFALSE",
+          "JFALSEKEEP",
+          "JTRUEKEEP",
+          "NOT"
+        ],
+        "covered": [
+          "CONST",
+          "LOAD",
+          "STORE",
+          "ADD",
+          "SUB",
+          "MUL",
+          "FLOORDIV",
+          "MOD",
+          "POS",
+          "NEG",
+          "CALL",
+          "DROP",
+          "FUNC",
+          "END",
+          "RETURN",
+          "HALT",
+          "EQ",
+          "NE",
+          "LT",
+          "LE",
+          "GT",
+          "GE",
+          "JUMP",
+          "JFALSE",
+          "JFALSEKEEP",
+          "JTRUEKEEP",
+          "NOT"
+        ],
+        "missing": [],
+        "meaning": "Representation in independently specified positive or rejection IR, not proof every opcode dispatch or grammar alternative is covered."
+      },
+      {
+        "profile": "WLS-CORE/1",
+        "required": [
+          "DEFINE",
+          "SET",
+          "EVAL",
+          "OUTPUT",
+          "RETURN",
+          "JFALSE",
+          "ITER",
+          "NEXT",
+          "HALT"
+        ],
+        "covered": [
+          "DEFINE",
+          "SET",
+          "EVAL",
+          "OUTPUT",
+          "RETURN",
+          "JFALSE",
+          "ITER",
+          "NEXT",
+          "HALT"
+        ],
+        "missing": [],
+        "meaning": "Representation in independently specified positive or rejection IR, not proof every opcode dispatch or grammar alternative is covered."
+      },
+      {
+        "profile": "WLS-CORE-LAUNCH/2",
+        "required": [
+          "DEFINE",
+          "SET",
+          "EVAL",
+          "OUTPUT",
+          "RETURN",
+          "JFALSE",
+          "ITER",
+          "NEXT",
+          "HALT"
+        ],
+        "covered": [
+          "DEFINE",
+          "SET",
+          "EVAL",
+          "OUTPUT",
+          "RETURN",
+          "JFALSE",
+          "ITER",
+          "NEXT",
+          "HALT"
+        ],
+        "missing": [],
+        "meaning": "Representation in independently specified positive or rejection IR, not proof every opcode dispatch or grammar alternative is covered."
+      }
+    ]
+  },
+  "nativeReference": {
+    "status": "missing-or-not-current"
+  },
+  "blockers": [
+    {
+      "id": "stage1-full-acceptance",
+      "detail": "The reference baseline is not full grammar/operation and boundary acceptance. Opcode representation alone must not close this requirement."
+    },
+    {
+      "id": "stage1-native-evidence",
+      "detail": "No complete three-engine reference report matches the exact current manifest and vector counts."
+    }
+  ]
+}

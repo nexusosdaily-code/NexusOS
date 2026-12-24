@@ -6,6 +6,8 @@ import runtimeErrorOverlay from "@replit/vite-plugin-runtime-error-modal";
 import { metaImagesPlugin } from "./vite-plugin-meta-images";
 import { CRITICAL_CHUNKS } from "./scripts/critical-chunks";
 import { dependencyGuidePlugin } from "./scripts/wls-dependency-guide-plugin";
+import { cePublicExamplesPlugin } from "./scripts/ce-public-examples-plugin";
+import { sharedWorkspaceAuditPlugin } from "./scripts/shared-workspace-audit-plugin";
 
 /**
  * Enforces gzip size limits on the entry chunk and vendor-react chunk.
@@ -106,22 +108,9 @@ function criticalChunkPreloadPlugin(): Plugin {
         }
       }
 
-      // Preload the main CSS bundle so the browser fetches it in parallel with
-      // the JS modules instead of discovering it only after the entry chunk
-      // executes.  The main CSS is the hashed "index-*.css" asset — page-split
-      // CSS chunks (e.g. "secure-docx-*.css") are skipped because they are only
-      // needed when those pages are visited.
-      for (const [fileName, asset] of Object.entries(bundle)) {
-        if (
-          asset.type === "asset" &&
-          fileName.endsWith(".css") &&
-          /^assets\/index-/.test(fileName)
-        ) {
-          preloadTags.unshift(
-            `    <link rel="preload" as="style" href="/${fileName}">`
-          );
-        }
-      }
+      // Vite already emits the entry stylesheet in this HTML. Its stylesheet
+      // link starts the download during parsing; a second style preload adds
+      // no earlier discovery. Route-only styles remain Vite-managed.
 
       if (preloadTags.length === 0) return;
 
@@ -138,6 +127,8 @@ function criticalChunkPreloadPlugin(): Plugin {
 
 export default defineConfig({
   plugins: [
+    sharedWorkspaceAuditPlugin(),
+    cePublicExamplesPlugin(),
     react(),
     runtimeErrorOverlay(),
     tailwindcss(),
@@ -160,8 +151,10 @@ export default defineConfig({
       : []),
   ],
   resolve: {
+    // Generated workspace hooks and the application must share one dispatcher
+    // and QueryClient, including during dependency prebundling.
+    dedupe: ["react", "react-dom", "@tanstack/react-query"],
     alias: {
-      "@workspace/api-client-react": path.resolve(import.meta.dirname, "lib", "api-client-react", "src"),
       "@": path.resolve(import.meta.dirname, "client", "src"),
       "@shared": path.resolve(import.meta.dirname, "shared"),
       "@assets": path.resolve(import.meta.dirname, "attached_assets"),
@@ -172,7 +165,10 @@ export default defineConfig({
       plugins: [],
     },
   },
-  root: path.resolve(import.meta.dirname, "client"),
+  // Serve the reviewed browser client as a Vite dependency. Raw workspace
+  // library files (including DB and server packages) stay inaccessible.
+  optimizeDeps: { include: ["react", "react-dom/client", "@tanstack/react-query", "@workspace/api-client-react"] },
+  root: path.resolve(import.meta.dirname, "artifacts/nexusos"),
   build: {
     outDir: path.resolve(import.meta.dirname, "dist/public"),
     emptyOutDir: true,
@@ -191,6 +187,10 @@ export default defineConfig({
           ) {
             return "vendor-react";
           }
+          // Radix controls share primitives whose automatic chunk placement can
+          // introduce a cycle back into a separately forced control chunk.
+          // Keep this initialization graph together: a smaller boot download
+          // must not call a primitive before its module has initialized.
           if (id.includes("/node_modules/@radix-ui/")) {
             return "vendor-radix";
           }
@@ -209,6 +209,12 @@ export default defineConfig({
           }
           if (id.includes("/node_modules/wouter/")) {
             return "vendor-router";
+          }
+          if (
+            id.includes("/shared/wls-spectral-lane-typecheck.") ||
+            id.includes("/shared/wls-spectral-gap-v2.")
+          ) {
+            return "wls-spectral-gap-v2";
           }
         },
       },

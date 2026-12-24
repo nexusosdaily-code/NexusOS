@@ -23,6 +23,17 @@ three lifecycle engines; a filtered run cannot satisfy the gate.
 - Exact original bytes downloaded by the authorised recipient.
 - Account switching clears the incoming list and denies unauthorised reads.
 - Restored-page refresh removes revoked access while normal polling is paused.
+- Native upload progress in Chromium, Firefox and WebKit: a disk-backed
+  16 MiB file selected through the real file input is sent by
+  `XMLHttpRequest` with the same-origin fixture cookie. The fixture storage
+  accepts bytes at a fixed rate, so TCP backpressure paces the browser's own
+  bytes-sent events. The dialog must show at least two rising
+  `Uploading N%` values strictly between 0 and 100 before the server marks
+  the file ready, the stored bytes must match, and progress must clear.
+- Mid-transfer cancellation in each engine: after partial progress,
+  "Cancel uploads" aborts the request (the browser reports it failed), the
+  server records the reservation as `failed` with no stored bytes, and all
+  progress displays clear.
 - Storage corruption, incomplete uploads, quota races, attachment safety,
   transfer interruption and recipient-directory privacy.
 
@@ -48,7 +59,8 @@ Playwright's normal host validation remains enabled.
 `generated-artifacts/ci/wave-vault-browser-summary.json` records the gate result.
 The runner removes the old test report and marks the summary RUNNING before
 execution. It requires every assertion to pass, no pending/TODO/skipped tests,
-and exactly one lifecycle result for each of the three browser engines.
+and exactly one lifecycle result and one native upload progress result for
+each of the three browser engines.
 A nonzero exit, timeout, missing report or incomplete result fails verification.
 The GitHub Wave Vault step uses the same command.
 

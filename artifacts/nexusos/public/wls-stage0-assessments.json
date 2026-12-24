@@ -1,0 +1,547 @@
+{
+  "schema": "WLS_STAGE0_ASSESSMENTS/1",
+  "scope": "Source inventory, not runtime or independent security certification",
+  "modules": [
+    {
+      "source": "client/src/App.tsx",
+      "sourceSha256": "3c6f7b8fe1e0c44daf7452d47ad3d32094b70978cc81a37d6dc732d4eb0b8333",
+      "scope": "Ordered Wouter navigation; ProtectedRoutes wraps its branch in ProtectedRoute. Public routes and fallback dispatch are separate. UI gates do not grant server data authority.",
+      "authoredLanguage": "TypeScript/React",
+      "issuerDistributor": "Application/operator-controlled unless independently established; source presence does not establish distribution ownership.",
+      "physicalEvidence": "Only the separately dated accepted device observations apply; no new physical test is inferred."
+    },
+    {
+      "source": "server/routes.ts",
+      "sourceSha256": "93e0d959dc99a2eeefc625d7dc2c090e6a670c32c3b6e90c78cd4a76bc721445",
+      "scope": "Root application registrar mounted by server/index.ts. Monetary boundary is installed first. Session/API-key, role, ownership, optional-auth, provider and intentionally public handlers remain distinct.",
+      "authoredLanguage": "TypeScript/JavaScript host",
+      "issuerDistributor": "Application/operator-controlled unless independently established; source presence does not establish distribution ownership.",
+      "physicalEvidence": "Only the separately dated accepted device observations apply; no new physical test is inferred."
+    },
+    {
+      "source": "server/index.ts",
+      "sourceSha256": "e65a43a8f4dd90f038a5f1672edcd5c855f74076dd03c12282d1a36427a227ae",
+      "scope": "Server lifecycle and ordered middleware: diagnostics, cookies/session request guard, traffic controls, bounded parsers, route installation, API 404 and error/static/development handlers. This is not a blanket authenticated router.",
+      "authoredLanguage": "TypeScript/JavaScript host",
+      "issuerDistributor": "Application/operator-controlled unless independently established; source presence does not establish distribution ownership.",
+      "physicalEvidence": "Only the separately dated accepted device observations apply; no new physical test is inferred."
+    },
+    {
+      "source": "server/explorer.ts",
+      "sourceSha256": "5c9dbeddc7d7e19f143920b6fe6690999469b96f776420578601128514019aad",
+      "scope": "Root-mounted public projections and separately authenticated expected-owner reads. Public source/commitments are not consent to disclose execution output, private state or wallet balances.",
+      "authoredLanguage": "TypeScript/JavaScript host",
+      "issuerDistributor": "Application/operator-controlled unless independently established; source presence does not establish distribution ownership.",
+      "physicalEvidence": "Only the separately dated accepted device observations apply; no new physical test is inferred."
+    },
+    {
+      "source": "server/community-election-handler.ts",
+      "sourceSha256": "201c70250d36f7f4fe1e92b761461ffad7dab35e85b0834e38d1e55f22253a2a",
+      "scope": "Root-mounted community-election registrar. Public records/overview are distinct from authenticated person, nomination, ballot and mandate operations; governance functions retain their own authority rules.",
+      "authoredLanguage": "TypeScript/JavaScript host",
+      "issuerDistributor": "Application/operator-controlled unless independently established; source presence does not establish distribution ownership.",
+      "physicalEvidence": "Only the separately dated accepted device observations apply; no new physical test is inferred."
+    },
+    {
+      "source": "server/private-trust-handler.ts",
+      "sourceSha256": "8a6e418a9cd7b9e09996523dad432c4e001e1dbe3adafb1b9180686f23362666",
+      "scope": "Root-mounted authenticated private trust workspace with private input/error boundary; delegated governance services preserve private lineage and distinct legal purposes.",
+      "authoredLanguage": "TypeScript/JavaScript host",
+      "issuerDistributor": "Application/operator-controlled unless independently established; source presence does not establish distribution ownership.",
+      "physicalEvidence": "Only the separately dated accepted device observations apply; no new physical test is inferred."
+    },
+    {
+      "source": "server/wallet-wave-handler.ts",
+      "sourceSha256": "3c206549b4e04132b05ead446cefb5e8a3680ed2230c26748c7ee851890373f3",
+      "scope": "Root-mounted authenticated communications before generic message routes; consent, identity resolution, private delivery and stored receipts remain separate from public disclosure.",
+      "authoredLanguage": "TypeScript/JavaScript host",
+      "issuerDistributor": "Application/operator-controlled unless independently established; source presence does not establish distribution ownership.",
+      "physicalEvidence": "Only the separately dated accepted device observations apply; no new physical test is inferred."
+    },
+    {
+      "source": "server/p2p-file-routes.ts",
+      "sourceSha256": "8eb6285435dda0719cbbf28de9b38ee8d83b6d2126bb073210988b04faf7861f",
+      "scope": "Root-mounted P2P session/file registrar with SessionSockets and shared user sessions; WLS file routes are delegated. The offline pilot is conditional, not a new production/native release.",
+      "authoredLanguage": "TypeScript/JavaScript host",
+      "issuerDistributor": "Application/operator-controlled unless independently established; source presence does not establish distribution ownership.",
+      "physicalEvidence": "Only the separately dated accepted device observations apply; no new physical test is inferred."
+    },
+    {
+      "source": "server/p2p-commerce-routes.ts",
+      "sourceSha256": "a0cee4f4a17b8192013a0a23015d6140b40caf22816b2cc47ff6b70318f543e7",
+      "scope": "Root-mounted commerce/hold actions under the global monetary policy; market visibility is not buyer consent or authority to release held funds.",
+      "authoredLanguage": "TypeScript/JavaScript host",
+      "issuerDistributor": "Application/operator-controlled unless independently established; source presence does not establish distribution ownership.",
+      "physicalEvidence": "Only the separately dated accepted device observations apply; no new physical test is inferred."
+    },
+    {
+      "source": "server/wave-vault-routes.ts",
+      "sourceSha256": "4edc4b2b9e383df835264ec65532f7a5482778cfaa6f7494879c9dfd2bdc3934",
+      "scope": "Root-mounted user-scoped draft/media storage and delivery interfaces. Stored objects, signed URLs and provider metadata are not public merely because a page exists.",
+      "authoredLanguage": "TypeScript/JavaScript host",
+      "issuerDistributor": "Application/operator-controlled unless independently established; source presence does not establish distribution ownership.",
+      "physicalEvidence": "Only the separately dated accepted device observations apply; no new physical test is inferred."
+    },
+    {
+      "source": "server/manual-social-routes.ts",
+      "sourceSha256": "265e2bdfda72812319489e8115ca6c7d4f5ec01727025c833595a3f92be40641",
+      "scope": "Root-mounted manually approved publishing with provider readback and uncertain-write finality; no automatic replay of an uncertain external write.",
+      "authoredLanguage": "TypeScript/JavaScript host",
+      "issuerDistributor": "Application/operator-controlled unless independently established; source presence does not establish distribution ownership.",
+      "physicalEvidence": "Only the separately dated accepted device observations apply; no new physical test is inferred."
+    },
+    {
+      "source": "server/internal-finance.ts",
+      "sourceSha256": "6683284426dd154963fb58b96d932ed2f2a9911ff43177f3d644ea463ca2df29",
+      "scope": "Root-mounted reviewed internal adapters and public/private receipt projections under monetary/owner controls; denomination and internal accounting are not external custody or settlement.",
+      "authoredLanguage": "TypeScript/JavaScript host",
+      "issuerDistributor": "Application/operator-controlled unless independently established; source presence does not establish distribution ownership.",
+      "physicalEvidence": "Only the separately dated accepted device observations apply; no new physical test is inferred."
+    },
+    {
+      "source": "server/chain-receipts.ts",
+      "sourceSha256": "a36f436e72f4ab73b439b70629108d602cfb7642eb5f1432393fd01df85c032a",
+      "scope": "Root-mounted public address-only Explorer receipt listing and single-receipt lookup, plus participant-only signed receipt proof and block-link export; read-only, no balance or block effects. A signed proof authenticates the issuer assertion, not external custody or settlement.",
+      "authoredLanguage": "TypeScript/JavaScript host",
+      "issuerDistributor": "Application/operator-controlled unless independently established; source presence does not establish distribution ownership.",
+      "physicalEvidence": "Only the separately dated accepted device observations apply; no new physical test is inferred."
+    },
+    {
+      "source": "server/wls-build-routes.ts",
+      "sourceSha256": "fdcde5137b01c90831862e45d925f21cbcf85ccf89951753dbfd7ae08e42995b",
+      "scope": "Root-mounted owner-bound build/asset/receipt routes, consent-controlled inclusion and private proof/block-link export; a proof authenticates the declared assertion, not external-world truth.",
+      "authoredLanguage": "TypeScript/JavaScript host",
+      "issuerDistributor": "Application/operator-controlled unless independently established; source presence does not establish distribution ownership.",
+      "physicalEvidence": "Only the separately dated accepted device observations apply; no new physical test is inferred."
+    },
+    {
+      "source": "server/wls-contract-signatures.ts",
+      "sourceSha256": "0e0cc89dddffe48ca542707aab6a4c5b055cbe99424fcb6896d8c794b98a6e3c",
+      "scope": "Root-mounted owner-bound contract signing (operator-custodial ML-DSA-65), private record/proof/block-link export and an address-only public Explorer projection; a signature proves integrity and the operator-held account key, not legal enforceability.",
+      "authoredLanguage": "TypeScript/JavaScript host",
+      "issuerDistributor": "Application/operator-controlled unless independently established; source presence does not establish distribution ownership.",
+      "physicalEvidence": "Only the separately dated accepted device observations apply; no new physical test is inferred."
+    },
+    {
+      "source": "server/wave-agreements.ts",
+      "sourceSha256": "4291c5acc2c4942db20d775fd9ec6fc17aca8dbc55097481cc57a2a73ed4859d",
+      "scope": "Root-mounted participant-only Wave Agreements: registered-directory participants, append-only versions, comments, version-bound signatures through the existing contract-signing service, per-participant anchor-linked chain and a WLS proof bundle. Operator-stored and not end-to-end encrypted; signatures prove the operator-held account keys signed the same fingerprint, not legal enforceability. No money, wallet or fee.",
+      "authoredLanguage": "TypeScript/JavaScript host",
+      "issuerDistributor": "Application/operator-controlled unless independently established; source presence does not establish distribution ownership.",
+      "physicalEvidence": "Only the separately dated accepted device observations apply; no new physical test is inferred."
+    },
+    {
+      "source": "server/wls-channel-lab-route.ts",
+      "sourceSha256": "ed48656ebef0d97f13d09deb2929c8bc82fb2a321db1cb6f5695ce68de2abd14",
+      "scope": "Built-in scenario comparison only; browser custom drafts/traces stay local. No general user-source server runner is authorised.",
+      "authoredLanguage": "TypeScript/JavaScript host",
+      "issuerDistributor": "Application/operator-controlled unless independently established; source presence does not establish distribution ownership.",
+      "physicalEvidence": "Only the separately dated accepted device observations apply; no new physical test is inferred."
+    },
+    {
+      "source": "server/wls-file-routes.ts",
+      "sourceSha256": "ce5bb34550c6a42a0eca54941f8be8262c3f79debf19f41b433c73a6bde2be39",
+      "scope": "Registered through the P2P file registrar: authenticated owners/participants, selected-file storage, acknowledgements and private signed evidence. Receipt is not proof a person read bytes.",
+      "authoredLanguage": "TypeScript/JavaScript host",
+      "issuerDistributor": "Application/operator-controlled unless independently established; source presence does not establish distribution ownership.",
+      "physicalEvidence": "Only the separately dated accepted device observations apply; no new physical test is inferred."
+    },
+    {
+      "source": "server/wls-offline-routes.ts",
+      "sourceSha256": "bf4b70fb3cfa176097dc078e2b93b4ccb5d74820811eb28c8f44fff41e8aec62",
+      "scope": "Conditional development-only enrollment/device pilot with per-IP budgets, private/no-store responses, human approval and challenge/device credentials. Retained code is not Bluetooth/device certification.",
+      "authoredLanguage": "TypeScript/JavaScript host",
+      "issuerDistributor": "Application/operator-controlled unless independently established; source presence does not establish distribution ownership.",
+      "physicalEvidence": "Only the separately dated accepted device observations apply; no new physical test is inferred."
+    },
+    {
+      "source": "server/hardware-review-hold.ts",
+      "sourceSha256": "f6109afd3934de4030e52d3058df6e226226f6d8518f603ade87eeb3d67528b6",
+      "scope": "Installed before the real hardware/promotion mutations; a GET reports readiness and an array of POST targets enforces the existing hold before writes.",
+      "authoredLanguage": "TypeScript/JavaScript host",
+      "issuerDistributor": "Application/operator-controlled unless independently established; source presence does not establish distribution ownership.",
+      "physicalEvidence": "Only the separately dated accepted device observations apply; no new physical test is inferred."
+    },
+    {
+      "source": "server/static.ts",
+      "sourceSha256": "25705dfb7a796f2b62f9ebed7ab7cce4ec4552ff574eb6f6c7796be9d9392148",
+      "scope": "Production/static/SEO delivery, cache and route fallbacks. Serving JavaScript or a disclosure does not authenticate the release or prove the client executed it.",
+      "authoredLanguage": "TypeScript/JavaScript host",
+      "issuerDistributor": "Application/operator-controlled unless independently established; source presence does not establish distribution ownership.",
+      "physicalEvidence": "Only the separately dated accepted device observations apply; no new physical test is inferred."
+    },
+    {
+      "source": "server/vite.ts",
+      "sourceSha256": "8faf2baacbc23ae044d276b18b99e95513e5e8dee0da54b5d6a675f54bc02e33",
+      "scope": "Development-only Vite middleware, module delivery/HMR and app fallback. This is a trusted development distribution boundary, not independent production hosting.",
+      "authoredLanguage": "TypeScript/JavaScript host",
+      "issuerDistributor": "Application/operator-controlled unless independently established; source presence does not establish distribution ownership.",
+      "physicalEvidence": "Only the separately dated accepted device observations apply; no new physical test is inferred."
+    },
+    {
+      "source": "server/safety/authority-app.ts",
+      "sourceSha256": "dcd7e1b65da082aeb088f4e6ac47e8fd25610bff34062c43d7ed06adbc929135",
+      "scope": "Separate authority-process factory, not a main-app router. The standalone entry point requires configured key/journal/checkpoint and founder-only governance mode; independent hosting/control is not demonstrated.",
+      "authoredLanguage": "TypeScript/JavaScript host",
+      "issuerDistributor": "Application/operator-controlled unless independently established; source presence does not establish distribution ownership.",
+      "physicalEvidence": "Only the separately dated accepted device observations apply; no new physical test is inferred."
+    },
+    {
+      "source": "server/social-broadcast.browser.fixture.ts",
+      "sourceSha256": "6bbbbacb0fb8aeb30484dd6ce496f5b641664dc5788e960601ccef5db3d3de81",
+      "scope": "Browser test fixture registrations, not production product endpoints. They remain in the census to avoid silently deleting discovered declarations.",
+      "authoredLanguage": "TypeScript/JavaScript host",
+      "issuerDistributor": "Application/operator-controlled unless independently established; source presence does not establish distribution ownership.",
+      "physicalEvidence": "Only the separately dated accepted device observations apply; no new physical test is inferred."
+    },
+    {
+      "source": "artifacts/api-server/src/app.ts",
+      "sourceSha256": "72f19250d5ea5e836225d357338a0ff9459e813eb48f1a2ac7e60fa5335ca878",
+      "scope": "Retained scaffold application, distinct from the configured package's serve:development legacy application. Ordered request logging, CORS and body parsers mount the scaffold router at /api. Source presence does not establish live reachability.",
+      "authoredLanguage": "TypeScript/JavaScript host",
+      "issuerDistributor": "Application/operator-controlled unless independently established; source presence does not establish distribution ownership.",
+      "physicalEvidence": "Only the separately dated accepted device observations apply; no new physical test is inferred."
+    },
+    {
+      "source": "artifacts/api-server/src/routes/index.ts",
+      "sourceSha256": "957c7d2e44a720dc48ffc511a738c57bb7659a3ab273c8b64b919a9d2a06b232",
+      "scope": "Scaffold router mounts healthRouter without another prefix; the parent app contributes /api. It is not a second financial or WLS authority.",
+      "authoredLanguage": "TypeScript/JavaScript host",
+      "issuerDistributor": "Application/operator-controlled unless independently established; source presence does not establish distribution ownership.",
+      "physicalEvidence": "Only the separately dated accepted device observations apply; no new physical test is inferred."
+    },
+    {
+      "source": "artifacts/api-server/src/routes/health.ts",
+      "sourceSha256": "0386ceddb4ff4bff220af72ca38a62191ad95a2f41fd619df3bb9ceffce03db2",
+      "scope": "Scaffold public GET /api/healthz validates a static health response; it does not check database, providers, language conformance or the live legacy service.",
+      "authoredLanguage": "TypeScript/JavaScript host",
+      "issuerDistributor": "Application/operator-controlled unless independently established; source presence does not establish distribution ownership.",
+      "physicalEvidence": "Only the separately dated accepted device observations apply; no new physical test is inferred."
+    },
+    {
+      "source": "server/service-fees.ts",
+      "sourceSha256": "33788dfff5b9626023275f810b383cab795410ec2bca6bf21ba66cee4055cb42",
+      "scope": "Authenticated exact service-fee quotes in internal sats and the shared paid-action wrapper that charges payer to public reserve through the internal finance fee operation, atomically with the paid action; not external custody or settlement.",
+      "authoredLanguage": "TypeScript/JavaScript host",
+      "issuerDistributor": "Application/operator-controlled unless independently established; source presence does not establish distribution ownership.",
+      "physicalEvidence": "Only the separately dated accepted device observations apply; no new physical test is inferred."
+    },
+    {
+      "source": "server/public-treasury.ts",
+      "sourceSha256": "074f643bc58f05c1c844eab041795e0721174574e3ded610b69eaf40235eaa0d",
+      "scope": "Public, sign-in-free GET /api/public-treasury reads the public reserve wallet's address, NXT, locked NXT and internal sats balances, plus up to 200 earlier Orbital Treasury journal entries (kind, units, band, wavelength, date) in a read-only transaction. It returns no names, memos or wave addresses and performs no writes, transfers or settlement.",
+      "authoredLanguage": "TypeScript/JavaScript host",
+      "issuerDistributor": "Application/operator-controlled unless independently established; source presence does not establish distribution ownership.",
+      "physicalEvidence": "Only the separately dated accepted device observations apply; no new physical test is inferred."
+    },
+    {
+      "source": "server/wls-builder-apps.ts",
+      "sourceSha256": "e4845d7f8b368ec8dcaf013c9f9990e3464d074198a0a47a263495882d57422c",
+      "scope": "Verified WavelengthScript Builder Apps catalog and receipt-linking routes (/api/wls-apps*). Builders publish verified wls_build_receipts with address-only wallet targets and optional sats pricing; buyers pay through the existing internal-finance sats transfer workflow and link the resulting receiptId after authoritative participantEvidence verification. Performs zero wallet balance writes and leaves all existing monetary holds unchanged.",
+      "authoredLanguage": "TypeScript/JavaScript host",
+      "issuerDistributor": "Application/operator-controlled unless independently established; source presence does not establish distribution ownership.",
+      "physicalEvidence": "Only the separately dated accepted device observations apply; no new physical test is inferred."
+    },
+    {
+      "source": "server/wls-mirror-directory.ts",
+      "sourceSha256": "3c81f9e49157214a6f10b4362d5f3aa0cc9f50ea2283cf28fdce131324e7f58f",
+      "scope": "Community Mirror & Checkpoint Observer Directory and transparent sats bounty-linking routes (/api/wls-mirrors*). Validates strict public HTTPS URLs with zero outbound fetches, compares declared release SHA-256 against local pinned RELEASE_SHA256, and links already-posted internal-finance sats transfer receipts after authoritative participantEvidence verification. Performs zero wallet balance writes and leaves all existing monetary holds unchanged.",
+      "authoredLanguage": "TypeScript/JavaScript host",
+      "issuerDistributor": "Application/operator-controlled unless independently established; source presence does not establish distribution ownership.",
+      "physicalEvidence": "Only the separately dated accepted device observations apply; no new physical test is inferred."
+    },
+    {
+      "source": "server/wls-document-proofs.ts",
+      "sourceSha256": "0f37163559d1d268cb516605627010f0e50c21c7028719b7ff6e0e2728185a14",
+      "scope": "Real-World Verifiable Proof Service routes (/api/wls-proofs*). Accepts locally computed 64-hex SHA-256 document digests only (never uploads or stores raw file contents), anchors each stamp to an already-posted internal-finance sats receipt paid to PUBLIC_RESERVE_ADDRESS (minimum 100 sats) verified via authoritative participantEvidence, and supports public exact-hash lookup. Performs zero wallet balance writes and leaves all existing monetary holds unchanged.",
+      "authoredLanguage": "TypeScript/JavaScript host",
+      "issuerDistributor": "Application/operator-controlled unless independently established; source presence does not establish distribution ownership.",
+      "physicalEvidence": "Only the separately dated accepted device observations apply; no new physical test is inferred."
+    },
+    {
+      "source": "server/coordinator-routes.ts",
+      "sourceSha256": "880639546136231e956c0e899c91c1b93293b02c2a105de31088f5b9062050cc",
+      "scope": "Coordinator job-system routes (/api/coordinator/*): a public read-only summary of job counts, durations and per-agent backlog, plus authorised-operator job listing and person-initiated resume/cancel of jobs waiting for a person. Jobs are stored in coordinator_jobs with unique keys, priorities, deadlines and bounded retries, carry reference tokens only, and are claimed solely by the agent registered on the target Ψ channel. Agents conduct work only; these routes grant no approval, signing, money movement, publication or rule-change authority, and the financial kernel agents remain held by the existing verification policy.",
+      "authoredLanguage": "TypeScript/JavaScript host",
+      "issuerDistributor": "Application/operator-controlled unless independently established; source presence does not establish distribution ownership.",
+      "physicalEvidence": "Only the separately dated accepted device observations apply; no new physical test is inferred."
+    },
+    {
+      "source": "server/agent-prompts.ts",
+      "sourceSha256": "96df74f037b11e6fac70976e2907b77685881560f1f5c93b0396f5a500133c75",
+      "scope": "Root-mounted, signed-in, person-own Agreement Agent prompts: list the caller's open prompts and stop reminders for one version. Prompts are reference-only (agreement ID, version, fixed code, counts) and operator-stored; agents only conduct work and never sign, approve, accept or finalise. No money, wallet or fee.",
+      "authoredLanguage": "TypeScript/JavaScript host",
+      "issuerDistributor": "Application/operator-controlled unless independently established; source presence does not establish distribution ownership.",
+      "physicalEvidence": "Only the separately dated accepted device observations apply; no new physical test is inferred."
+    },
+    {
+      "source": "server/public-lane-invites.ts",
+      "sourceSha256": "14799c616ae2df6d1a3c3b72521f1ab437c0b59a1f5406808a2ae48dd8f1a1bc",
+      "scope": "Public read-only lane invite lookup (GET /api/public/connect/:username) returning only username, canonical wnsp.io invite URL, and static handoff paths for messaging, video calling, and P2P sharing. No private account fields, no consent bypass, and no money, wallet, or fee writes.",
+      "authoredLanguage": "TypeScript/JavaScript host",
+      "issuerDistributor": "Application/operator-controlled unless independently established; source presence does not establish distribution ownership.",
+      "physicalEvidence": "Only the separately dated accepted device observations apply; no new physical test is inferred."
+    },
+    {
+      "source": "server/public-broadcasts.ts",
+      "sourceSha256": "fba27b56892347179b7aeffeccca7a5e612ae64432a16a75717a714497425e26",
+      "scope": "Opt-in Public Front-Page Broadcasts submitted from P2P File Exchange with isolated App Storage namespace (public-broadcasts), explicit 24h/72h/7d TTL expiry, fail-closed public visibility (approved & unexpired only), and strict role===admin moderation queue.",
+      "authoredLanguage": "TypeScript/JavaScript host",
+      "issuerDistributor": "Application/operator-controlled unless independently established; source presence does not establish distribution ownership.",
+      "physicalEvidence": "Only the separately dated accepted device observations apply; no new physical test is inferred."
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "computation",
+      "scope": "WLS source/IR, shared reference VM, browser worker and host-language modules are distinct; not every file named WLS is WLS-authored.",
+      "authority": "Profile/version and resource limits constrain instructions; no effect authority is implied.",
+      "effects": "Project TypeScript/JavaScript VM, compiler, workers and host CPU.",
+      "privacy": "Inputs/results may be private even when source is public.",
+      "workflow": "All financial and non-financial operation families belong to the target common receipt/verification/Explorer/mirror workflow. The row mappings describe present behavior and gaps; they do not implement migration.",
+      "sources": [
+        "shared/wls-build-launch.ts",
+        "shared/wls-core-runtime.ts",
+        "shared/wavelength-python.ts"
+      ],
+      "evidenceLimit": "No physical electromagnetic execution or independent VM is established.",
+      "residuals": [
+        {
+          "description": "Per-mode conformance, independently implemented semantics and measured device budgets remain open.",
+          "stage": 1,
+          "releaseGate": "Do not claim this assurance or enable a migrated authority-bearing path until the corresponding later-stage evidence and existing approvals are satisfied."
+        }
+      ]
+    },
+    {
+      "id": "network",
+      "scope": "HTTP APIs, signaling/media connections, spectral-service proxies and external social/payment providers have different credentials and egress.",
+      "authority": "Route authorization, provider policy and network access are separate from deterministic replay.",
+      "effects": "Browser fetch/WebSocket/WebRTC, Node.js and external providers.",
+      "privacy": "Endpoints and connection metadata can leave the device; no blanket operator-inaccessible secrecy claim.",
+      "workflow": "All financial and non-financial operation families belong to the target common receipt/verification/Explorer/mirror workflow. The row mappings describe present behavior and gaps; they do not implement migration.",
+      "sources": [
+        "server/routes.ts",
+        "server/index.ts",
+        "server/session-sockets.ts",
+        "client/src/lib/queryClient.ts"
+      ],
+      "evidenceLimit": "Unauthenticated-looking protocol endpoints must be distinguished from signed challenges. Public publishing/webhook authority is a documented review finding, not a trusted-provider assertion.",
+      "residuals": [
+        {
+          "description": "Census records literal registrations, not complete mount resolution, outbound call graph, provider inventory or verified denial behavior.",
+          "stage": 3,
+          "releaseGate": "Do not claim this assurance or enable a migrated authority-bearing path until the corresponding later-stage evidence and existing approvals are satisfied."
+        }
+      ]
+    },
+    {
+      "id": "persistence",
+      "scope": "PostgreSQL, object storage, filesystem maintenance and private vault data are host authorities, not a WLS proof's intrinsic state.",
+      "authority": "Owner/role checks and storage policy govern reads/writes; runtime hosts remain trusted.",
+      "effects": "PostgreSQL, filesystem/build artifacts, object-storage SDK and operator-controlled infrastructure.",
+      "privacy": "Access control is not end-to-end encryption; private data must not enter the public inventory.",
+      "workflow": "All financial and non-financial operation families belong to the target common receipt/verification/Explorer/mirror workflow. The row mappings describe present behavior and gaps; they do not implement migration.",
+      "sources": [
+        "server/storage.ts",
+        "server/db.ts",
+        "server/wave-vault-storage.ts"
+      ],
+      "evidenceLimit": "Storage ACLs and hashes do not establish operator-inaccessible secrecy, custody or a complete retained history.",
+      "residuals": [
+        {
+          "description": "Per-table, bucket, retention, backup and recovery authority mapping remains pending.",
+          "stage": 5,
+          "releaseGate": "Do not claim this assurance or enable a migrated authority-bearing path until the corresponding later-stage evidence and existing approvals are satisfied."
+        }
+      ]
+    },
+    {
+      "id": "cryptography",
+      "scope": "Issuer signatures, canonical hashes, transport encryption and independently controlled trust roots are different assurances.",
+      "authority": "A valid signature authenticates accepted key use; it does not establish consensus, correct external facts or safe key distribution.",
+      "effects": "Host crypto libraries, browser Web Crypto, issuer and release tooling.",
+      "privacy": "Never export secrets, proof-opening values, private fixtures or signed private payloads with this inventory.",
+      "workflow": "All financial and non-financial operation families belong to the target common receipt/verification/Explorer/mirror workflow. The row mappings describe present behavior and gaps; they do not implement migration.",
+      "sources": [
+        "shared/wls-portable-proof.ts",
+        "shared/wls-verifier-trust.ts",
+        "server/safety/protocol.ts"
+      ],
+      "evidenceLimit": "Source cryptography and same-operator keys do not establish independent issuer/distributor/recovery control.",
+      "residuals": [
+        {
+          "description": "Complete key ownership, rotation, compromise and independent reproducibility review remains pending.",
+          "stage": 2,
+          "releaseGate": "Do not claim this assurance or enable a migrated authority-bearing path until the corresponding later-stage evidence and existing approvals are satisfied."
+        }
+      ]
+    },
+    {
+      "id": "identity",
+      "scope": "Founder BTC-secret access policy, stored sessions, non-founder API keys, roles, ownership and device challenge enrollment remain separate checks.",
+      "authority": "Founder-approved access and existing owner/role restrictions remain unchanged.",
+      "effects": "Existing website sessions, server authorization and database identity.",
+      "privacy": "No account identifiers, credentials or private identity evidence are inventoried publicly.",
+      "workflow": "All financial and non-financial operation families belong to the target common receipt/verification/Explorer/mirror workflow. The row mappings describe present behavior and gaps; they do not implement migration.",
+      "sources": [
+        "server/auth.ts",
+        "server/founder-access.ts",
+        "client/src/hooks/use-auth.tsx"
+      ],
+      "evidenceLimit": "A public key, source label, browser guard or wallet address is not independently verified human identity.",
+      "residuals": [
+        {
+          "description": "Every protected route and cross-service identity boundary needs semantic review; no alternate login is authorized.",
+          "stage": 5,
+          "releaseGate": "Do not claim this assurance or enable a migrated authority-bearing path until the corresponding later-stage evidence and existing approvals are satisfied."
+        }
+      ]
+    },
+    {
+      "id": "public-inclusion",
+      "scope": "Private receipts, consent-controlled non-financial inclusion and address-only financial disclosure are separate boundaries.",
+      "authority": "Private launch, export and public inclusion are separate permissions; no backfill or historical authority upgrade.",
+      "effects": "Project receipt/block code, API, database and issuer.",
+      "privacy": "Public blinded commitments do not authorize private payload or opening disclosure.",
+      "workflow": "All financial and non-financial operation families belong to the target common receipt/verification/Explorer/mirror workflow. The row mappings describe present behavior and gaps; they do not implement migration.",
+      "sources": [
+        "server/wls-build-block.ts",
+        "server/wls-build-records.ts",
+        "server/internal-finance.ts"
+      ],
+      "evidenceLimit": "Recorded inclusion is not external settlement, reserves, independent consensus or retrospective verification.",
+      "residuals": [
+        {
+          "description": "All writers/readers, record domains, checkpoints and recovery paths are not yet mapped.",
+          "stage": 4,
+          "releaseGate": "Do not claim this assurance or enable a migrated authority-bearing path until the corresponding later-stage evidence and existing approvals are satisfied."
+        }
+      ]
+    },
+    {
+      "id": "public-feed",
+      "scope": "Explorer and spectral/mirror projections are distinct from private runtime state and a complete independently witnessed history.",
+      "authority": "Server supplies assertions; Mirror and Explorer under shared control are not independent witnesses.",
+      "effects": "Server filtering, database archive and browser query cache.",
+      "privacy": "Only eligible public records may be returned; no private grants in a shared cache.",
+      "workflow": "All financial and non-financial operation families belong to the target common receipt/verification/Explorer/mirror workflow. The row mappings describe present behavior and gaps; they do not implement migration.",
+      "sources": [
+        "server/explorer.ts",
+        "server/spectral-record-privacy.ts"
+      ],
+      "evidenceLimit": "Private outputs, state and balances must not be inferred public from public contract source; full genesis/checkpoint/fork validation remains later work.",
+      "residuals": [
+        {
+          "description": "Complete historical public/private lineage review remains open.",
+          "stage": 4,
+          "releaseGate": "Do not claim this assurance or enable a migrated authority-bearing path until the corresponding later-stage evidence and existing approvals are satisfied."
+        }
+      ]
+    },
+    {
+      "id": "local-files",
+      "scope": "Selected proof/file bytes, private stored uploads, P2P delivery, acknowledgements and signed evidence have different owners and meanings.",
+      "authority": "User selects a file; selection grants no server upload or execution permission.",
+      "effects": "Browser File/Blob/download APIs and device filesystem.",
+      "privacy": "Verifier checks saved private files locally; inventory contains no selected file contents.",
+      "workflow": "All financial and non-financial operation families belong to the target common receipt/verification/Explorer/mirror workflow. The row mappings describe present behavior and gaps; they do not implement migration.",
+      "sources": [
+        "server/wls-file-routes.ts",
+        "server/wls-file-records.ts",
+        "artifacts/wls-verifier/src/App.tsx"
+      ],
+      "evidenceLimit": "File selection/acknowledgement does not prove human reading, physical delivery or universal transfer compatibility.",
+      "residuals": [
+        {
+          "description": "Device/browser file limits and every export surface require separate review.",
+          "stage": 3,
+          "releaseGate": "Do not claim this assurance or enable a migrated authority-bearing path until the corresponding later-stage evidence and existing approvals are satisfied."
+        }
+      ]
+    },
+    {
+      "id": "local-cache",
+      "scope": "Prepared verifier application caching and persisted trust checkpoints are not storage of the selected private proof file.",
+      "authority": "Prepared cached application is distinct from independently authenticated distribution.",
+      "effects": "Browser service worker, Cache Storage, IndexedDB and device clock.",
+      "privacy": "Private proof selection is not persisted by the verifier; local trust state has separate retention.",
+      "workflow": "All financial and non-financial operation families belong to the target common receipt/verification/Explorer/mirror workflow. The row mappings describe present behavior and gaps; they do not implement migration.",
+      "sources": [
+        "artifacts/wls-verifier/src/offline-sw.js",
+        "artifacts/wls-verifier/src/trust-checkpoint-store.ts"
+      ],
+      "evidenceLimit": "Offline clients cannot discover revocations or updates they have not received; browser/OS caches remain trusted.",
+      "residuals": [
+        {
+          "description": "All browser versions, eviction, cold-start and recovery behavior are not certified.",
+          "stage": 2,
+          "releaseGate": "Do not claim this assurance or enable a migrated authority-bearing path until the corresponding later-stage evidence and existing approvals are satisfied."
+        }
+      ]
+    },
+    {
+      "id": "trust-updates",
+      "scope": "Issuer acceptance, checkpoint floors, expiry, recovery and authenticated software distribution require separately controlled policies.",
+      "authority": "Issuer, checkpoint and distribution authority must remain distinct; no in-band self-authorized root reset.",
+      "effects": "Signed update readers, pinned roots, IndexedDB and release process.",
+      "privacy": "Public trust metadata is not private proof evidence.",
+      "workflow": "All financial and non-financial operation families belong to the target common receipt/verification/Explorer/mirror workflow. The row mappings describe present behavior and gaps; they do not implement migration.",
+      "sources": [
+        "shared/wls-verifier-trust.ts",
+        "artifacts/wls-verifier/src/verifier-trust-client.ts"
+      ],
+      "evidenceLimit": "A second origin or identical shared implementation is not independent control or an independent checker.",
+      "residuals": [
+        {
+          "description": "Test-key rehearsals do not approve production trust governance or independent custody.",
+          "stage": 2,
+          "releaseGate": "Do not claim this assurance or enable a migrated authority-bearing path until the corresponding later-stage evidence and existing approvals are satisfied."
+        }
+      ]
+    },
+    {
+      "id": "financial-external-effects",
+      "scope": "Internal NXT/sats accounting, reviewed WNUSD/staking reconciliation, existing provider obligations and external settlement are distinct authorities.",
+      "authority": "Existing holds and separate approvals remain; offline replay must not repeat payments or external actions.",
+      "effects": "Existing financial services, provider APIs, database transactions and native adapters.",
+      "privacy": "No balances, wallet secrets, provider credentials or private receipts disclosed.",
+      "workflow": "All financial and non-financial operation families belong to the target common receipt/verification/Explorer/mirror workflow. The row mappings describe present behavior and gaps; they do not implement migration.",
+      "sources": [
+        "server/monetary-policy.ts",
+        "server/internal-finance.ts",
+        "server/routes.ts"
+      ],
+      "evidenceLimit": "The founding conversion ratio is not proof of BTC custody. Existing holds, uncertain-write finality and separately approved operations remain unchanged.",
+      "residuals": [
+        {
+          "description": "Writer-by-writer authority, financial reconciliation and external attestation inventory remain pending; no live-fund testing authorized.",
+          "stage": 3,
+          "releaseGate": "Do not claim this assurance or enable a migrated authority-bearing path until the corresponding later-stage evidence and existing approvals are satisfied."
+        }
+      ]
+    },
+    {
+      "id": "native-and-media",
+      "scope": "P2P video sharing, livestreams, private calls and the retained native/offline pilot are existing foundations with browser/OS/device/network dependencies.",
+      "authority": "Bluetooth expansion stays stopped; user permission and separate approval are required for native or media effects.",
+      "effects": "Retained mobile/BLE code, OS permissions, camera/microphone, browser media and platform build/signing tools.",
+      "privacy": "Raw recordings, device identifiers and private media are excluded.",
+      "workflow": "All financial and non-financial operation families belong to the target common receipt/verification/Explorer/mirror workflow. The row mappings describe present behavior and gaps; they do not implement migration.",
+      "sources": [
+        "server/p2p-file-routes.ts",
+        "server/session-sockets.ts",
+        "server/wls-offline-routes.ts"
+      ],
+      "evidenceLimit": "Signaling is not decoded media delivery, and private access is not a blanket recording/encryption guarantee. BLE expansion remains stopped; affordable-device coverage needs actual observations.",
+      "residuals": [
+        {
+          "description": "No physical BLE delivery is established; device/OS compatibility, media and hardware claims need separate evidence.",
+          "stage": 5,
+          "releaseGate": "Do not claim this assurance or enable a migrated authority-bearing path until the corresponding later-stage evidence and existing approvals are satisfied."
+        }
+      ]
+    }
+  ],
+  "sourceFindings": "Public external writers, provider-shaped webhook ingress, cryptographic device exchange, standalone authority configuration and navigation-only gates are explicitly differentiated. These descriptions do not authorise new behavior or suppress existing findings."
+}

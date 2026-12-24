@@ -49,12 +49,14 @@ its own specification context, compiler/VM tools, bounded verification loop and
 evidence reporting. This is a goal, not a claim that the agent exists or an
 instruction to begin an unrestricted implementation.
 
-**Start condition:** The founder has put this agent and whole-project migration
-initiative on hold until Replit's technical team has resolved or formally
-reconciled the dependency findings blocking publishing. Do not start the
-implementation automatically; confirm that this prerequisite is satisfied and
-agree the first bounded milestone with the founder. A passing application build
-alone does not satisfy this condition.
+**Start condition:** The founder requested technical-team reconciliation of the
+dependency findings before starting this initiative. Replit's reply identified
+the separately resolved nested requirements manifest, and the follow-up scan
+was clean; see [dependency remediation status](dependency-remediation-status.md).
+This satisfies the recorded *inventory discrepancy* prerequisite, not proof of
+a successful publish or a verified deployed runtime. Agree the first bounded
+milestone with the founder before implementation; a passing build alone is not
+the evidence for reconciliation.
 
 Progress should be staged and verified:
 

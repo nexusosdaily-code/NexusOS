@@ -1,10 +1,6 @@
 # NexusOS — Wavelength Operating System
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25299578.svg)](https://doi.org/10.5281/zenodo.25299578) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25362862.svg)](https://doi.org/10.5281/zenodo.25362862) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25449294.svg)](https://doi.org/10.5281/zenodo.25449294)
-
-**Published Zenodo Preprints:** [Paper 1 — Comparative Architecture (`10.5281/zenodo.25299578`)](docs/wls-spectral-gap-comparative-paper.md) · [Paper 2 — Follow-Up Engineering Realization (`10.5281/zenodo.25362862`)](docs/wls-spectral-gap-followup-paper.md) · **[Monograph — WavelengthScript Language Engineering (`10.5281/zenodo.25449294`)](docs/thesis/README.md)** · [Scientific Attribution Disclosure](docs/scientific-attribution-and-prior-art-disclosure.md) · **[Q51 Prior-Art Engineering Bridge — 39 of 39 (18 Already Integrated + 21 Reinstituted)](docs/prior-art-q51-engineering-bridge.md)**
-
-**New to WavelengthScript?** Start with **[WavelengthScript for Dummies](docs/wavelengthscript-for-dummies.md)** — a 2-minute plain-English guide beginning with *"a wavelength is a word of 51 bits."*
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25299578.svg)](https://doi.org/10.5281/zenodo.25299578)
 
 **AGPL-3.0 project · WavelengthScript language technology · [wnsp.io](https://wnsp.io) · Independent Verifier: [wls-verify.live](https://wls-verify.live)**
 
@@ -23,7 +19,7 @@ npm install
 npx tsx scripts/wls-spectral-gap-bijection-vectors.ts --check
 ```
 
-### 2. Run the Full 5-Layer Spectral-Gap Test Suite (84 tests)
+### 2. Run the Full 5-Layer Spectral-Gap Test Suite (62 tests, ~3 s)
 
 Exercises `WLS_SPECTRAL_GAP/1`, `WLS_SPECTRAL_GAP/2` (4-bit lane isolation + Hamming(47,41)), zero-copy `Float64Array` frames + Merkle anchors, `GF(2^41)` Reed-Solomon + CIEDE2000 ΔE00 ≥ 15 swatches, 59-bit Hilbert mode tuples, and `WLS_SPECTRAL_CHANNEL/1` (`t` slots + `T, P, v` drift calibration & adaptive parity):
 
@@ -52,66 +48,208 @@ Open **[wls-verify.live](https://wls-verify.live)** (static, zero-cookie indepen
 | **Layer 5: Time & Channel Calibration** | [`shared/wls-spectral-channel.ts`](shared/wls-spectral-channel.ts) | Orthogonal `t` slots (replay/TTL guard, deskewing) + opt-in `(T, P, v)` drift compensation & adaptive RS parity |
 | **Comparative Preprint & Prior Art** | [`docs/wls-spectral-gap-comparative-paper.md`](docs/wls-spectral-gap-comparative-paper.md) · [DOI](https://doi.org/10.5281/zenodo.25299578) | Full cross-reference crediting Gudeman, Pall/SpiderMonkey/JSC, Melançon/Serrano/Feeley, Heßeling, Huang/Willner et al., Zou/Pang et al., Hamming, Reed & Solomon, Sharma/Wu/Dalal |
 | **Core Bijection Preprint & Tuple Spec** | [`docs/wls-spectral-gap-v1-paper.md`](docs/wls-spectral-gap-v1-paper.md), [`docs/wls-spectral-gap-tuples-spec.md`](docs/wls-spectral-gap-tuples-spec.md) | Theorem 1 proof, fail-closed rules, and frozen golden-vector contract |
-| **Q51 Prior-Art Engineering Bridge (39 of 39)** | [`docs/prior-art-q51-engineering-bridge.md`](docs/prior-art-q51-engineering-bridge.md) | Complete 39-of-39 software-engineering accounting: 18 already integrated in running code + 21 reinstituted (#2, #3, #9, #11, #12, #14, #18, #26–#39) as pure-WLS/TS algorithms on Q51 (zero foreign languages; frozen assets & cryptography untouched) |
-
-### Complete 39-of-39 Prior-Art & Q51 Software Integrations (Built & Verified)
-
-> **Why `WLS-CORE-GAP/1` was the keystone:** Answering *"what is between the 3.125 nm?"* with an exact 51-bit uniform IEEE-754 coordinate space (`Q51`) gave us the deterministic software substrate that unlocked all 21 previously theoretical prior-art claims — once `WLS-CORE-GAP/1` existed, every capability below followed cleanly on top of it in pure WavelengthScript / TypeScript.
-
-All **39 of 39** numbered disclosures in `PRIOR_ART.md` are now realized as pure WavelengthScript / TypeScript software mechanisms running on standard silicon CPUs (zero foreign languages inside WavelengthScript; audited cryptography and frozen assets untouched). **18 claims** (`#1, #4–#8, #10, #13, #15–#17, #19–#25`) form our core spectral addressing, physics accounting, and VM foundation, and **all 21 reinstituted claims** (`#2, #3, #9, #11, #12, #14, #18, #26–#39`) are now engineered and verified across six sequential phases:
-
-| Phase & Claims | Engineered Software Integration | Primary Modules | How It Advances Our Code |
-|---|---|---|---|
-| **Foundation (18 Claims)** `#1, #4–#8, #10, #13, #15–#17, #19–#25` | 51-bit `Q51` grid, 59-bit Hilbert tuples, lossless `±40` Planck octave ladder, compile-time lane isolation (`LaneFrame<1..5>`), WLS-native self-verifier & RFC 6962 Merkle Key Transparency | `shared/wls-spectral-gap.ts`, `shared/wls-spectral-physics.ts`, `shared/wls-spectral-lane-typecheck.ts`, `shared/wls-key-transparency.ts` | Replaces untyped byte blobs with deterministic, totally ordered 51-bit/59-bit coordinates, catches cross-lane bugs before a single VM step executes, and lets anyone verify proofs and key transparency offline at `wls-verify.live`. |
-| **Phase 1** `#2, #3, #18` | `O(1)` Q51 sub-manifold bitmask registry (`#3`), minimum-entropy noise-floor gate with fixed `gapValue = 0` vacuum heartbeat (`#2`), and `O(1)` structural DoS pre-filter (`#18`) | `shared/wls-spectral-physics.ts`, `shared/wls-spectral-lane-typecheck.ts`, `shared/wls-spectral-gap-v2.ts` | Rejects malformed, off-grid, bad-syndrome, or weight-mismatched frames in nanoseconds *before* `SHA-256` or `ML-DSA-65` spends CPU cycles (strictly a pre-filter, never replacing cryptography); prevents empty/idle packets from wasting parity or storage. |
-| **Phase 2** `#33, #34, #35, #39` | Negotiated variable squeezing profiles (`r = 0`: 47/0, `r = 1`: 41/6 Hamming, `r = 2`: 35/12 `BCH(47,35,t=2)`) inside the 47 interior bits of `Q51` (`#33–#35`) + invertible `det = 1` over `GF(2)^51` two-mode chunk mixing (`#39`) | `shared/wls-spectral-gap-v2.ts`, `shared/wls-spectral-resilience.ts`, `shared/wls-spectral-gap-runtime.ts`, `shared/p2p-adaptive-telemetry.ts` | Dynamically trades payload bits for 0, 1, or 2-bit per-word error correction on rough mobile/TURN links and splits short burst losses across coupled chunk pairs so bursts do not wipe out contiguous chunks, while keeping frozen `16 KiB` / `r = 1` legacy fallback. |
-| **Phase 3** `#9, #14, #36, #38` | Continuous Bogoliubov-dispersion backpressure curve (`#38`), unified 4-cost routing potential (`#9`) with hyperbolic `cosh(2r)` stress weighting (`#36`), and deterministic hop/retry path-history phase (`#14`) | `shared/p2p-adaptive-telemetry-core.ts`, `shared/p2p-adaptive-telemetry.ts`, `shared/wls-spectral-channel.ts`, `artifacts/nexusos/src/lib/p2p-file-transfer.ts` | Eliminates abrupt 3-step `RTCDataChannel` oscillation with smooth linear-to-quadratic congestion pacing, coordinates latency/loss/buffer/relay cost through one deterministic controller, and weights route freshness without mutating the 51-bit carrier. |
-| **Phase 4** `#11, #12, #29` | Standing-wave bidirectional `+k̂ / −k̂` ack-latch (`#11`), ordered lossless sliding window with `GF(2^41)` parity (`#12`), and resumable `(Q51 index, Merkle anchor, parity state)` checkpoints (`#29`) | `shared/wls-spectral-gap-tuples.ts`, `shared/wls-spectral-gap-frames.ts`, `shared/wls-spectral-resilience.ts`, `artifacts/nexusos/src/lib/p2p-file-transfer.ts` | Suppresses duplicate delivery via matched forward/reverse tuple pairs, delivers ordered zero-drop streams over lossy WebRTC/TURN links, and resumes interrupted P2P or Wave Vault transfers from the exact verified word boundary after disconnects or reloads. |
-| **Phase 5** `#26, #27, #30, #32, #37` | Telemetry coherence bound `T₂ ≤ 2T₁` (`#26`), comb-indexed buffer cap `M = ⌊Γ/Δ⌋` (`#27`), reserved quarantine lanes + repulsive anti-herd retry spacing (`#30`), canonical `created − consumed = in_flight` queue conservation (`#32`), and fail-closed parametric retry-storm circuit breaker (`#37`) | `shared/wls-spectral-channel.ts`, `shared/wls-spectral-lane-typecheck.ts`, `shared/p2p-adaptive-telemetry-core.ts`, `shared/wls-spectral-gap-runtime.ts` | Stops stale network stats from driving active links, prevents messaging/P2P/livestream buffers from starving each other, isolates suspicious frames for audit without mixing into live lanes, prevents queue leaks, and halts exponential retry storms fail-closed. |
-| **Phase 6** `#28, #31` | Heralded `Q51` session commitment handshake (`#28`) + blind `A XOR B` linear network coding over `GF(2^41)` at relays (`#31`) | `shared/wls-spectral-resilience.ts`, `artifacts/api-server/server/p2p-file-channel.ts`, `artifacts/nexusos/src/lib/p2p-file-transfer.ts` | Confirms both peers' session commitments before allocating bulk P2P/TURN buffers and lets relays combine opaque encrypted frames to cut recovery round trips without ever decrypting `WLS_PQ_ENVELOPE/2`. |
-
-See [`docs/prior-art-q51-engineering-bridge.md`](docs/prior-art-q51-engineering-bridge.md) for the complete item-by-item claim register and verification status.
 
 ### Explicit Engineering & Security Boundaries
 
 - **Software representation, not physical laser resolution:** Physical lasers do not resolve `2^-43 nm`; this is an exact IEEE-754 software coordinate space.
 - **Encoding ≠ cryptography:** None of the spectral-gap layers are encryption ciphers. Confidentiality, authenticity, and integrity remain 100% delegated to **X-Wing (ML-KEM-768 + X25519)**, **AES-256-GCM**, **ML-DSA-65**, and **SHA-256**.
 - **Preprint status:** The technical papers are verified in-repository engineering preprints, not externally peer-reviewed publications.
-- **Reinstituted prior-art software bridge:** All 21 disclosures in [`docs/prior-art-q51-engineering-bridge.md`](docs/prior-art-q51-engineering-bridge.md) are engineered strictly as classical deterministic pure-WLS/TypeScript software algorithms on silicon CPUs — zero foreign languages, frozen assets untouched, and audited cryptography (`X-Wing`, `AES-256-GCM`, `ML-DSA-65`, `SHA-256`) 100% intact.
 
 ---
 
-## Transparent development disclosure — 27 November to 4 December 2026
-
-Read the [full 27 November – 4 December 2026 disclosure](docs/development-disclosure-20261204.md) covering everything completed since our late-November disclosure through today's Dependabot security update (`51dd9c2e`, PR #51) and live `wnsp.io` publish:
-
-- **Security maintenance:** Dependabot alert #86 (`minimatch` 11.0.10, `ws` 8.23.1, `fast-xml-parser` 5.12.1) merged in PR #51 — 0 open Dependabot alerts, 0 npm audit vulnerabilities.
-- **Stage 0 & Stage 1 acceptance:** 947 reviewed registrations, device resource baseline, and Stage 1 conformance (93 positive / 29 negative fixtures, 454 supplementary checks).
-- **Separate static verifier hosting (`wls-verify.live`):** [Public mirrors & live checks](docs/wls-verifier-mirrors.md) — moved off NexusOS to zero-cookie Replit Static hosting, physical-device offline contract (block #28) and finance (block #31) verification, with explicit same-account and offline-reload boundaries.
-- **Stage 3 WLS migrations (20 completed):** [Stage 3 migration ledger](docs/wls-stage3-migrations.md) — band, ledger, RGB, and UI rules authored in WavelengthScript with parity checks, empty-capability bounds, and legacy fallback switches.
-- **Stage 4 step 1 (scoped) offline history check:** [Photonic Ledger history export](docs/photonic-ledger-history.md) — standalone verifier checker verified offline on desktop and Android Chrome.
-- **Exact reversible character-to-wavelength source map:** [WLS-SRC-CHAR/1](docs/wls-source-characters.md) — per-character reversible coordinates across all program-building pages.
-- **Marketplace expansion & community stewardship:** Live on `wnsp.io/marketplace` with WLS Builder Apps, Mirror & Observer Bounties, Verifiable Document Proofs, Community Governance & Code Stewardship framing (handover not yet enacted), and Multi-Operator Release Co-Signing (`/api/wls-mirrors/release-cosigns`).
-
-This documentation PR preserves `main`'s application source, lockfile, and CI workflows unchanged and separates live production observations from open trust-reduction milestones.
 ## NexusOS enhancements and the WLS Verifier — 27 November 2026
 
-Read the [software disclosure](docs/nexusos-wls-verifier-disclosure.md) for supported CE–SE, Compiler and VM receipts, exact Explorer linkage, accepted Samsung offline recordings and altered-proof rejection. The [version 1.0 WLS source and trust roadmap](docs/wls-source-trust-roadmap.md) defines gated whole-project application-source and trust-reduction work. Further Bluetooth development, Android legacy expansion and native BLE testing are stopped unless explicitly restarted by the founder; existing implementation, historical evidence, online sharing and offline verification are preserved within existing access and release boundaries. This documentation update does not synchronise application source or claim production availability, a completed WLS rewrite, independent consensus or physical BLE delivery.
+Read the [software disclosure](docs/nexusos-wls-verifier-disclosure.md) for the
+signed build proof, cross-reference to the exact Explorer block, and
+online-to-offline verification workflow, accepted Samsung recordings and altered-proof
+rejection. The [version 1.0 WLS source and trust roadmap](docs/wls-source-trust-roadmap.md)
+defines gated progress toward whole-project application source and reduced trust.
+Stage 0 has [begun with a source-pinned capability and trust inventory](docs/wls-capability-trust-inventory.md):
+four initial component reviews, a host-capability register and an explicit
+pending-review route census. Stage 0 is not complete; discovery is not verified coverage.
 
-## Development disclosure — 19 November 2026
+The [unified transaction register](docs/transaction-coverage-register.md) and
+[versioned integration contract](docs/transaction-integration-contract.md) connect
+mandatory prospective financial disclosure, incremental WLS migration and
+side-effect-free Mirror/Explorer/Verifier checking. Public internal-finance,
+bundle/staking adapters and segregated Bitcoin-funding scaffolding are present;
+mandatory WLS financial execution, a live incoming-owner adapter and independent
+authentication/history remain incomplete. This does not authorise reopening
+paused paths, moving funds, publishing private history or deploying.
+Further Bluetooth development, Android legacy expansion and native BLE testing
+are stopped unless explicitly restarted by the founder. Existing code/evidence,
+online sharing and offline verification are preserved within existing access and
+release boundaries. This scoped disclosure is not a completed WLS rewrite,
+independent consensus, physical BLE delivery or a production deployment claim.
 
-Read the [development record](docs/development-record.md) and the [release coverage review](docs/release-coverage-20261119.md). They cover WLS hashing and integrity, the participant-demonstrated PC/iPad file workflow and Explorer receipt, connected navigation, transfer feedback, balance freshness and synthetic bundle recovery.
+## Connected explorer and development disclosures — 18 November 2026
 
-The website counterpart is [NexusOS Development Record](https://wnsp.io/development-record). The disclosure distinguishes development observations from production verification. This documentation update does not synchronise application source or certify live funds.
+The existing `/nexus-explorer` and `/blockchain` now use bounded read-only block,
+public commitment and contract readers. Supported identifiers have linked detail
+views. Deployed-public-contract eligibility and explicit projections replace raw
+execution/state exposure. My receipts reuses the owner-scoped source verifiers;
+public linkage, internal posting and external settlement remain separate.
+The public app's legacy history also uses safe summaries. Its wallet/state pane
+is owner-only, bounded and account-bound; failed reads never imply zero funds.
 
+The [development record](docs/development-record.md), generated from one shared
+disclosure record, consolidates earlier and current encoding, language, dependency,
+Unicode, hashing, protocol, learning, file/media and blockchain work. The website
+exposes the same record at `/development-record`. Historical evidence stays dated;
+it is not fresh release clearance.
+
+### Coverage since the recorded publication baseline
+
+The [19 November release coverage review](docs/release-coverage-20261119.md)
+inventories **142 commits / 418 changed paths** against the latest reachable
+2 November publication marker. It explicitly covers binary and streaming
+SHA-256, source-locked WLS hashing packages, native audit/report safeguards,
+P2P integrity workers and Merkle proofs, storage resume fixes, combined
+call/file/Lab use, protocol/VM/IDE work, financial safeguards, Explorer and
+development/runtime changes. The historical marker is not a verified source
+fingerprint of the currently served build; this is not an exact live-release
+diff or a new complete regression/security audit.
+
+The 19 November handoff addendum also covers connected Nexus navigation,
+send/receive feedback, the IDE preview boundary, canonical wave presentation,
+private ledger freshness and synthetic recovery of two pending bundle amounts.
+These are software changes and bounded test results, not verified live balances
+or evidence of external settlement.
+
+Read the [explorer interfaces and limits](docs/blockchain-explorer.md),
+[enhancement audit](client/public/explorer-audit.html) and
+[monetary rollout audit](client/public/monetary-verification-audit.html).
+In this source version, only the dedicated NXT-only bundle, verified Blink BOLT11 and individually
+approved/funded sats-staking adapters are enabled. New sats stakes issue no WNUSD;
+historical reconciliation and other monetary paths remain held.
+Those prepared controls are not evidence that an older deployment is running
+them; verify the deployed revision and worker state after an approved publish.
+
+An application-managed integrity chain is not independently distributed consensus,
+Bitcoin confirmation or proof of reserves. No historical confirmation or balance
+repair is manufactured. Preparing this source does not establish a GitHub push,
+website publication, a completed WLS rewrite or photonic execution.
+
+## Application WLS file requests and blockchain evidence
+
+The signed-in `/workspace/wls-files` interface connects an explicitly authorised
+WLS program and actual VM execution to recipient-approved native file transfer,
+local integrity checking, explicit acknowledgement, durable private receipts
+and blinded Nexus Explorer records. It is reachable from ordinary file sharing.
+
+This first integration is **non-financial and limited to 64 KiB files**.
+Receipt persistence and inclusion have distinct recovery states; neither a VM
+halt nor a valid-looking hash alone proves delivery. Wallet and staking guards
+remain in place. This is application-managed evidence, not independent consensus,
+external settlement or a completed whole-project WLS rewrite.
+
+Read the [workflow, verification and limits](docs/wls-application-file-workflow.md).
+
+### Physical-device milestone — 19 November 2026
+
+Participant-provided screenshots and reports demonstrated a **52.7 KiB document
+transferred in both directions between a PC and an iPad** through the development
+WLS workspace. The iPad-to-PC transfer was opened in Word, explicitly acknowledged,
+saved as a receipt, included in the NexusOS application-managed ledger and
+inspected in Explorer. A fresh Explorer read retained **Public linkage checked**.
+This demonstrates the bounded chain **WLS → bytecode → VM authorisation →
+recipient-approved transfer → integrity verification → acknowledgement →
+receipt → ledger inclusion → Explorer** for that direction.
+
+Recipient browsing now fills the exact registered wave address; WLS admission
+checks its owner without substituting an internal wallet address or falling back
+to an unregistered path on the same channel. Scanning or QR setup is not part of
+this milestone.
+
+This is participant evidence from development, not an independent instrumented
+audit, both-direction ledger inclusion or production verification. Automated
+failure/recovery checks remain separate from the physical happy-path test.
+The sender can retain a stale 99% transport display after verified delivery;
+the operation state and recipient integrity result are distinct from that local
+progress indicator. QR invitations, Bluetooth/nearby transport and offline
+reconciliation are future gated work, not included capabilities.
 
 ## WavelengthScript dependency documentation
 
+### Verified protocol-to-WLS workflow — 17 November 2026
+
+The completed **WLS-PY/2** compatibility workflow accepts the unchanged
+`wnsp_protocol_v7.py` (49,296 UTF-8 bytes; SHA-256
+`66840a290a2bc44adc13ae1d8948774684f81a566ff057ae82bf840264aba2a6`).
+Use Python Transpiler → Compiler → Open in VM: the actual source is validated
+as an identified WLS representation, compiled again in the VM and executed in
+a local browser worker. Select an exported entry, JSON positional arguments
+and an explicitly permitted Unix clock input when required. Loading definitions
+or navigating to the VM is not invocation; single-step is unavailable for this
+profile. Hashing reuses canonical `binary.sha256` from `@wls/binary-hashing`
+(`WLS-BINARY/1`), not a duplicate protocol hash.
+
+The TypeScript parser/compiler/interpreter runs without CPython, Pyodide,
+JavaScript eval or a remote Python service. This is **not unrestricted Python,
+a protocol authored wholly in native WLS, WLS self-hosting, human-language
+semantic translation or physical photonic execution**. Allowlisted dependencies
+and bounded execution do not grant filesystem, network, arbitrary package or
+wallet access. Retained WLS-PY/1 and native-library limits remain unchanged.
+
+Recorded evidence includes successful **Chromium, Firefox and WebKit** runs,
+isolated CPython comparisons, 90 focused checks and TypeScript checking.
+The corrected production build passed **325 files / 12,726 tests**, with
+**four files / 54 tests explicitly skipped**, not passed. Bundles, enforced
+size limits, preloads, navigation and server startup artifacts passed.
+Advisory chunk warnings remain. Mobile-width checks are not physical-device
+verification; opt-in physical/media/session/database suites include skips.
+Recorded scans found zero dependency vulnerabilities, five medium static-analysis
+findings and seven low privacy findings—not a clean-project certification.
+
+A one-off sanitized test command omitted Nix evaluator settings; restoring them
+and certificate configuration resolved that test environment failure.
+**No preview or production host configuration was removed**, and that test did
+not establish why preview balances differ. No authentication, financial or
+isolation safeguards were weakened.
+
+Read the [implementation, limits and full evidence](reports/wls-protocol-execution.md)
+and the [historical pre-implementation dependency audit](reports/wls-protocol-dependency-coverage.md).
+These completed workspace implementation/release checks do not establish a remote
+push, merge, package release or website publication. Documentation is prepared
+for reviewed export; GitHub and website publication are separate actions.
+
+The [bounded binary runtime](docs/wavelengthscript-binary.md) compiles and runs
+real `WLS-BINARY/2` source with exact byte values and host-backed SHA-256.
+It is a separate opt-in runtime profile, not a new hash algorithm or a native
+WLS implementation of SHA-256.
+
 See the [complete dependency documentation index](docs/wavelengthscript-dependencies.md)
-for native library releases through 0.7.0, bounded collections, Maps and
+for native library releases through 0.11.0, bounded collections, Maps and
 map-backed string Sets, offline tools,
 dependency manifests and source-integrity locks. The index distinguishes
 workspace implementation evidence from this documentation-only disclosure.
+
+The [learning feasibility report and local numerical package](docs/wavelengthscript-learning-feasibility.md)
+document a working bounded two-input classifier, its actual WLS kernel,
+independent numerical reference, limits and audit procedure. This is not a
+claim of a complete AI system or a remote package publication.
+
+The [bounded numerical-vector dependency](docs/wavelengthscript-numeric-vectors.md)
+adds exact integer sums, dot products and weighted scores through real WLS kernels,
+with frozen vector snapshots, explicit bounds and an independent numerical audit.
+
+The [fixed-point fractional dependency](docs/wavelengthscript-fixed-point.md)
+adds three-place decimal arithmetic and fractional vector scoring through real
+WLS execution, with explicit rounding, checked overflow and exact-rational audits.
+
+The [fractional-learning dependency](docs/wavelengthscript-fractional-learning.md)
+adds real bounded training on fractional measurements, with learned decimal
+weights, exact-margin decisions and an independently audited WLS update loop.
+
+The [native numerical conformance suite](scripts/test-browser-fractional-learning.md)
+verifies fixed-point arithmetic and fractional training/evaluation in real
+Chromium, Firefox and WebKit processes against independent exact references.
+
+The [bounded feature-scaling dependency](docs/wavelengthscript-feature-scaling.md)
+fits training-only ranges in WLS and feeds differently scaled measurements into
+the fractional learner. Its audit checks 47 actual training pipelines and
+verifies the scaler directly in native Chromium, Firefox and WebKit against
+independent arithmetic references—not merely the earlier learner's results.
 
 ## The direction has not changed
 
@@ -251,10 +389,10 @@ These are **encoding and software tools**, not human-language translation,
 ancient-script decipherment, a new Unicode standard or evidence of native
 photonic execution. The same script may serve several languages.
 
-The executable source-language path is a **defined Python subset** translated
-to WavelengthScript and run in the VM. Unsupported syntax and libraries remain
-unsupported; other source-language encoding previews must not be described as
-complete compilers or runtimes.
+The executable Python paths are the retained **WLS-PY/1** subset and the
+separately bounded **WLS-PY/2** module workflow described above. Unsupported
+syntax and libraries remain unsupported; other source-language encoding
+previews must not be described as complete compilers or runtimes.
 
 **Release boundary:** These statements describe implemented and tested
 development-workspace capabilities. Check the source branch and pull request
@@ -811,15 +949,3 @@ are acknowledged in the [research record](./docs/RESEARCH_STATUS.md).
 ---
 
 **NexusOS · AGPL-3.0 · https://github.com/nexusosdaily-code/NexusOS**
-
-## Bounded WavelengthScript numerical learning
-
-The repository now includes working, local numerical vectors, fixed-point decimals, integer-unit measurements, bounded perceptron learning and fractional learning, plus fitted feature scaling. These execute real WLS instructions in the pure VM; they are not placeholders or a general AI framework.
-
-- [Numerical vectors](docs/wavelengthscript-numeric-vectors.md)
-- [Fixed-point decimals](docs/wavelengthscript-fixed-point.md) and [integer-unit measurements](docs/wavelengthscript-fixed-point-units.md)
-- [Learning feasibility](docs/wavelengthscript-learning-feasibility.md) and [fractional learning](docs/wavelengthscript-fractional-learning.md)
-- [Fitted feature scaling and completed browser audit](docs/wavelengthscript-feature-scaling.md)
-- [Complete website dependency guide](public/wavelengthscript-dependencies.html)
-
-Native Chromium, Firefox and WebKit audits exercise preprocessing directly, check independent reference outputs and intermediate training parameters, and reject deliberately incorrect programs. Scope remains bounded synthetic experiments, not physical-device certification or large-model capability.

@@ -1,10 +1,11 @@
 import { build as esbuild } from "esbuild";
 import { build as viteBuild } from "vite";
 import { rm, readFile } from "fs/promises";
-import { execSync } from "child_process";
+import { execFileSync, execSync } from "child_process";
 import { checkPreloads } from "../scripts/check-preloads.js";
 import { checkProductionStartupArtifact } from "../scripts/check-startup-corrections.js";
 import { checkWaveVaultArtifact } from "../scripts/check-wave-vault-artifact.js";
+import { buildProfile, buildTestArgs, buildTestEnvironment, preflightToolingTests } from "./build-test-plan.js";
 
 // server deps to bundle to reduce openat(2) syscalls
 // which helps cold start times
@@ -37,19 +38,22 @@ const allowlist = [
 ];
 
 async function buildAll() {
-  console.log("running database-free server and client tests...");
-  // Bound worker contention in the publishing container. All tests still run;
-  // oversubscribed workers can exhaust short real-time polling/lock deadlines.
-  execSync("npx vitest run --project server --project client --maxWorkers=2", {
+  const profile = buildProfile(process.argv.slice(2));
+  // Publishing can reuse cached packages without running install hooks again.
+  // Apply and verify the reviewed SDK patches before testing or packaging.
+  execSync("npm run postinstall", { stdio: "inherit" });
+  execSync("npm run check:wls-library", { stdio: "inherit" });
+  if (profile === "publish") {
+    console.log(`Hosted build: ${preflightToolingTests.length} developer-tool suites run separately in workspace preflight (npm run build or npm run test:publish-preflight).`);
+  }
+  console.log("running database-free server, client and process-control tests...");
+  // Bound worker contention rather than weakening process deadlines.
+  // Use the installed runner and the same Node executable as this build.
+  execFileSync(process.execPath, buildTestArgs(profile), {
     stdio: "inherit",
-    env: {
-      ...process.env,
-      WNSP_PUBLISH_BUILD: "1",
-      // Allow db module imports, but never expose the publish database to tests.
-      // Any accidental real connection fails against an unused local port.
-      DATABASE_URL: "postgresql://build_test:build_test@127.0.0.1:1/build_tests",
-    },
+    env: buildTestEnvironment(),
   });
+  console.log("release tests exited successfully");
 
   await rm("dist", { recursive: true, force: true });
 
@@ -71,7 +75,8 @@ async function buildAll() {
   const externals = allDeps.filter((dep) => !allowlist.includes(dep));
 
   await esbuild({
-    entryPoints: ["server/index.ts"],
+    entryPoints: ["artifacts/api-server/server/index.ts"],
+    tsconfig: "tsconfig.json",
     platform: "node",
     bundle: true,
     format: "cjs",

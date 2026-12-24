@@ -5,6 +5,20 @@ complete Python implementation, an optical hardware demonstration, or a change
 to the existing contract/wallet VM. Other source-language tabs remain
 pattern-based encoding previews and do not claim equivalent execution.
 
+The same engine is available through authenticated `POST /api/dev/transpile`
+(API key) and `POST /api/ide/transpile` (session). Select `source_language:
+"python"` with `source_code`. Compilation is the default; `execute: true`
+explicitly runs pure computation and returns printed `execution.output` and
+`execution.cycles`. Responses identify `execution_profile: "WLS-PY/1"` and
+`execution_mode: "python_subset"`. No external effects or contract deployment are
+enabled. Invalid syntax, resource limits and runtime failures return HTTP 400,
+without a successful or partial execution result.
+
+Spectral IDE → Import provides compile-only and **Run Python subset** controls.
+The response reports actual output, not a symbolic broadcast. Bytecode loaded
+into the contract editor is for inspection only. API input is bounded to
+20,000 characters; all existing engine budgets still apply.
+
 ## The actual pipeline
 
 1. Parse supported Python expressions and statements without JavaScript

@@ -167,11 +167,34 @@ describe("package CLI stays local in real subprocesses", () => {
     expect(JSON.parse(created.stdout)).toMatchObject({ profile: "WLS-LOCK/1" });
     await writeFile(lock, created.stdout);
     expect(JSON.parse(run(["package-verify", manifest, lock], 0).stdout)).toMatchObject({ verified: true });
+    // Exact visited path for the synthetic first-item match, excluding skipped branches.
+    const expectedTrace = [
+      { op: "LIST_NEW", nm: 586.91, line: 2 },
+      { op: "LIST_PUSH", nm: 589.46, line: 3 },
+      { op: "LIST_LEN", nm: 581.06, line: 4 },
+      { op: "CONST", nm: 576.6, line: 5 },
+      { op: "LT", nm: 584.26, line: 7 },
+      { op: "JTRUE", nm: 579.15, line: 8 },
+      { op: "LIST_AT", nm: 584.26, line: 12 },
+      { op: "EQ", nm: 562.98, line: 13 },
+      { op: "JTRUE", nm: 579.15, line: 14 },
+      { op: "CONST", nm: 576.6, line: 18 },
+      { op: "RETURN", nm: 584.26, line: 19 },
+    ];
     for (const trace of [[], ["--trace"]]) {
       const result = run(["package-run", manifest, "string.contains", inputs, ...trace], 0);
-      expect(JSON.parse(result.stdout)).toMatchObject({ value: true });
+      const output = JSON.parse(result.stdout);
+      expect(output).toMatchObject({ value: true });
       const locked = run(["package-run-locked", manifest, lock, "string.contains", inputs, ...trace], 0);
-      expect(JSON.parse(locked.stdout)).toMatchObject({ value: true, integrity: "verified" });
+      const lockedOutput = JSON.parse(locked.stdout);
+      expect(lockedOutput).toMatchObject({ value: true, integrity: "verified" });
+      for (const actual of [output, lockedOutput]) {
+        if (trace.length) {
+          expect(actual.trace).toEqual(expectedTrace);
+        } else {
+          expect(actual).not.toHaveProperty("trace");
+        }
+      }
     }
     const tested = run(["package-test-locked", manifest, lock, suite], 0);
     expect(JSON.parse(tested.stdout)).toMatchObject({ total: 1, passed: 1, failed: 0, integrity: "verified" });
@@ -573,14 +596,16 @@ RETURN ["size"]`;
     ["run inputs", "Inputs", COLLECTION_CLI_INPUT_LIMIT],
     ["test suite", "Suite", COLLECTION_TEST_LIMITS.text],
   ] as const)("%s file rejection stays isolated", (target, label, characterLimit) => {
-    function rejectFile(path: string, diagnostic: string) {
+    function rejectFile(path: string, diagnostic: string, trace = false) {
       const args = target === "compile source" ? ["compile", path]
         : target === "run source" ? ["run", path, inputs]
         : target === "run inputs" ? ["run", program, path]
         : ["test", path];
+      if (trace) args.push("--trace");
       // run() bounds the child, rejects timeout/signal exits, and requires the
       // exact ready + naturally drained exit audit with no caught violations.
       const result = run(args, 1);
+      // File rejection must not emit a result or even a partial trace.
       expect(result.stdout).toBe("");
       // Exact output excludes paths, fixture contents, stacks and OS errors.
       expect(result.stderr).toBe(`WLS collection error: ${diagnostic}\n`);
@@ -682,13 +707,15 @@ RETURN ["size"]`;
       expect(await readFile(path)).toEqual(bytes);
     }, 15_000);
 
-    it.skipIf(process.platform === "win32")(
-      "rejects a named pipe without waiting for a writer", () => {
+    it.skipIf(process.platform === "win32").each(
+      target === "run source" || target === "run inputs" ? [false, true] : [false],
+    )(
+      "rejects a named pipe without waiting for a writer with trace=%s", trace => {
         const pipe = join(root, "synthetic-private-pipe");
         execFileSync("mkfifo", [pipe], { timeout: 5_000 });
         // Never open a writer: a blocking read must fail the subprocess bound,
         // not pass because a helper happened to unblock the pipe.
-        rejectFile(pipe, `${label} must be a regular file.`);
+        rejectFile(pipe, `${label} must be a regular file.`, trace);
       }, 20_000,
     );
   });
@@ -936,6 +963,8 @@ describe("isolation guard detects attempts before effects, including caught erro
     ["startup import", "require('./server/db.ts')"],
     ["startup import", "require('./server/index.ts')"],
     ["startup import", "require('./client/src/main.tsx')"],
+    ["startup import", "require('./artifacts/api-server/server/index.ts')"],
+    ["startup import", "require('./artifacts/nexusos/src/main.tsx')"],
   ])("records %s even when the caller swallows the error", (violation, code) => {
     const { child, audit } = guarded(["-e", `try { ${code}; } catch {} `]);
     expect(child.error).toBeUndefined();

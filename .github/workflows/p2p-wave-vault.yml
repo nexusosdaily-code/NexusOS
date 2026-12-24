@@ -5,6 +5,8 @@ on:
   workflow_dispatch:
 
 # No publication, payment release, secrets, OIDC or write-capable checkout.
+# Action pins: verify upstream provenance and update SHA + version together.
+# Intentional update procedure: docs/github-safeguards.md#updating-action-pins
 permissions:
   contents: read
 
@@ -23,10 +25,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: "22.23.4"
           cache: npm
@@ -48,10 +50,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: "22.23.4"
           cache: npm
@@ -67,6 +69,44 @@ jobs:
           # temporary Unix sockets only. Never start the app or a DB service.
       - name: Install matching browser engines and host libraries
         run: node node_modules/playwright-core/cli.js install --with-deps chromium firefox webkit
+      # Real fixed manifest/lock execution, not only the direct SHA-256 helper.
+      # No app/PG startup or credentials; every engine and exact vector is mandatory.
+      - name: Locked binary packages in all native engines
+        if: ${{ !cancelled() }}
+        run: npm run test:browser-locked-binary
+      - name: Locked binary corrupt-lock and missing-engine controls
+        if: ${{ !cancelled() }}
+        run: npm run test:browser-locked-binary-controls
+      - name: Collect locked binary completion and failure evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: ${{ always() }}
+        with:
+          name: locked-binary-browser-results
+          path: generated-artifacts/wls-locked-binary/*.json
+          if-no-files-found: error
+          retention-days: 7
+      # Require native execution/unregister and weakened-policy controls before
+      # trusting blocked registration. Report every engine even after a failure.
+      - name: Chromium native service-worker controls
+        if: ${{ !cancelled() }}
+        run: npm run test:browser-locked-service-workers -- chromium
+      - name: Firefox native service-worker controls
+        if: ${{ !cancelled() }}
+        run: npm run test:browser-locked-service-workers -- firefox
+      - name: WebKit native service-worker controls
+        if: ${{ !cancelled() }}
+        run: npm run test:browser-locked-service-workers -- webkit
+      # The locked-package runner defaults to Chromium; require both engines
+      # explicitly, with all map/hash/quiet-network assertions and no skips.
+      - name: Firefox locked collection and map package fixtures
+        if: ${{ !cancelled() }}
+        run: npm run test:browser-locked-packages -- firefox
+      - name: WebKit locked collection and map package fixtures
+        if: ${{ !cancelled() }}
+        run: npm run test:browser-locked-packages -- webkit
+      - name: Fixed-point Fraction and Node parity in all supported engines
+        if: ${{ !cancelled() }}
+        run: npm run test:browser-fixed-point
       - name: Locate native Chromium
         run: |
           node --input-type=module -e 'import { chromium } from "playwright-core"; import { appendFileSync } from "node:fs"; appendFileSync(process.env.GITHUB_ENV, `WNSP_TEST_CHROMIUM_PATH=${chromium.executablePath()}\n`);'
@@ -80,16 +120,31 @@ jobs:
       - name: Independent native live-video fixtures
         if: ${{ !cancelled() }}
         run: npm run test:browser-live-video -- --reporter=verbose --reporter=json --outputFile=generated-artifacts/ci/live-video.json
+      # No engine arguments: require the full Chromium/Firefox/WebKit matrix.
+      # Keep failures fatal, including missing engines or host libraries.
+      - name: Native collection editing fixtures
+        if: ${{ !cancelled() }}
+        run: npm run test:browser-collections
       # Separate from UI fixtures: all 106 exact-0.40.0 APIs must execute in
       # ordinary and source-locked native workers in all three locked engines.
       # Keep the harness watchdogs, deadlines and no-network checks unchanged.
       - name: Complete dependency native-worker fixtures
         if: ${{ !cancelled() }}
+        env:
+          WNSP_COMPLETE_WORKER_REPORT: generated-artifacts/ci/dependency-workers.json
         run: npm run test:browser-complete-collections
+      - name: Collect collection screenshots on failure
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: ${{ failure() }}
+        with:
+          name: collection-browser-screenshots
+          path: generated-artifacts/collections/
+          if-no-files-found: warn
+          retention-days: 7
       - name: Report passes, failures and skips separately
         if: ${{ always() }}
-        run: node scripts/summarize-safeguards.mjs
-      - uses: actions/upload-artifact@v4
+        run: WNSP_CHECKED_HEAD="$(git rev-parse HEAD)" node scripts/summarize-safeguards.mjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: ${{ always() }}
         with:
           name: isolated-safeguard-results

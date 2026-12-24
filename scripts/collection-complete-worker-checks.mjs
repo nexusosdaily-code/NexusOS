@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { programs, sources, manifest, lockText, completeCases } from "./collection-complete-cases.mjs";
 
-export async function checkCompleteWorkers(page, workerLoads) {
+export async function checkCompleteWorkers(page, workerLoads, onProgress) {
   let count = 0;
+  let apis = 0;
   const totals = { retained: 0, maximum: 0, empty: 0, malformed: 0, recovery: 0 };
   for (const program of programs) {
     const cases = completeCases(program);
@@ -53,6 +54,8 @@ export async function checkCompleteWorkers(page, workerLoads) {
       totals[test.boundary ?? (test.fixture ? "retained" : "malformed")]++;
       count++;
     }
+    apis++;
+    onProgress?.({ apis, cases: count, executions: count * 2, ...totals });
   }
   // Lock rejection in the native worker, including commitments unrelated to
   // the selected operation. This must fail transport, never run an unlocked VM.

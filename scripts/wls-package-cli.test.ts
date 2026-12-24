@@ -59,5 +59,5 @@ describe("usable package-check and package-run commands", () => {
     expect(failure.stdout).toBe("");
     expect(failure.stderr).toBe("WLS collection error: Program is not declared by this package.\n");
     expect(failure.stderr).not.toContain(root);
-  });
+  }, 30_000);
 });

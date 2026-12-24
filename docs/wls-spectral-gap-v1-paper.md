@@ -1,7 +1,3 @@
-<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-<!-- Copyright (C) 2026 Te Rata Pou / NexusOS (https://wnsp.io) -->
-
-> **License:** GNU Affero General Public License v3.0 or later (`AGPL-3.0-or-later`, see root `LICENSE`). Copyright (C) 2026 Te Rata Pou / NexusOS.
 # Exact 51-Dimensional Spectral-Gap State-Space Encoding in IEEE-754 Binary64: Architecture, Orthogonal Subspaces, and Integration with Post-Quantum Protocols
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25299578.svg)](https://doi.org/10.5281/zenodo.25299578) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25362862.svg)](https://doi.org/10.5281/zenodo.25362862)

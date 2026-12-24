@@ -98,23 +98,44 @@ export function inspectUnicodeName(point: number) {
  * No accent folding, inferred synonyms, Unicode 1 names or glyph matching.
  */
 export function searchUnicodeNames(query: string, offset = 0, limit = 64) {
+  validateUnicodeNamePage(offset, limit);
+  const needle = unicodeNameNeedle(query);
+  const points: number[] = [];
+  let total = 0;
+  visitUnicodeNameMatches(needle, point => {
+    if (total >= offset && points.length < limit) points.push(point);
+    total++;
+  });
+  return { points, total };
+}
+
+export function validateUnicodeNamePage(offset: number, limit: number) {
   if (!Number.isSafeInteger(offset) || offset < 0 || !Number.isInteger(limit) || limit < 1 || limit > 64) {
     throw new Error("Invalid name search page");
   }
+}
+
+export function unicodeNameNeedle(query: string) {
   if (query.length > 120) throw new Error("Name search is limited to 120 characters");
-  const needle = query.trim().toUpperCase();
+  return query.trim().toUpperCase();
+}
+
+/** Worker cache input: exact matches in scalar order, never normalized text. */
+export function collectUnicodeNameMatches(query: string): Uint32Array {
   const points: number[] = [];
-  let total = 0;
-  if (!needle) return { points, total };
+  visitUnicodeNameMatches(unicodeNameNeedle(query), point => points.push(point));
+  return Uint32Array.from(points);
+}
+
+function visitUnicodeNameMatches(needle: string, visit: (point: number) => void) {
+  if (!needle) return;
   for (const [start, end, pattern] of ranges) {
     for (let point = start; point <= end; point++) {
       if (!rangeName(point, pattern)?.includes(needle) &&
           !aliases[point]?.some(([alias]) => alias.includes(needle))) continue;
-      if (total >= offset && points.length < limit) points.push(point);
-      total++;
+      visit(point);
     }
   }
-  return { points, total };
 }
 
 /** Exact ordered scalar equality against approved, pinned sequences only.

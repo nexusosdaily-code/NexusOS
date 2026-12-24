@@ -5,7 +5,9 @@ const { resolve, sep } = require("node:path");
 function audit(event) {
   writeSync(3, JSON.stringify(event) + "\n");
 }
-const forbiddenRoots = ["server", "client"].map(dir => resolve(dir) + sep);
+const forbiddenRoots = [
+  "server", "client", "artifacts/api-server", "artifacts/nexusos",
+].map(dir => resolve(dir) + sep);
 const forbiddenPackages = /^(?:pg(?:-pool|-native|-protocol)?|drizzle-orm|express|vite)(?:\/|$)/;
 function checkImport(specifier, url) {
   const path = url?.startsWith("file:") ? fileURLToPath(url) : "";

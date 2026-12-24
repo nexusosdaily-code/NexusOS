@@ -348,3 +348,53 @@ Current status: the inline-script hardening and synthetic signed-in browser
 checks are complete *in the workspace*. Publish and post-publish verification
 are separate. Scanner provenance and a real authenticated production browser
 journey remain unverified.
+
+## Scanner findings reviewed as false alerts — 9 December 2026
+
+After the P2P relay fallback work, the platform scanners reported two groups
+of findings that we reviewed and, with founder agreement, recorded as false
+alerts. No code was changed to silence them, and no scanner rule was suppressed.
+
+### 32 critical privacy findings — Wave Vault encryption test
+
+All 32 are in `artifacts/nexusos/src/pages/wave-vault-encryption.test.tsx`.
+The test places made-up device keys for synthetic users ("Alice", "Bob") in a
+simulated browser storage and then removes them. The code does not handle any real
+key or personal data, and the test never runs on wnsp.io.
+
+The live app keeps each device's encryption key in that browser's own storage
+on purpose, so the key stays with the person and not on our server. The test
+must use the same storage to check the safety behaviour:
+
+- if the key is removed mid-upload (including from another tab), the upload is
+  blocked and a warning is shown, so a file is never sent unlocked;
+- a locked file cannot be opened without the key;
+- a different key already on the device is never silently replaced.
+
+Clearing browser data removes the key only from that browser. Nothing leaks,
+but locked files cannot be opened there until the person restores their
+backup file or copies the key from another of their devices. Without either,
+the files cannot be recovered, because we hold no copy of anyone's key. The
+Wave Vault page already warns about this and asks people to back up their key
+(founder confirmed seeing it).
+
+Remaining real limit (unchanged): any script running on our own site could
+read browser storage. The production CSP only allows same-origin script files,
+and the operator still controls the delivered browser code, as noted in the
+private-data access review.
+
+### 1 high static finding — offline app file server
+
+`artifacts/nexusos-offline/server/serve.js` (around line 140) was flagged as a
+possible path traversal. The handler resolves the requested path, rejects it
+if it falls outside the export folder, then resolves the real location
+(following symbolic links) and checks again before opening the file with
+`O_NOFOLLOW` read-only. Requests for directories return 404. The existing
+`scripts/offline-static-server.security.test.ts` checks (5 tests) passed on
+9 December 2026.
+
+### Status
+
+Both groups are recorded as reviewed false alerts. The dependency audit
+reported no critical/high findings in the same run. This review does not change
+the separate, still-open Python scanner provenance question above.
