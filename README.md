@@ -10,6 +10,8 @@
 
 ---
 
+**Zenodo readers:** tests for the WavelengthScript thesis are in [zenodo/thesis-tests](zenodo/thesis-tests).
+
 ## Verify Proofs & Test the 51-Bit Spectral-Gap Module in 2 Minutes
 
 While building **WavelengthScript**, asking *"what is between the 3.125 nm?"* inside our 128-bin visible-spectrum table (`380–780 nm`) led to an exact 51-bit uniform IEEE-754 binary64 encoding (`2^-43 nm` step across the `512 nm` ULP boundary, `2^51` non-overlapping ordered wavelength states with zero rounding drift) and a five-layer software stack.

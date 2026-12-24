@@ -1,0 +1,28 @@
+name: Thesis tests
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+# No secrets and no write access.
+permissions:
+  contents: read
+
+jobs:
+  thesis:
+    name: Thesis tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: zenodo/thesis-tests
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.23.4"
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+      - run: npm run benchmark
