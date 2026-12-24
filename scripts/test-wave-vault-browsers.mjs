@@ -16,6 +16,8 @@ try {
     "PLAYWRIGHT_BROWSERS_PATH", "WNSP_TEST_CHROMIUM_PATH"]
     .filter(key => process.env[key]).map(key => [key, process.env[key]]));
   env.WNSP_PUBLISH_BUILD = "1";
+  // Any skip fails this gate, so the mobile publishing fixtures must be switched on.
+  env.WNSP_SOCIAL_BROADCAST_BROWSER_TEST = "1";
   env.DATABASE_URL = "postgresql://fixture:fixture@127.0.0.1:1/forbidden";
   if (existsSync("/nix/store")) {
     const host = JSON.parse(execFileSync("nix-instantiate", ["--eval", "--strict",

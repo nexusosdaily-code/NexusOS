@@ -26,3 +26,17 @@ Both workflows now install with `pnpm install --frozen-lockfile` instead of
 - `artifacts/nexusos/src/pages/directory.test.tsx` (contains a personal email address).
 - `docs/prior-art-evidence/2026-07-29-facebook-psi-universal-field-ad.jpg`
   (shows other people's names). The link to it in `PRIOR_ART.md` does not resolve.
+
+## Update: both GitHub checks failed on the first run (24 December 2026)
+
+Nothing was merged. Causes found and addressed in the next commit:
+
+| Failure | Cause | Change |
+|---|---|---|
+| Build job: 2 test files | No browser installed; one script assumed a Replit-only browser path | Install Chromium in the job; use that path only if it exists |
+| Wave Vault gate: 2 skipped tests | The two publishing fixtures were never switched on | The gate runner now switches them on |
+| 52 live-video tests | The test setup had not been updated for two newer server features | Test setup updated; no test removed or weakened |
+
+A new workflow runs the Safari-engine (Linux WebKit) call tests ten times with no
+retries. In the Replit workspace that engine crashed in some runs, inside its
+GStreamer incoming-video thread. This is not a test on a physical iPhone or Mac.

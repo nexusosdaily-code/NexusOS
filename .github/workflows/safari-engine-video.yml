@@ -1,0 +1,36 @@
+name: Safari-engine video calls
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+# Linux WebKit, not a physical iPhone or Mac. No secrets and no write access.
+permissions:
+  contents: read
+
+jobs:
+  webkit:
+    name: WebKit private call tests, ten rounds
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22.23.4"
+      - run: corepack enable && pnpm install --frozen-lockfile
+      - run: node node_modules/playwright-core/cli.js install --with-deps webkit
+      # Every round must pass. All rounds run so the failure count is reported.
+      - name: Ten rounds, no retries
+        env:
+          WNSP_LIVE_VIDEO_BROWSER_TEST: "1"
+          WNSP_LIVE_VIDEO_WEBKIT_TEST: "1"
+        run: |
+          failed=0
+          for round in $(seq 1 10); do
+            node_modules/.bin/node node_modules/vitest/vitest.mjs run --config vitest.live-video.config.ts -t "native WebKit" || failed=$((failed+1))
+          done
+          echo "WebKit rounds failed: $failed of 10" | tee -a "$GITHUB_STEP_SUMMARY"
+          test "$failed" -eq 0
