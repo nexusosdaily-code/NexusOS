@@ -36,6 +36,11 @@ jobs:
       # The full build includes native tooling tests that need a real browser.
       - name: Install Chromium for the build's native tooling tests
         run: node node_modules/playwright-core/cli.js install --with-deps chromium
+      # The speed-report tool and its tests expect Chromium at this fixed path.
+      - name: Put Chromium where the native tooling tests expect it
+        run: |
+          sudo mkdir -p /repl/tools/bin
+          sudo ln -s "$(node --input-type=module -e 'import { chromium } from "playwright-core"; process.stdout.write(chromium.executablePath())')" /repl/tools/bin/chromium
       - name: Synthetic physics privacy regression
         # Standard-library AST inspection only; never import/execute the demo.
         # Direct execution fails if the test file is missing; timeout is fatal.

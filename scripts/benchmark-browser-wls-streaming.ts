@@ -106,7 +106,7 @@ export async function runBrowserStreamingBenchmark({
       // setup/evaluation, not just the final result promise.
       const native: BrowserServer = await engine.launchServer({ host: "127.0.0.1", timeout: deadlineMs,
         env: name === "chromium" ? env : downloadedEnv,
-        ...(name === "chromium" ? { ...(existsSync("/repl/tools/bin/chromium") ? { executablePath: "/repl/tools/bin/chromium" } : {}),
+        ...(name === "chromium" ? { executablePath: "/repl/tools/bin/chromium",
           args: ["--no-sandbox", "--disable-dev-shm-usage"] } : {}) });
       let deadline: ReturnType<typeof setTimeout> | undefined;
       try {

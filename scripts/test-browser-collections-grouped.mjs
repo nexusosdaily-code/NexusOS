@@ -202,7 +202,11 @@ export async function checkReadable(locator, width, context) {
       while (walker.nextNode()) {
         if (!walker.currentNode.textContent.trim()) continue;
         const range = document.createRange();
-        range.selectNodeContents(walker.currentNode);
+        // Measure visible words. A space left hanging at a line wrap has a box
+        // past the edge but nothing to see or reach.
+        for (const word of walker.currentNode.textContent.matchAll(/\S+/g)) {
+        range.setStart(walker.currentNode, word.index);
+        range.setEnd(walker.currentNode, word.index + word[0].length);
         const lines = [...range.getClientRects()];
         for (let i = 0; i < lines.length; i++) {
           if (!lines[i].width || !lines[i].height) continue;
@@ -224,6 +228,7 @@ export async function checkReadable(locator, width, context) {
               failures.push(`Clipped by ${parent.tagName}: ${walker.currentNode.textContent.slice(0, 100)}`);
             }
           }
+        }
         }
       }
       return { count, failures };

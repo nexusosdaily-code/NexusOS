@@ -40,3 +40,25 @@ Nothing was merged. Causes found and addressed in the next commit:
 A new workflow runs the Safari-engine (Linux WebKit) call tests ten times with no
 retries. In the Replit workspace that engine crashed in some runs, inside its
 GStreamer incoming-video thread. This is not a test on a physical iPhone or Mac.
+
+## Second run (GitHub, commit 67a8cb94, 24 December 2026)
+
+Safari-engine (Linux WebKit) call tests: passed, 10 of 10 rounds. The other two
+checks failed: 4 test files in the build (3 pinned source records and the
+speed-report tool test), and a narrow-screen table test.
+
+## Changes for the third run
+
+- Undid a one-line change to the speed-report tool that altered a pinned record.
+- GitHub now places Chromium where that tool expects it.
+- Narrow-screen tests: the table itself scrolls on small screens, so the test now
+  checks that element; and it no longer counts an invisible space at a line wrap
+  as cut-off text. Every visible word and the last column must still be reachable.
+- New "Opt-in tests" workflow runs the tests the release build switches off.
+- `directory.test.tsx` is now included, with made-up names in place of personal ones.
+
+Workspace results before upload: P2P transfer 14 passed (including 256 MiB);
+large-file, approval and visitor-record tests 71 passed; signed-in browser 2
+passed (one earlier attempt failed when Python was slow to start); collection
+screens passed on Chromium. Firefox and WebKit screen tests could not be launched
+in the workspace and are left to GitHub.

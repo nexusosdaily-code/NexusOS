@@ -476,7 +476,8 @@ async function checkLayout(page, width) {
     const region = title => document.querySelector(`section[aria-labelledby="${title}"]`);
     const compiled = region("compiled-title"), trace = region("trace-title");
     const table = compiled.querySelector("table");
-    const scroll = table.parentElement;
+    // Small screens make the table itself the horizontal scroller (index.css).
+    const scroll = getComputedStyle(table).display === "block" ? table : table.parentElement;
     const traceScroll = trace.children[1];
     const header = [...table.querySelectorAll("th")].map(el => el.textContent);
     // A clipped fixed-width grid still counts as an unreadable trace. Require
@@ -492,7 +493,8 @@ async function checkLayout(page, width) {
       tableScroll: getComputedStyle(scroll).overflowX,
       traceScroll: getComputedStyle(traceScroll).overflowX,
       traceEndReachable: lastCell.getBoundingClientRect().right <= traceScroll.getBoundingClientRect().right + 1,
-      tableEndReachable: table.querySelector("th:last-child").getBoundingClientRect().right <= scroll.getBoundingClientRect().right + 1,
+      tableEndReachable: scroll.getBoundingClientRect().right <= innerWidth &&
+        table.querySelector("th:last-child").getBoundingClientRect().right <= scroll.getBoundingClientRect().right + 1,
     };
   });
   assert.equal(metrics.innerWidth, width, "Mobile layout viewport must not expand");
