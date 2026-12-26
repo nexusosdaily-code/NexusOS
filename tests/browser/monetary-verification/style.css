@@ -1,0 +1,4 @@
+@import "../../../client/src/index.css";
+/* The fixture has its own Vite root; imported component files outside that
+   root are not automatically Tailwind content sources. */
+@source "../../../client/src/components/monetary-verification-panel.tsx";

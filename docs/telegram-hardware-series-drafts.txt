@@ -1,0 +1,299 @@
+=== HARDWARE 1/10 — From program to proposed photonic stack ===
+
+What components would connect a NexusOS program to a physical optical channel?
+
+The hardware specification describes a stack in which software selects a Ψ coordinate, a controller prepares the intended operating conditions, resonators select wavelengths, and a relay architecture connects nodes.
+
+Component roles:
+• SNIC — Spectral Node Integration Circuit: proposed micro-ring resonator array for wavelength-selective coupling.
+• PHR-1 — Photonic Harmonic Resonator-1: proposed bifilar-coil controller, tuning and channel-control interface.
+• Spectral Relay Mesh v1: proposed distributed optical forwarding architecture.
+• Silicon-nitride photonic platform: candidate fabrication basis for waveguides and resonators.
+• WavelengthScript Compiler α: a software companion, not a separate manufactured hardware component.
+
+The intended signal path is compiler → routing layer → controller → optical interface. Each boundary needs a specification of what is transferred, how it is calibrated and how success is measured.
+
+NexusOS already contains software models for spectral coordinates, ledger anchors and peer synchronisation. Separately, three Coiltek bifilar toroid prototypes have reported electrical test results. These are different kinds of evidence and should not be combined into a claim that the full stack operates physically.
+
+Important missing system specifications include demonstrated optical throughput, end-to-end power consumption, error rates and packaging interfaces. The photonic roadmap around 2032 is a target, not a guaranteed delivery date.
+
+Status: documented architecture, software models and a reported coil prototype milestone; complete photonic integration remains proposed.
+
+Read the specification: https://wnsp.io/hardware-spec#conjunction
+
+Next: the optical resonators at the centre of SNIC.
+
+#NexusOS #WNSP #Hardware
+
+=== HARDWARE 2/10 — SNIC resonators and optical interfaces ===
+
+A small ring can select a wavelength—but a usable chip needs more than a resonance equation.
+
+SNIC is specified as a photonic integrated circuit using micro-ring resonators. The published design describes closed-loop waveguides with ring diameters of 5–50 μm.
+
+Design principle: 2πR n_eff ≈ mλ.
+
+Here, R is ring radius, n_eff is effective refractive index, m is an integer mode number, and λ is vacuum wavelength. This simplified condition describes constructive interference around the ring. Detailed design must also account for dispersion and coupling.
+
+Published design scope:
+• Target spectral region: approximately 380–780 nm.
+• Wavelength-selective coupling between a bus waveguide and resonator.
+• Proposed integration with PHR-1 for resonance tuning.
+• Intended connection to the Spectral Relay Mesh.
+
+Specifications still requiring engineering values include waveguide width, ring-to-bus gap, loaded quality factor, resonance linewidth, insertion loss, unwanted-channel rejection and fabrication tolerances. The 5–50 μm range is a design envelope, not a record of manufactured NexusOS rings.
+
+A passive resonator can perform wavelength selection without running a software instruction. That does not mean the entire system consumes no power: emitters, thermal tuning, detectors and control electronics need separate accounting.
+
+Validation should measure each resonance across temperature, compare intended and unintended ports, and quantify coupling loss before scaling to an array.
+
+Status: proposed SNIC geometry and function; no complete NexusOS resonator-array performance is established by the coil tests.
+
+Read the specification: https://wnsp.io/hardware-spec#snic
+
+Next: wavelength tables and the configured channel namespace.
+
+#NexusOS #WNSP #Hardware
+
+=== HARDWARE 3/10 — Wavelength tables and channel dimensions ===
+
+A channel count and a wavelength lookup table describe different things.
+
+NexusOS defines a nominal Ψ channel namespace from four dimensions:
+
+256 wavelength channels × 50 orbital-angular-momentum indices × 2 polarisations × 2 propagation directions = 51,200 combinations.
+
+Separately, the current character-encoding table contains 128 wavelength entries:
+
+λᵢ = 380 + (i/128) × 400 nm, for i = 0…127.
+
+That gives 3.125 nm spacing and endpoints of 380.000 and 776.875 nm. It does not, by itself, specify 256 evenly spaced physical wavelength channels.
+
+The hardware page groups the spectral region into seven named authority bands:
+• SYSTEM: 380–450 nm.
+• AUTH: 450–490 nm.
+• STREAM: 490–520 nm.
+• CORE: 520–565 nm.
+• UI: 565–590 nm.
+• EVENT: 590–625 nm.
+• STORAGE: 625–780 nm.
+
+These are published protocol categories, not measurements of separate manufactured filters. Exact boundary ownership and the mapping between character-table entries and the wider namespace need consistent definitions before fabrication.
+
+Hardware validation must establish mode separation, polarisation handling, directional isolation and crosstalk. Multiplying address dimensions does not establish simultaneous physical capacity or a measured data rate. A channel count also does not say how many bits per second each channel can carry.
+
+Status: configured namespace and software lookup values; full physical channel independence remains an engineering target.
+
+Read the specification: https://wnsp.io/hardware-spec#snic
+
+Next: the proposed controller that would prepare those channels.
+
+#NexusOS #WNSP #Hardware
+
+=== HARDWARE 4/10 — PHR-1 controller and tuning requirements ===
+
+A wavelength-selective chip needs stable operating conditions and a controllable interface.
+
+PHR-1 is described as an electromagnetic controller combining a bifilar-coil driver with phase control. Its proposed role is to help prepare the wavelength, angular-momentum and polarisation components of a Ψ channel.
+
+Published design targets:
+• Resonance tuning using a DC-driven microheater.
+• Optical resonance held within ±0.5 nm of its target.
+• Fifty angular-momentum indices, numbered 0–49.
+• A proposed phase-coordinate interval of 2π/50, equivalent to 7.2°.
+• Two polarisation labels, H and V.
+
+The software wavelength-anchor check uses a separate ±2.000 nm tolerance. That is a software acceptance rule, not evidence that a physical controller achieves the tighter optical target.
+
+The page proposes linking current, phase and channel labels. A current-polarity change alone does not establish optical H/V control, and a phase setting alone does not prove generation of a particular angular-momentum mode. Those mappings require an optical transducer design and measurements.
+
+A complete controller specification still needs supply voltage, current limits, drive frequency range, phase accuracy, thermal feedback bandwidth, sensor placement and fault handling.
+
+Validation should measure resonance drift, settling time and repeatability, then use suitable optical instrumentation to verify the intended modes. Reported coil inductance and resistance checks do not establish those optical functions.
+
+Status: proposed controller requirements; measured coil results are covered separately.
+
+Read the specification: https://wnsp.io/hardware-spec#phr1
+
+Next: what was actually manufactured by Coiltek.
+
+#NexusOS #WNSP #Hardware
+
+=== HARDWARE 5/10 — Coiltek prototype construction ===
+
+The prototype milestone has a concrete part record, winding specification and reported test results.
+
+The hardware page records three Coiltek-manufactured PHR-1 bifilar toroid prototypes, manufactured and tested on 27 July 2026.
+
+Published construction details:
+• Part: NEX-0589-PROTO-001.
+• Core: T200-2 iron-powder toroid.
+• Winding: 72 bifilar turns, described as 144 individual conductor turns in total.
+• Winding direction: clockwise.
+• Wire: 0.5 mm PUR1.
+• Conductor identification: A red; B copper.
+• Conductor length: 3.7 m per conductor.
+• Leads: 100 mm.
+• Drawing revision: A, dated 16 July 2026.
+• Quantity: three units, all reported electrically tested.
+
+A bifilar winding places two conductors together around the core. The geometry supports investigation of coupling and opposing-current behaviour, but its performance depends on drive configuration and measurement conditions.
+
+For builders, this record identifies the manufactured component rather than presenting a general photonic concept as a finished device. A full mechanical drawing and materials specification remain important for reproduction, inspection and assembly.
+
+The published construction record does not establish driver current ratings, thermal limits, self-resonant frequency, optical coupling efficiency or electromagnetic compatibility. Those require additional specifications and tests.
+
+Status: reported manufactured electrical prototypes. This milestone does not demonstrate complete SNIC hardware, all-optical networking, optical polarisation control or ZERO-G operation.
+
+Read the prototype record: https://wnsp.io/hardware-spec#proto001
+
+Next: the reported measurements for each of the three units.
+
+#NexusOS #WNSP #Hardware
+
+=== HARDWARE 6/10 — Coiltek electrical test results ===
+
+What did the three prototypes measure, and which limits were checked?
+
+The published electrical record lists inductance for each conductor and DC resistance, or DCR. Results below reproduce the hardware page's reported values.
+
+Unit SN001.001:
+• Inductance A/B: 61.99 / 62.05 μH.
+• DCR A/B: 291.8 / 297.4 mΩ.
+
+Unit SN001.002:
+• Inductance A/B: 62.17 / 62.05 μH.
+• DCR A/B: 291.9 / 296.9 mΩ.
+
+Unit SN001.003:
+• Inductance A/B: 62.44 / 62.36 μH.
+• DCR A/B: 292.4 / 300.2 mΩ.
+
+Published acceptance limits:
+• Inductance: 62 μH ±10%, equivalent to 55.8–68.2 μH.
+• DCR: 295 mΩ ±2%, equivalent to 289.1–300.9 mΩ.
+
+All listed measurements fall within those ranges. The average inductance is 62.200 μH for A and approximately 62.153 μH for B.
+
+The record identifies a GW Instek LCR-6100, a 1 kHz / 1.0 V test setting, temperature 15.6°C and relative humidity 61%. DC resistance is a separate DC quantity, not an optical or RF propagation measurement.
+
+These checks support the reported electrical conformity of the three coils. They do not measure coupling coefficient, self-resonance, suppression of interference, photonic conversion, channel throughput or system-level energy efficiency.
+
+Status: reported prototype measurements; this summary is not an independent retest or laboratory certification.
+
+Read the test record: https://wnsp.io/hardware-spec#proto001
+
+Next: the proposed material platform for optical devices.
+
+#NexusOS #WNSP #Hardware
+
+=== HARDWARE 7/10 — Silicon-nitride fabrication requirements ===
+
+Choosing a photonic material means specifying loss and geometry—not just naming a substrate.
+
+The hardware design proposes silicon nitride, or SiN, as the waveguide platform for future resonators and channel integration.
+
+Published fabrication direction:
+• Low-pressure chemical vapour deposition, LPCVD, is preferred.
+• The page discusses films up to approximately 800 nm thick.
+• It compares these with approximately 300 nm PECVD films.
+• It cites approximately 0.1 dB/cm propagation loss as a platform-level design reference.
+• Intended devices include waveguides, micro-ring resonators and polarisation structures.
+
+These values are not measurements from a fabricated NexusOS photonic chip. Achievable loss depends on material composition, processing, wavelength, geometry, sidewall roughness and packaging.
+
+The page currently gives a SiN window of approximately 500–2500 nm while also proposing operation across 380–780 nm. Those ranges do not establish coverage of 380–500 nm. The actual fabrication process must be characterised over every wavelength claimed for the device.
+
+Additional design requirements include refractive-index data, waveguide width, bend radius, film stress, cladding, coupling structures and mode confinement. Film thickness alone does not prove support for fifty independent angular-momentum modes.
+
+Validation should measure propagation loss, coupling loss, resonance stability and fabrication yield across the intended bands. AI-generated agreement is not a substitute for foundry characterisation or independent experimental validation.
+
+Status: proposed fabrication platform and reference parameters; process suitability and complete-band performance remain to be established.
+
+Read the material specification: https://wnsp.io/hardware-spec#sin-substrate
+
+Next: what connects optical devices into a network.
+
+#NexusOS #WNSP #Hardware
+
+=== HARDWARE 8/10 — Spectral Relay Mesh interfaces ===
+
+A node needs a forwarding rule, but a physical network also needs a measured link budget.
+
+Spectral Relay Mesh v1 is the proposed distributed fabric connecting SNIC and PHR-1 nodes. The hardware page describes wavelength-selective forwarding, channel verification, next-hop selection and re-encoding.
+
+Published architecture:
+• Nominal namespace: 51,200 Ψ combinations.
+• Node interfaces: SNIC for optical selection; PHR-1 for proposed tuning and channel preparation.
+• Software message types: SYNC_REQUEST, SYNC_RESPONSE and BROADCAST_BLOCK.
+• Software ledger anchor: 380.000 nm.
+• Software chain checks: longer-chain selection, genesis-anchor validation and previous-block fingerprint consistency.
+
+Those software rules describe a model of peer synchronisation, not a measured optical packet router. The page places a software/network-overlay phase before a proposed all-optical phase around 2032.
+
+It also mentions 868/915 MHz LoRaWAN for low-power heartbeat and governance. These are architecture proposals, not evidence supplied here of an operational radio deployment. Regional spectrum rules, approved equipment and antenna design must be addressed before implementation.
+
+Missing physical specifications include transmitter power, receiver sensitivity, fibre or free-space loss, maximum reach, forwarding latency, error rate and recovery behaviour. The configured channel count cannot replace these measurements.
+
+Status: documented architecture and software model; integrated photonic forwarding and radio deployment need separate implementation evidence.
+
+Read the network specification: https://wnsp.io/hardware-spec#mesh
+
+Next: integration and the electrical-to-optical boundary.
+
+#NexusOS #WNSP #Hardware
+
+=== HARDWARE 9/10 — Hybrid integration and the transduction boundary ===
+
+An RF coil and an optical waveguide operate in different physical regimes.
+
+The hardware page proposes an interface between the PHR-1 electrical/RF controller and a silicon-nitride photonic circuit. Making that connection work requires a defined transduction mechanism, not simply placing the components next to each other.
+
+Published integration direction:
+• Electrical drive and thermal tuning on the controller side.
+• Waveguide coupling and resonator selection on the optical side.
+• A proposed hybrid SiN plus thin-film lithium-niobate platform.
+• Coherent frequency-comb generation as a possible multi-wavelength source.
+• SNIC v2 around 2030 as a planning target, not a demonstrated device.
+
+For an integrated design, the specification must identify which element converts electrical control into an optical change. It must also define electrode geometry, modulation bandwidth, required drive voltage, insertion loss and whether the operation changes phase, amplitude, resonance or polarisation.
+
+A frequency comb can provide multiple optical lines, but line spacing, spectral coverage, power uniformity and linewidth must match the intended channel plan. Having hundreds of lines does not automatically populate every requested Ψ address.
+
+The measured coil values do not establish RF-to-optical conversion or evanescent optical coupling. The thermal, electrical and optical interfaces each need their own validation.
+
+Status: proposed hybrid integration path. No completed NexusOS transducer, packaged hybrid chip or full-band comb performance is established by the prototype record.
+
+Read the integration direction: https://wnsp.io/hardware-spec#sin-substrate
+
+Next: the software companion and acceptance tests for the complete stack.
+
+#NexusOS #WNSP #Hardware
+
+=== HARDWARE 10/10 — Software companion and system acceptance ===
+
+The hardware programme needs a repeatable way to compare intended instructions with measured outputs.
+
+WavelengthScript Compiler α is the software companion to the proposed physical stack. The specification shows a text-to-spectral calculation and instruction mappings intended for future controller and optical implementations.
+
+Published software details:
+• Character lookup: charCode modulo 128 into the CE wavelength table.
+• Spectral calculations: frequency from c/λ, energy from hf and an energy-derived mass equivalent.
+• Channel output: wavelength index, angular-momentum index and polarisation label.
+• Example instruction names: ARCH, PUSH, EMIT, LABEL, AGENT, CALL and HALT.
+• Ledger anchor: 380.000 nm.
+• Software hardware-anchor acceptance tolerance: ±2.000 nm.
+
+This compiler is software, not a fabricated chip. Its coordinate calculations and virtual execution do not prove that physical emitters, modulators and detectors execute those instructions.
+
+System acceptance should connect every instruction to a measured physical response. Required results would include wavelength accuracy, mode identification, polarisation verification, optical loss, timing, energy use and repeatability under temperature variation.
+
+A useful milestone sequence is electrical prototype checks → optical component characterisation → controller/optical integration → multi-node demonstrations. Each step should publish its test conditions and clearly separate expected behaviour from observed results.
+
+Status: software models and proposed hardware mappings. Complete physical execution remains a future validation milestone, not an automatic consequence of sharing the same coordinate notation.
+
+Read the software mapping: https://wnsp.io/hardware-spec#compiler
+
+This completes the hardware series: components, reported measurements, interfaces and what still needs testing.
+
+#NexusOS #WNSP #Hardware

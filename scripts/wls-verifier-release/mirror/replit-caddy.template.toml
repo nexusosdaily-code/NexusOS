@@ -1,0 +1,17 @@
+# Alternative `.replit` for a separate mirror project: serves release.tar with its own packaged
+# Caddyfile via start.sh, so the CSP is sent only with the page and offline preparation works.
+# WARNING: on Replit Autoscale every response also carried Google Frontend's GAESA routing cookie,
+# which fails check.mjs (no-cookie requirement). Reserved VM is untested. Prefer start.sh on a
+# non-Replit host. Use instead of replit-static.template.toml only with a disclosed cookie exception. start.sh refuses to serve if release.tar's hash differs.
+[nix]
+channel = "stable-25_05"
+packages = ["caddy"]
+
+[[ports]]
+localPort = 8080
+externalPort = 80
+
+[deployment]
+# "vm" (Reserved VM) stays running; "autoscale" may also work but an earlier attempt failed health checks.
+deploymentTarget = "vm"
+run = ["bash", "start.sh"]

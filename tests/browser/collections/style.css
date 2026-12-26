@@ -1,0 +1,18 @@
+@import "../../../client/src/index.css";
+/* These real components live outside this fixture's Vite root. */
+@source "../../../client/src/pages/learn.tsx";
+@source "../../../client/src/components/collection-workspace.tsx";
+
+/* Only the fixture-owned clipboard control: native cols otherwise expands the
+   page when its inherited font grows. Do not mask real workspace overflow. */
+.clipboard-donor {
+  display: block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.clipboard-donor textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}

@@ -1,4 +1,5 @@
 import { appendFileSync, readFileSync } from "node:fs";
+import { summarizeDependencyWorkers } from "./summarize-dependency-workers.mjs";
 
 // Missing reports mean the suite did not finish; they are not a passing check.
 const lines = [
@@ -31,7 +32,11 @@ for (const suite of ["p2p", "wave-vault", "live-video"]) {
   }
   if (!assertions.length || report.success !== true || count("failed")) incomplete = true;
 }
-const summary = [...lines, "", ...skippedLines].join("\n") + "\n";
+const workers = summarizeDependencyWorkers(
+  "generated-artifacts/ci/dependency-workers.json", process.env.WNSP_CHECKED_HEAD,
+);
+incomplete ||= workers.incomplete;
+const summary = [...lines, "", ...skippedLines, "", ...workers.lines].join("\n") + "\n";
 console.log(summary);
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
 if (incomplete) process.exitCode = 1;

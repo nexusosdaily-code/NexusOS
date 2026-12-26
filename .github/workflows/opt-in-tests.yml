@@ -1,0 +1,55 @@
+name: Opt-in tests
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+# These tests are switched off in the release build. Here they are switched on.
+# No secrets and no write access.
+permissions:
+  contents: read
+
+env:
+  CI: "true"
+  DATABASE_URL: postgresql://isolated_fixture:isolated_fixture@127.0.0.1:1/forbidden
+
+jobs:
+  opt-in:
+    name: Tests the release build skips
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22.23.4"
+      - run: corepack enable && pnpm install --frozen-lockfile
+      - name: Install disposable database tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y postgresql-16
+          echo "/usr/lib/postgresql/16/bin" >> "$GITHUB_PATH"
+      - name: Install Chromium
+        run: |
+          node node_modules/playwright-core/cli.js install --with-deps chromium
+          node --input-type=module -e 'import { chromium } from "playwright-core"; import { appendFileSync } from "node:fs"; appendFileSync(process.env.GITHUB_ENV, `WNSP_TEST_CHROMIUM_PATH=${chromium.executablePath()}\n`);'
+      - name: P2P file transfer in a real browser, including 256 MiB
+        env:
+          WNSP_P2P_BROWSER_TEST: "1"
+          WNSP_P2P_BROWSER_MAX_TEST: "1"
+        run: node_modules/.bin/node node_modules/vitest/vitest.mjs run --project server server/p2p-files.browser.test.ts
+      - name: Signed-in browser session
+        if: ${{ !cancelled() }}
+        run: npm run test:browser-session
+      - name: Largest binary files, approval probes and visitor records database
+        if: ${{ !cancelled() }}
+        env:
+          WNSP_BINARY_STREAM_MAX_TEST: "1"
+          WLS_APPROVAL_HOSTILE_PROBES: "1"
+          WNSP_TRAFFIC_UA_POSTGRES_TEST: "1"
+        run: >-
+          node_modules/.bin/node node_modules/vitest/vitest.mjs run --project server
+          server/wls-binary-stream.test.ts server/geoip-user-agent-postgres.test.ts
+          scripts/wls-verifier-release/approval.test.ts

@@ -7,7 +7,11 @@ function passing() {
       fullName: `${engine}: refreshes an already-open independent receiver after grant and restored-page revoke`,
       status: "passed",
     })),
-    ...Array.from({ length: 22 }, (_, i) => ({ fullName: `security assertion ${i}`, status: "passed" })),
+    ...["chromium", "firefox", "webkit"].map(engine => ({
+      fullName: `${engine}: reports rising native upload progress and cancels mid-transfer without storing a file`,
+      status: "passed",
+    })),
+    ...Array.from({ length: 19 }, (_, i) => ({ fullName: `security assertion ${i}`, status: "passed" })),
   ];
   return { success: true, numFailedTests: 0, numPendingTests: 0, numTodoTests: 0,
     numTotalTests: 25, numPassedTests: 25, testResults: [{ assertionResults }] };
@@ -29,6 +33,11 @@ describe("strict Wave Vault native browser evidence", () => {
   });
   it("rejects filtered runs with skipped security tests", () => {
     expect(() => verifyWaveVaultBrowserReport({ ...passing(), numPendingTests: 22 })).toThrow();
+  });
+  it("rejects a run missing one browser's native upload progress check", () => {
+    const report = passing();
+    report.testResults[0].assertionResults[4].fullName = "security assertion replaced";
+    expect(() => verifyWaveVaultBrowserReport(report)).toThrow(/native upload progress/);
   });
   it("rejects a missing or duplicated browser", () => {
     const report = passing();

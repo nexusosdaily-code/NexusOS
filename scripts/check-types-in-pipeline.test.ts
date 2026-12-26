@@ -23,4 +23,11 @@ describe("package.json pipeline guard", () => {
       'test:all must include "check:types" so TypeScript type errors are caught in CI',
     ).toContain("check:types");
   });
+
+  it("rebuilds referenced library declarations before checking their consumers", () => {
+    const pkg = JSON.parse(readFileSync("package.json", "utf8"));
+    expect(pkg.scripts["check:types"]).toBe("pnpm run typecheck:libs && tsc --noEmit");
+    expect(pkg.scripts.typecheck).toBe("pnpm run check:types");
+    expect(pkg.scripts.check).toBe("pnpm run check:types");
+  });
 });

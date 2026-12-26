@@ -257,6 +257,12 @@ describe("live server/traffic-logger.ts check", () => {
 // 3. TARGET_FILE tracks the eviction logic location
 // ═══════════════════════════════════════════════════════════════════════════
 
+// These two repository-wide filesystem scans are diagnostics, not native
+// process/isolation deadlines. The growing source tree can exceed Vitest's
+// default 5s under full-suite contention; retain the complete scans/assertions
+// with a local budget rather than weakening browser deadlines or global limits.
+const SOURCE_SCAN_TIMEOUT_MS = 20_000;
+
 /**
  * Recursively collect all *.ts files under `dir`.
  */
@@ -266,7 +272,7 @@ function walkTs(dir: string): string[] {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
       results.push(...walkTs(full));
-    } else if (entry.name.endsWith(".ts")) {
+    } else if (entry.name.endsWith(".ts") && !entry.name.endsWith(".test.ts")) {
       results.push(full);
     }
   }
@@ -280,7 +286,9 @@ describe("TARGET_FILE tracks the eviction logic location", () => {
       const serverDir = path.resolve("server");
       const allServerFiles = walkTs(serverDir);
 
-      // Collect every server/*.ts file that contains the eviction pattern.
+      // Search production code, not hundreds of synthetic test fixtures.
+      // Test literals cannot be the runtime location of the eviction guard;
+      // scanning them adds unnecessary I/O and can exceed this check's deadline.
       const filesWithPattern = allServerFiles.filter((f) => {
         try {
           return REQUIRED_PATTERN.test(readFileSync(f, "utf-8"));
@@ -317,6 +325,7 @@ describe("TARGET_FILE tracks the eviction logic location", () => {
           `to point to the new location (e.g. "${relativeMatches[0]}").`,
       ).toBe(true);
     },
+    SOURCE_SCAN_TIMEOUT_MS,
   );
 });
 
@@ -391,6 +400,7 @@ describe("script/scan agreement smoke-test", () => {
           `TARGET_FILE no longer holds the logic.`,
       ).toBe(true);
     },
+    SOURCE_SCAN_TIMEOUT_MS,
   );
 });
 

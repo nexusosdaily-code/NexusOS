@@ -1,0 +1,19 @@
+# Example only. The reviewer supplies the exclusive DNS name and the reviewed
+# archive's `site/` directory. Do not put this host in the NexusOS account.
+{$WLS_VERIFIER_HOST} {
+	root * {$WLS_VERIFIER_SITE_ROOT}
+	header {
+		Cache-Control "no-cache"
+		Referrer-Policy "no-referrer"
+		X-Content-Type-Options "nosniff"
+	}
+	@document path / /index.html
+	header @document Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+	@release path / /index.html /offline-sw.js /favicon.svg /robots.txt /assets/*
+	handle @release {
+		file_server
+	}
+	handle {
+		respond 404
+	}
+}

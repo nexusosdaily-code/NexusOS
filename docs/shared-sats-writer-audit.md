@@ -7,11 +7,18 @@ The legacy shared-sats writer inventory and code hardening are implemented.
 P2P funding.** `P2P_PAYMENTS_RELEASED` remains false. The server refuses new
 purchases/tips even if a client bypasses the disabled controls.
 
-The record-capacity migration below has only been exercised in disposable,
-Unix-socket PostgreSQL. Before any release, confirm that the reviewed schema
-has been applied in the target environment and review the paused capabilities
+The subsequent [P2P payment release review](p2p-payment-release.md) records the
+founder's activation-preparation authorisation, actual schema/accounting
+observations, additional account-hold protections and remaining evidence needed
+before that gate can be lifted.
+
+The record-capacity migration below was initially exercised in disposable,
+Unix-socket PostgreSQL, then applied to development during the release review.
+Before any release, confirm that the reviewed schema has reached production
+through the normal managed publishing flow and review the paused capabilities
 and reconciliation requirements below. No application database was connected
-to by the audit tests. No balances, signatures or old transactions were rewritten.
+to by the audit tests; the later production inspection was read-only.
+No balances, signatures or old transactions were rewritten.
 The application workflow was deliberately not started: starting it with actual
 credentials can start payment workers.
 

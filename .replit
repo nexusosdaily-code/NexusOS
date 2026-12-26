@@ -1,44 +1,19 @@
-modules = ["python-3.11", "nodejs-20", "python3", "postgresql-16"]
+modules = ["python-3.11", "nodejs-24", "postgresql-16"]
 
 [nix]
 channel = "stable-25_05"
-packages = ["cacert", "cargo", "glibcLocales", "libiconv", "libxcrypt", "openssl", "pkg-config", "rustc"]
+packages = ["cacert", "glibcLocales", "iverilog", "yosys"]
 
-[agent]
-integrations = ["github:1.0.0"]
+[deployment]
+router = "application"
+deploymentTarget = "vm"
+
+[deployment.postBuild]
+args = ["pnpm", "store", "prune"]
+env = { "CI" = "true" }
 
 [workflows]
 runButton = "Project"
-
-[[workflows.workflow]]
-name = "Start application"
-mode = "sequential"
-author = "agent"
-
-[workflows.workflow.metadata]
-outputType = "webview"
-
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "npm run dev"
-waitForPort = 5000
-
-[[workflows.workflow]]
-name = "Project"
-mode = "parallel"
-author = "agent"
-
-[[workflows.workflow.tasks]]
-task = "workflow.run"
-args = "Start application"
-
-[[workflows.workflow.tasks]]
-task = "workflow.run"
-args = "check:preloads"
-
-[[workflows.workflow.tasks]]
-task = "workflow.run"
-args = "test:all"
 
 [[workflows.workflow]]
 name = "check:preloads"
@@ -73,43 +48,31 @@ isValidation = true
 task = "shell.exec"
 args = "npm run test:all"
 
-[userenv]
-
-[userenv.shared]
-PYTHON_DISABLED = "1"
-COINOS_USERNAME = "nexusosmain"
-WNSP_LATTICE_SECRET = "fWxrBDfoMkIR61fTlaF6pplp2bNuruSio3mmKuzqAj0NAFnLxpFRnzOqvfBLRxJL"
-CAMPAIGN_ENABLED = "false"
-TRUST_EVIDENCE_UPLOADS_ENABLED = "false"
-NXT_CAMPAIGN_DISABLED = "true"
-TELEGRAM_PROMOTIONS_PAUSED = "true"
-UV_NO_SYNC = "1"
-PRIVATE_OBJECT_DIR = "/replit-objstore-494ef36f-afbf-455a-8704-941e432dbc7a/.private"
-
-[userenv.development]
-
-[deployment]
-run = ["npm", "run", "start"]
-build = ["npm", "run", "build"]
-deploymentTarget = "vm"
-ignorePorts = false
+[agent]
+stack = "PNPM_WORKSPACE"
+expertMode = true
+integrations = ["github:1.0.0"]
 
 [postMerge]
 path = "scripts/post-merge.sh"
 timeoutMs = 120000
 
-[[ports]]
-localPort = 5000
-externalPort = 80
+[userenv]
 
-[[ports]]
-localPort = 5001
-externalPort = 3000
-exposeLocalhost = true
+[userenv.shared]
+PYTHON_DISABLED = "1"
+COINOS_USERNAME = "nexusosmain"
+CAMPAIGN_ENABLED = "false"
+TRUST_EVIDENCE_UPLOADS_ENABLED = "false"
+NXT_CAMPAIGN_DISABLED = "true"
+TELEGRAM_PROMOTIONS_PAUSED = "true"
+UV_NO_SYNC = "1"
 
-[[ports]]
-localPort = 24678
-externalPort = 3001
+[userenv.production]
+PRIVATE_OBJECT_DIR = "/replit-objstore-494ef36f-afbf-455a-8704-941e432dbc7a/.private"
+
+[userenv.development]
+PRIVATE_OBJECT_DIR = "/replit-objstore-da485d24-606b-4bba-ae86-3a41cc38b1ee/.private"
 
 [objectStorage]
 defaultBucketID = "replit-objstore-494ef36f-afbf-455a-8704-941e432dbc7a"

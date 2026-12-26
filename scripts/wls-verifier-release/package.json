@@ -1,0 +1,19 @@
+{
+  "name": "wls-verifier-release-build",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.26.1",
+  "engines": {
+    "pnpm": "10.26.1"
+  },
+  "devDependencies": {
+    "@noble/post-quantum": "0.6.1",
+    "@tailwindcss/vite": "4.3.3",
+    "@vitejs/plugin-react": "5.2.0",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "tailwindcss": "4.3.3",
+    "vite": "7.3.8",
+    "zod": "4.6.7"
+  }
+}

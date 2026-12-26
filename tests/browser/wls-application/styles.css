@@ -1,0 +1,3 @@
+@import "../../../client/src/index.css";
+/* The Vite fixture root is outside client: scan the actual component classes. */
+@source "../../../client/src";

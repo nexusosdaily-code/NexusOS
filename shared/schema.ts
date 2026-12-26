@@ -2,10 +2,19 @@ import { sql } from "drizzle-orm";
 import { pgTable, text, varchar, timestamp, integer, bigint, boolean, decimal, jsonb, index, real, serial, uniqueIndex, date } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
+import { newUsernameProblem } from "./username-rules";
 import { defineCommunityElectionTables } from "./community-election-db-schema";
 import { defineWalletWaveTables } from "./wallet-wave-db-schema";
 import { defineP2PCommerceTables } from "./p2p-commerce-db-schema";
 import { defineWaveVaultTables } from "./wave-vault-db-schema";
+import { defineManualSocialTables } from "./manual-social-db-schema";
+export { wlsFileOperations, wlsFileSignals, wlsFileInvites } from "./wls-file-db-schema";
+export { wlsBuildReceipts, wlsBuildAssets } from "./wls-build-db-schema";
+export { wlsContractSignatures } from "./wls-contract-db-schema";
+export { waveAgreements, waveAgreementParticipants, waveAgreementVersions, waveAgreementComments, waveAgreementSignatures, waveAgreementChainLinks } from "./wave-agreement-db-schema";
+export { externalFundingSources, externalPaymentHolds } from "./external-funding-db-schema";
+export { coordinatorAgents, coordinatorJobs, COORDINATOR_JOB_STATUSES, type CoordinatorJobStatus } from "./coordinator-db-schema";
+export { agentPrompts, AGENT_PROMPT_CODES, type AgentPromptCode } from "./agent-prompt-db-schema";
 
 // ============================================
 // USERS TABLE - Core authentication with hashed passwords
@@ -116,6 +125,10 @@ export const auditLogs = pgTable("audit_logs", {
   userIdIdx: index("audit_logs_user_id_idx").on(table.userId),
   actionIdx: index("audit_logs_action_idx").on(table.action),
   createdAtIdx: index("audit_logs_created_at_idx").on(table.createdAt),
+  // Non-unique access path only; never deduplicate historical receipts.
+  bundleIntentIdx: index("audit_logs_bundle_intent_idx")
+    .on(table.userId, sql`(${table.details}->>'requestId')`)
+    .where(sql`${table.action} = 'spectral_bundle_nxt_posted'`),
 }));
 
 export const insertAuditLogSchema = createInsertSchema(auditLogs).pick({
@@ -323,7 +336,10 @@ export const loginSchema = z.object({
 });
 
 export const registerSchema = z.object({
-  username: z.string().min(3).max(50),
+  username: z.string().min(3).max(50).superRefine((name, ctx) => {
+    const problem = newUsernameProblem(name);
+    if (problem) ctx.addIssue({ code: z.ZodIssueCode.custom, message: problem });
+  }),
   email: z.string().email().optional(),
   phoneNumber: z.string().optional(),
   password: z.string().min(8).max(100),
@@ -557,7 +573,8 @@ export type Stream = typeof streams.$inferSelect;
 // STREAM VIEWERS TABLE - Track stream viewers
 // ============================================
 export const { p2pListings, p2pListingRecipients, p2pOrders, p2pOrderEvents, p2pTips, p2pStreamGuests } = defineP2PCommerceTables(users, streams);
-export const { waveVaultFiles, waveVaultGrants } = defineWaveVaultTables(users);
+export const { waveVaultFiles, waveVaultGrants, waveVaultPqBundles, waveVaultPqPublishHistory, waveVaultReplacements } = defineWaveVaultTables(users);
+export const { manualSocialConnect, manualSocialAccounts, manualSocialJobs } = defineManualSocialTables(users);
 
 export const streamViewers = pgTable("stream_viewers", {
   id: varchar("id", { length: 36 }).primaryKey().default(sql`gen_random_uuid()`),
@@ -725,9 +742,27 @@ export const videoUploads = pgTable("video_uploads", {
   duration:     real("duration"),
   thumbnailUrl: text("thumbnail_url"),
   videoData:    text("video_data"),
+  // New uploads live in private App Storage (spectral-videos/<uploaderId>/<id>);
+  // older rows keep their bytes in videoData.
+  storageGeneration: text("storage_generation"),
+  // "public": listed and watchable by anyone. "private": only the uploader and
+  // accounts on the share list. Existing rows were public and stay public.
+  visibility:   text("visibility").notNull().default("public"),
   status:       text("status").notNull().default("processing"),
   createdAt:    timestamp("created_at").defaultNow(),
 });
+
+/** Accounts an uploader has allowed to watch a private upload. */
+export const videoUploadShares = pgTable("video_upload_shares", {
+  id:               varchar("id", { length: 36 }).primaryKey().default(sql`gen_random_uuid()`),
+  videoId:          varchar("video_id", { length: 36 }).notNull(),
+  recipientUserId:  varchar("recipient_user_id").notNull(),
+  recipientAddress: text("recipient_address").notNull(),
+  createdAt:        timestamp("created_at").defaultNow(),
+}, (t) => [
+  uniqueIndex("video_upload_shares_video_recipient").on(t.videoId, t.recipientUserId),
+  index("video_upload_shares_recipient").on(t.recipientUserId),
+]);
 
 export const insertVideoUploadSchema = createInsertSchema(videoUploads).omit({ id: true, createdAt: true });
 export type InsertVideoUpload = z.infer<typeof insertVideoUploadSchema>;
@@ -1320,7 +1355,7 @@ export type SatsStake = typeof satsStakes.$inferSelect;
 export const wnusdPositions = pgTable("wnusd_positions", {
   id:             varchar("id", { length: 36 }).primaryKey(),
   userId:         text("user_id").notNull(),
-  collateralSats: bigint("collateral_sats", { mode: "number" }).notNull(),
+  collateralSats: bigint("collateral_sats", { mode: "number" }).notNull(), // New NXT-only bundles use 0; sat-equivalent valuation is not sats custody. Historical rows need evidence review.
   nxtFeeSent:     decimal("nxt_fee_sent",  { precision: 20, scale: 8 }).notNull(),
   wnusdMinted:    decimal("wnusd_minted",  { precision: 20, scale: 8 }).notNull(),
   status:         text("status").notNull().default("active"), // active | redeemed | liquidated
@@ -1382,6 +1417,7 @@ export type BtcDeposit = typeof btcDeposits.$inferSelect;
 // ── NXT Campaign Broadcast Log ─────────────────────────────────────────────────
 export const campaignLog = pgTable("campaign_log", {
   id:          serial("id").primaryKey(),
+  // Legacy: array index (>= 0). New: -(stable announcement ID + 1).
   slot:        integer("slot").notNull(),
   channel:     text("channel").notNull(),
   status:      text("status").notNull().default("ok"),
@@ -1577,16 +1613,17 @@ export type TrafficLog = typeof trafficLogs.$inferSelect;
 
 // ── Probe Counters — persisted sliding-window state for unknown-probe alerting ─
 // Survives server restarts so a scraper that hit threshold-4 can't escape the
-// alert by cycling the process. One row per (field_type, key) combination.
+// alert by cycling the process. Legacy rows are read-only compatibility history.
 export const probeCounters = pgTable("probe_counters", {
   id:          serial("id").primaryKey(),
-  fieldType:   text("field_type").notNull(),          // 'referer' | 'ua'
-  key:         text("key").notNull(),                 // the raw referer/UA string (≤500 chars)
+  fieldType:   text("field_type").notNull(),          // legacy 'referer'|'ua'; new 'referer:v1'|'ua:v1'
+  key:         text("key").notNull(),                 // new: 64-hex digest; legacy: raw prefix (≤500 units)
   hits:        jsonb("hits").notNull().default("[]"), // number[] — epoch-ms timestamps within window
   lastAlerted: bigint("last_alerted", { mode: "number" }).notNull().default(0), // epoch ms, 0=never
   updatedAt:   timestamp("updated_at").notNull().defaultNow(),
 }, (t) => ({
-  fieldKeyIdx: uniqueIndex("probe_counters_field_key_idx").on(t.fieldType, t.key),
+  fieldKeyIdx: uniqueIndex("probe_counters_private_field_key_idx").on(t.fieldType, t.key)
+    .where(sql`${t.fieldType} IN ('referer:v1', 'ua:v1')`),
   updatedAtIdx: index("probe_counters_updated_at_idx").on(t.updatedAt),
 }));
 
@@ -1617,7 +1654,7 @@ export type LabNode = typeof labNodes.$inferSelect;
 
 export const dynamicBlocks = pgTable("dynamic_blocks", {
   id:      serial("id").primaryKey(),
-  field:   text("field").notNull(),  // "referer" | "ua"
+  field:   text("field").notNull(),  // legacy "referer"|"ua"; opaque "referer:v1"|"ua:v1"
   value:   text("value").notNull(),
   label:   text("label").notNull().default("Dynamic-Block"),
   addedAt: timestamp("added_at").notNull().defaultNow(),
@@ -1646,6 +1683,32 @@ export type InsertBuildCatalogue = z.infer<typeof insertBuildCatalogueSchema>;
 export type BuildCatalogue = typeof buildCatalogue.$inferSelect;
 
 export type DynamicBlock = typeof dynamicBlocks.$inferSelect;
+
+export const publicBroadcasts = pgTable("public_broadcasts", {
+  id:                varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  senderId:          varchar("sender_id").notNull(),
+  senderName:        text("sender_name").notNull(),
+  title:             text("title").notNull(),
+  message:           text("message").notNull(),
+  linkUrl:           text("link_url"),
+  filename:          text("filename"),
+  mimeType:          text("mime_type"),
+  fileSize:          integer("file_size"),
+  storageGeneration: text("storage_generation"),
+  ttlHours:          integer("ttl_hours").notNull().default(72),
+  status:            text("status").notNull().default("pending"), // pending | approved | rejected | removed
+  reviewedBy:        varchar("reviewed_by"),
+  reviewedAt:        timestamp("reviewed_at"),
+  reviewNote:        text("review_note"),
+  expiresAt:         timestamp("expires_at").notNull(),
+  createdAt:         timestamp("created_at").notNull().defaultNow(),
+}, (t) => ({
+  statusExpiresIdx: index("public_broadcasts_status_expires_idx").on(t.status, t.expiresAt),
+  senderIdx:        index("public_broadcasts_sender_idx").on(t.senderId, t.createdAt),
+}));
+
+export type PublicBroadcast = typeof publicBroadcasts.$inferSelect;
+export type InsertPublicBroadcast = typeof publicBroadcasts.$inferInsert;
 
 export const {
   communityPersons, communityNominations, communityElections, communityBallots, communityElectionAudit,

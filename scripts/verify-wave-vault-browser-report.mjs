@@ -12,13 +12,20 @@ export function verifyWaveVaultBrowserReport(report) {
   assert.equal(assertions.length, report.numTotalTests, "Incomplete assertion evidence");
   assert.equal(report.numPassedTests, assertions.length, "Incomplete passing evidence");
   assert.ok(assertions.every(result => result.status === "passed"), "Every Wave Vault assertion must pass");
-  const lifecycle = assertions.filter(result =>
-    result.fullName.includes(": refreshes an already-open independent receiver after grant and restored-page revoke"));
-  assert.equal(lifecycle.length, 3, "Expected all three independent receiver lifecycle checks");
-  for (const engine of ["chromium", "firefox", "webkit"]) {
-    assert.equal(lifecycle.filter(result => result.fullName.includes(`${engine}:`)).length,
-      1, `Missing or duplicate ${engine} lifecycle evidence`);
-  }
+  const engines = ["chromium", "firefox", "webkit"];
+  const requirePerEngine = (suffix, label) => {
+    const matches = assertions.filter(result => result.fullName.includes(suffix));
+    assert.equal(matches.length, 3, `Expected all three ${label} checks`);
+    for (const engine of engines) {
+      assert.equal(matches.filter(result => result.fullName.includes(`${engine}:`)).length,
+        1, `Missing or duplicate ${engine} ${label} evidence`);
+    }
+  };
+  requirePerEngine(": refreshes an already-open independent receiver after grant and restored-page revoke",
+    "independent receiver lifecycle");
+  // Real XMLHttpRequest bytes-sent events, same-origin cookies and mid-transfer cancellation.
+  requirePerEngine(": reports rising native upload progress and cancels mid-transfer without storing a file",
+    "native upload progress");
   return { verdict: "PASS", passed: assertions.length, skipped: 0,
-    lifecycleEngines: ["chromium", "firefox", "webkit"] };
+    lifecycleEngines: engines, uploadProgressEngines: engines };
 }

@@ -1,0 +1,290 @@
+{
+  "version": "1.0",
+  "reviewDate": "2026-11-29",
+  "contract": "NEXUS_TRANSACTION_INTEGRATION/1",
+  "status": "Partial host-adapter coverage; mandatory WLS execution and independent authentication are not delivered",
+  "summary": "New internal-finance, NXT-only bundle and reviewed funded-staking actions require atomic address-public receipts. Prospective Bitcoin entitlement segregation exists without a live incoming-owner adapter; new external reservations remain closed. Other discovered paths are paused or explicitly unreviewed, not verified.",
+  "statuses": [
+    "active-covered",
+    "active-partially-covered",
+    "paused-unintegrated",
+    "recovery-only",
+    "synthetic-only",
+    "unreviewed"
+  ],
+  "limitations": [
+    "Static discovery is a bounded change detector, not a proof of runtime reachability, complete call graphs or database enforcement. Unknown rows are unreviewed, never verified.",
+    "All literal server route registrations and client API literals are retained, including apparently nonfinancial ones. All discovered SQL mutation literals, ORM writers, monetary helper calls, provider mutation candidates and background registrations are retained. False positives require review, not automatic financial classification.",
+    "Computed SQL, aliases, custom wrappers, stored procedures, triggers outside scanned source, runtime plugin code, external services, omitted languages and manual database access can escape discovery. Hashes pin scanned files, not production bytes or a complete ecosystem.",
+    "Family reviews describe named source paths only; they never certify every candidate assigned to that family. Each census row retains its own unresolved trace fields until reviewed.",
+    "SQL posting scopes and HTTP pauses restrict execution; they are not WLS execution, independent authentication, reserves, finality or delivered transparent workflows.",
+    "No live funds, provider writes, migrations, backfills, authority changes, Bluetooth restart, publication or GitHub push is authorised."
+  ],
+  "mandatoryReleaseGates": {
+    "scope": "Every economic-effect family and caller: direct transfers, indirect read/storage/API fees, VM/contract child effects, administrative callers, provider events, startup and background jobs. No exceptions for non-wallet origins.",
+    "verification": "Before any new effects: reviewed exact WLS financial profile, mandatory execution-time verification of original intent, versions, authority, state, fees and complete flattened effects. Current host checks are partial, never universal WLS coverage.",
+    "recording": "Internal effects and required address-public receipts/readback commit atomically or all roll back. Wallet addresses are the only participant links. Downloads and manual comparison are not substitutes.",
+    "external": "Irreversible settlement requires durable reservation and persisted one-shot attempt before provider contact; unknown confirmation preserves holds and original identity; evidence-based recovery only.",
+    "resolution": "Exact public evidence and request commitments replay through Explorer, Verifier and inert Mirror. Missing, unsupported, mismatching and conflicting evidence cannot pass. Preserve originals and append reasons/support/correction references; no self-consistent report confers correction authority.",
+    "release": "Trace each remaining candidate writer and all indirect callers to a family migration below, or keep explicitly unreviewed and ineligible for any coverage claim. Require numeric-profile parity, atomicity, replay/refusal, privacy, no-side-effect comparison and measured resource evidence plus existing approvals before opt-in release."
+  },
+  "familyMigrationGates": {
+    "internal-finance": "Migrate pure transfer/fee planner, then ratio mint/redeem and reviewed claim kernels after exact-unit profile acceptance; retain request tombstones, holds and atomic receipt rollback evidence.",
+    "public-adapters": "Migrate bundle half-up valuation and funded staking time/escrow/penalty kernels after exact-unit acceptance; require separate adapter parity and atomic public-receipt tests.",
+    "external-funding": "No live adapter authorised. Require reviewed incoming ownership evidence, aggregate custody/old obligations, exact BTC profile and durable lot reservation/settlement evidence before a separately approved release.",
+    "provider-recovery": "Recovery-only. Require exact authenticated provider identity/outcome, original one-shot reservation and immutable receipt inclusion. Never turn missing confirmation into retry/refund permission.",
+    "legacy-wallet": "Trace every transfer, conversion, deposit, withdrawal, hidden fee and queue caller; replace only with reviewed exact planners and atomic public receipts after parity. Existing pauses remain.",
+    "legacy-defi": "Trace staking, WNUSD/WSATS, liquidity and all recovery writers; migrate each ratio/reward kernel with full retained lineage and existing approvals. No automatic historical repair.",
+    "p2p": "Trace purchase, tip, escrow, mute/refund/release and shared-wallet callers; migrate exact buyer-approved plans with atomic hold/receipt tests. Preserve all existing hold authority.",
+    "metered-services": "Trace upload, read, storage, workspace and API charges including read-triggered effects; migrate exact fee planners and destination effects with atomic evidence, private-file isolation and no silent bypass.",
+    "runes-bridges": "Trace mint, swap, inscription, bridge and queue writers; require exact asset/network/UTXO plans, irreversible one-shot reservation and independent settlement evidence. No live funding or restart authorised.",
+    "governance-donations": "Trace proposal fees, community mint, campaigns, airdrops and donations; migrate exact issuance/fee/destination kernels with caps, governance approvals and atomic receipts. No authority changes.",
+    "contracts-vm": "Flatten every VM/contract child effect and indirect charge into a versioned exact plan before dispatch; deny unknown children; require owner authority and atomic journal/receipt parity.",
+    "treasury-admin-background": "Trace raw database, treasury/grant/reward, admin, startup and timer writers individually; migrate bounded exact plans with existing authority, NXT treasury destinations and mandatory atomic public receipts. No administrative bypass."
+  },
+  "families": [
+    {
+      "id": "internal-finance",
+      "name": "Internal address transfers, founding conversion and reviewed WNUSD",
+      "status": "active-partially-covered",
+      "entry": "registerInternalFinance: state/public/quote/post/review; InternalFinance browser controls; chargeServiceFee for API-key, file-upload and secure-document fees (GET /api/service-fees/quote)",
+      "authority": "Authenticated owner and owner header; explicit prospective disclosure; current locked snapshot; founder review for historical claims and exact reward source; holds rechecked",
+      "effects": "NXT/SATS transfers and conversion; reviewed principal return/reward; original-ratio WNUSD mint/redeem; exact sats service fees (payer -> public reserve, never burned); no other service fee; no Bitcoin entitlement",
+      "writer": "createInternalFinance.post -> verifiedPosting -> serialized transaction; wallets, lightning_wallets, sats_stakes, wnusd_positions, wnusd_transactions, transaction journals and audit_logs; chargeServiceFee runs the paid action on the same transaction connection",
+      "receipt": "NEXUS_INTERNAL_FINANCE/1 plus monetary_internal_receipt_v3; source and public inclusion readback in same transaction",
+      "public": "Strict financeRecordSchema address/effect/terms projection; no user identity; prospective only",
+      "verifier": "verifyFinanceEvidence checks supplied arithmetic/commitments; server outcome checks authoritative rows; both remain service-dependent",
+      "restrictions": "WLS-authored financial execution absent; independent wallet/issuer signature and authenticated history absent; bounded histories reject overflow",
+      "recovery": "Same request/quote recovers immutable evidence; durable not_posted tombstone prevents delayed execution; missing evidence remains unresolved",
+      "sources": [
+        "server/internal-finance.ts",
+        "shared/internal-finance.ts",
+        "server/internal-monetary-restoration.ts",
+        "docs/internal-monetary-restoration.md"
+      ]
+    },
+    {
+      "id": "public-adapters",
+      "name": "NXT-only bundles and individually approved funded staking",
+      "status": "active-partially-covered",
+      "entry": "POST /api/spectral-bundles/create; POST /api/verified-sats-staking; bundle/staking browser controls",
+      "authority": "Authenticated owner, explicit address-public disclosure, account holds and wallet locks; exact current founder approval and separate reward funding for staking",
+      "effects": "Bundle NXT debit/collateral classification and WNUSD valuation issuance, zero SATS/Rune custody; stake principal escrow, funded NXT reward escrow/release and treasury penalty, never burn; fee zero",
+      "writer": "createSpectralBundleHandler / createVerifiedStakingHandler -> verifiedPosting -> database transaction -> balances, positions, journals, audit and monetary blocks",
+      "receipt": "Private monetary_receipt_v1 or monetary_staking_receipt_v2 plus required monetary_public_adapter_v2, atomic inclusion/readback",
+      "public": "NEXUS_PUBLIC_ADAPTER_FINANCE/2 strict effects with available/collateral/principal/reward/treasury accounts; opaque source/parent commitments",
+      "verifier": "verifyAdapterEvidence shared by Explorer and Verifier; server reconstructs source; opaque source cannot independently prove funding or authority",
+      "restrictions": "Not WLS-authored; no independent signature/history; no unsupported collateral, linked historical WNUSD release or new provider reservation",
+      "recovery": "Exact saved identity before later hold checks; never republish old private receipts; staking persists refusal after savepoint rollback; bundle errors remain uncertain",
+      "sources": [
+        "server/spectral-bundle-create-handler.ts",
+        "server/verified-sats-staking.ts",
+        "server/adapter-public-finance.ts",
+        "shared/adapter-finance.ts",
+        "docs/public-adapter-finance.md"
+      ]
+    },
+    {
+      "id": "external-funding",
+      "name": "Segregated prospective Bitcoin funding and allocation",
+      "status": "synthetic-only",
+      "entry": "bitcoinFundingService.admit has no live route/reader/timer; public GET /api/external-funding/receipts exists",
+      "authority": "Required issuance-time owner binding and exact authenticated incoming BTC/mainnet evidence; no production incoming reader",
+      "effects": "Distinct external_funding_sources remaining sats and external_payment_holds allocations, not mixed internal sats",
+      "writer": "admit / reserveBitcoinFunding / settleBitcoinFunding -> verifiedPosting transaction and required public receipt",
+      "receipt": "prospective_bitcoin_entitlement v1 / external_entitlement_receipt_v1",
+      "public": "Strict address-only participant, BTC/mainnet amount, fee, operation and opaque receipt links; private invoice/provider proof excluded",
+      "verifier": "Server source/hold and inclusion checks; synthetic readers are not live evidence; provider-independent signature absent",
+      "restrictions": "No incoming-owner adapter or admission route; new external reservations closed; internal sats cannot authorise Bitcoin funding",
+      "recovery": "Unique incoming event and exact request; reservations/settlement receipt atomic; no historical reclassification or automatic refund",
+      "sources": [
+        "server/external-funding.ts",
+        "shared/external-funding.ts",
+        "docs/external-bitcoin-entitlements.md"
+      ]
+    },
+    {
+      "id": "provider-recovery",
+      "name": "Existing reserved provider obligations",
+      "status": "recovery-only",
+      "entry": "Existing verified-payments submit/reconcile/include actions; exact retained intents only",
+      "authority": "Owned retained intent, existing authorisation/reservation, provider account and exact outcome evidence; no new preparation",
+      "effects": "One-shot external send may be irreversible; proven settlement and bounded unused fee return; no speculative refund",
+      "writer": "verifiedLightningService -> durable intent/attempt -> provider -> evidence reconciliation; funding lots only for prospective profile",
+      "receipt": "Retained verified Lightning private monetary receipt; prospective funding receipt only when original profile requires it",
+      "public": "Legacy private obligations not republished; prospective entitlement projection exists but is not universal provider coverage",
+      "verifier": "Authenticated provider readback/preimage and fee checks; service and custody remain trusted",
+      "restrictions": "Not universal address-public or WLS coverage; no new external settlement provider enabled",
+      "recovery": "Uncertain outcome stays held; durable one-shot attempt never automatically resends; receipt failure cannot roll back Bitcoin",
+      "sources": [
+        "server/verified-lightning.ts",
+        "server/verified-lightning-provider.ts",
+        "server/routes.ts",
+        "server/monetary-policy.ts"
+      ]
+    },
+    {
+      "id": "legacy-wallet",
+      "name": "Legacy transfers, conversions and provider deposits",
+      "status": "paused-unintegrated",
+      "entry": "Legacy wallet/lightning routes, invoice GET checks/rechecks, sync-balance and process-queue; hidden read-triggered credits",
+      "authority": "Legacy authenticated owner/provider and limit logic; does not satisfy unified contract",
+      "effects": "SATS/NXT debit/credit, queue/invoice settlement, conversion fees and counters",
+      "writer": "routes/storage -> changeLegacySats/changeLegacyNxt/updateWalletBalance/settleLegacyInvoice and legacy Lightning queue",
+      "receipt": "Legacy journals/audits are not required prospective public transaction receipts",
+      "public": "No universal address-public projection; historical private records remain private",
+      "verifier": "Legacy guards and SQL scope are restrictions only",
+      "restrictions": "monetaryRequestBoundary blocks old routes including monetary GETs; pool boundary rejects protected writes outside approved scopes",
+      "recovery": "Existing records preserved; no automated queue retry/refund; use separately reviewed retained obligations only",
+      "sources": [
+        "server/routes.ts",
+        "server/storage.ts",
+        "server/legacy-sats.ts",
+        "server/legacy-invoice-settlement.ts",
+        "server/legacy-lightning-payments.ts",
+        "server/legacy-wallet-transaction.ts"
+      ]
+    },
+    {
+      "id": "legacy-defi",
+      "name": "Legacy staking, WNUSD, WSATS and liquidity",
+      "status": "paused-unintegrated",
+      "entry": "Legacy staking/wnusd/wsats/lp routes; auto-mint/backfill and liquidity callers",
+      "authority": "Old route authority is not a current transparent approval",
+      "effects": "Principal/reward, wrapped issuance/return, LP deposit/withdraw/swap and NXT mint fees to orbital treasury",
+      "writer": "routes -> legacy balance helpers; lp-pools -> pool/position writers",
+      "receipt": "Legacy journals/position rows; no universal required public receipt",
+      "public": "Only separately named new profiles are public; old history not projected",
+      "verifier": "Unintegrated legacy arithmetic; no WLS or independent checker",
+      "restrictions": "Legacy HTTP and financial background jobs paused; no rate/cap/hold changes",
+      "recovery": "Preserve positions; historical claim/ratio review only via named internal-finance adapter",
+      "sources": [
+        "server/routes.ts",
+        "server/lp-pools.ts",
+        "server/financial-background-policy.ts"
+      ]
+    },
+    {
+      "id": "p2p",
+      "name": "P2P purchases, tips, paid delivery and held orders",
+      "status": "paused-unintegrated",
+      "entry": "Commerce routes and P2P file purchase/hold/release/refund controls",
+      "authority": "Buyer/seller membership, explicit acceptance/refund and active/held account checks",
+      "effects": "Purchase debit/hold, seller release, buyer refund, tips; financial effects can originate in file delivery",
+      "writer": "purchase/orderAction/tip -> raw PoolClient transaction -> lightning_wallets, p2p_orders/tips/events, lightning_transactions; storage file purchase writers",
+      "receipt": "Order/request journals not unified public transaction receipts",
+      "public": "No approved public order/note/identity projection",
+      "verifier": "Transactional guards only, no unified WLS verification",
+      "restrictions": "Monetary commerce routes paused; SQL guard still applies to raw pool callers; free P2P is not reopened finance",
+      "recovery": "Preserve holds and exact order/request identities; no automatic release/refund",
+      "sources": [
+        "server/p2p-commerce.ts",
+        "server/p2p-commerce-routes.ts",
+        "server/p2p-file-routes.ts",
+        "server/storage.ts"
+      ]
+    },
+    {
+      "id": "metered-services",
+      "name": "Paid uploads, reads, storage, workspaces and API access",
+      "status": "active-partially-covered",
+      "entry": "POST /api/keys, /api/files/upload (>5 MB, signed in), /api/secure-documents via internal-finance chargeServiceFee; paid document reads (POST /api/secure-documents/:docId/read) via internal-finance chargePaidRead, reader -> creator 90% / public reserve 10% (founder-approved); spectral-db writes/deletes/audit, workspace video, agent-bus and dev-message remain paused",
+      "authority": "Legacy session/key/access policy; free metadata access must not be mistaken for an authorised charge",
+      "effects": "Exact sats fee from payer to NXT-PUBLIC-RESERVE atomically with the paid action; existing NXT fee expressed in sats (1 NXT = 1,000 sats, rounded up); no creator/reader transfer",
+      "writer": "createInternalFinance.chargeServiceFee -> verifiedPosting -> serialized transaction; action runs inside walletScope outside posting authority",
+      "receipt": "NEXUS_INTERNAL_FINANCE/1 fee record with terms.serviceFee {service, reference commitment}; monetary_internal_receipt_v3 block",
+      "public": "Never expose private file/build contents or identity to satisfy financial disclosure",
+      "verifier": "verifyFinanceEvidence checks fee arithmetic (payer -n, reserve +n, feeUnits = amountUnits); .wlsproof and block link export as for other finance records",
+      "restrictions": "Exact confirmed quote and stable request ID required; mismatch returns 409 and charges nothing; paid reads closed; other metered routes paused; legacy direct writers guarded by balance-writer-guard test",
+      "recovery": "Same request ID returns the existing receipt without re-running the action; failure of the action rolls back the fee; no historical repair or re-charge",
+      "sources": [
+        "server/routes.ts",
+        "server/storage.ts",
+        "server/monetary-policy.ts",
+        "server/service-fees.ts"
+      ]
+    },
+    {
+      "id": "runes-bridges",
+      "name": "Rune, inscription, bridge and pipeline operations",
+      "status": "paused-unintegrated",
+      "entry": "rune/rune-swap, btc/btc-bridge, fractal/nxt-fb, ordinal transmit and pipeline routes",
+      "authority": "Legacy owner/admin/provider and UTXO rules; separate financial approval required",
+      "effects": "NXT/SATS debits, mint/bridge credits, fees and irreversible Bitcoin transactions",
+      "writer": "routes -> Rune/bridge/withdrawal modules -> protected mint/swap/deposit/queue rows and external providers",
+      "receipt": "Legacy journals/on-chain references; no unified contract coverage",
+      "public": "No new historical projection or invented custody evidence",
+      "verifier": "Protocol/UTXO safeguards are not independent transaction authentication",
+      "restrictions": "HTTP families and automation paused; no live mint/send test",
+      "recovery": "Retain queue/UTXO evidence; reconcile uncertain outcomes before any separately approved action",
+      "sources": [
+        "server/routes.ts",
+        "server/btc-withdrawal-processor.ts",
+        "server/financial-background-policy.ts"
+      ]
+    },
+    {
+      "id": "governance-donations",
+      "name": "Governance fees, community minting, donations and airdrops",
+      "status": "paused-unintegrated",
+      "entry": "governance/proposals, community/mint, campaign/donate, crowdfund/zap-goal and airdrop",
+      "authority": "Existing owner/governance/founder rules; protected changes still require separate independent approvals",
+      "effects": "Proposal/community fees, mint allocations, donations and reward transfers",
+      "writer": "routes/storage -> wallets, transactions, community_mints and airdrop tables",
+      "receipt": "Legacy events not mandatory unified public receipts",
+      "public": "No disclosure of voter/member identities or historical donations authorised",
+      "verifier": "No integrated WLS transaction execution",
+      "restrictions": "Monetary routes paused; no enactment of governance or new issuance",
+      "recovery": "Preserve approvals, allocations and claims; no replay or automatic campaign restart",
+      "sources": [
+        "server/routes.ts",
+        "server/storage.ts",
+        "server/monetary-policy.ts"
+      ]
+    },
+    {
+      "id": "contracts-vm",
+      "name": "Contract funding, execution and VM-dispatched subcalls",
+      "status": "paused-unintegrated",
+      "entry": "contracts, app/:id/run and dev contract controls; nested VM financial effects",
+      "authority": "Owner guards, contractAmount exact decimal parser and transaction locks are necessary, not unified verification",
+      "effects": "Contract wallet funding/withdrawal, child transfers, state and execution journals; recursively account for every subcall fee/effect",
+      "writer": "routes contractTransaction / VM dispatch -> contract_wallets, contract_executions, spectral_contracts, contract_state, wallets and chain",
+      "receipt": "Legacy execution/logging is not a WLS-authored verified transaction receipt",
+      "public": "Public source is not permission to expose private runtime outputs or state",
+      "verifier": "Portable effect-free replay denies financial effects; it must never invoke live dispatch",
+      "restrictions": "Execution routes paused; unsupported-effect denial preserved",
+      "recovery": "No replay of financial VM calls; preserve original execution evidence",
+      "sources": [
+        "server/routes.ts",
+        "server/contract-security.ts",
+        "server/wnsp_vm.ts",
+        "shared/vm-security.ts"
+      ]
+    },
+    {
+      "id": "treasury-admin-background",
+      "name": "Treasury, grants, genesis, admin, startup and scheduled writers",
+      "status": "paused-unintegrated",
+      "entry": "Admin correction/reconcile/orders/watched-wallet routes; developer mint/pay/transfer; startup, sentinel, reward and timer callers; founding-owner-gift raw writer",
+      "authority": "Retained founder/admin/job authority is not permission to issue, repair or release held funds",
+      "effects": "Balance correction, genesis/seat allocations, treasury fees/grants/rewards, provider sync and Bitcoin queue settlement",
+      "writer": "routes, storage, genesis_user, founding-owner-service, kernel_agents, sentinel and withdrawal jobs -> helpers/raw SQL/ORM. executeOwnerGift directly debits/credits wallets, records owner_reassignment and deactivates the old seat; it has no verifiedPosting scope",
+      "receipt": "Legacy audits are not universal mandatory financial receipts",
+      "public": "Prospective address-only policy does not authorise historical identity export",
+      "verifier": "automaticFinancialJobsAllowed always false; protected pool scopes restrict writes but do not prove WLS execution",
+      "restrictions": "No financial automation or historical repair authorised; per-candidate raw callers not proven blocked merely by family membership. POST /api/admin/founding-owner-gift is not URL-paused, but its protected wallet UPDATE rejects at the installed monetary pool boundary without a posting scope; no unified public receipt is supplied. This is a blocked old writer, not a delivered transparent seat workflow",
+      "recovery": "Retain obligations/holds and exact prior evidence; manual reconciliation requires separate approval",
+      "sources": [
+        "server/routes.ts",
+        "server/genesis_user.ts",
+        "server/founding-owner-service.ts",
+        "server/kernel_agents.ts",
+        "server/btc-wallet-sentinel.ts",
+        "server/wnsp-io-liquidity.ts",
+        "server/financial-background-policy.ts",
+        "server/monetary-policy.ts"
+      ]
+    }
+  ]
+}

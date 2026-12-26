@@ -1,0 +1,791 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: offline
+    description: Development-only WLS Bluetooth pilot and its WLS Files receipt handoff.
+paths:
+  /external-funding/receipts:
+    get:
+      operationId: getPublicBitcoinFundingReceipts
+      summary: Read prospective address-public Bitcoin entitlement receipts
+      parameters:
+        - in: query
+          name: before
+          schema: { type: integer, minimum: 0, maximum: 2147483647 }
+      responses:
+        "200":
+          description: Allowlisted receipts, never private provider or identity evidence
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ExternalBitcoinReceiptPage" }
+        "400":
+          description: Invalid cursor
+        "503":
+          description: Receipt evidence unavailable or requires reconciliation
+  /internal-finance/state:
+    get:
+      operationId: getInternalFinanceState
+      summary: Read owned internal balances and reconciliation eligibility
+      responses:
+        "200":
+          description: Owned state, including exact-unit strings and reconciliation reasons
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/InternalFinanceDocument" }
+  /internal-finance/quote:
+    post:
+      operationId: quoteInternalFinance
+      summary: Preview an address-public internal operation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/InternalFinanceInput" }
+      responses:
+        "200":
+          description: Snapshot-bound expiring quote, not a completed operation
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/InternalFinanceDocument" }
+  /internal-finance/post:
+    post:
+      operationId: postInternalFinance
+      summary: Post a confirmed quote and its public financial record atomically
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/InternalFinanceInput" }
+      responses:
+        "200":
+          description: Committed outcome, including on identical retries
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/InternalFinanceDocument" }
+  /internal-finance/review:
+    post:
+      operationId: reviewInternalFinance
+      summary: Record founder approval of a historical reconciliation snapshot
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/InternalFinanceInput" }
+      responses:
+        "200":
+          description: Review recorded, with no balance changes
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/InternalFinanceDocument" }
+  /internal-finance/public:
+    get:
+      operationId: getPublicInternalFinance
+      summary: Read bounded address-only public financial evidence
+      parameters:
+        - in: query
+          name: before
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+          description: Read records before this block number.
+      responses:
+        "200":
+          description: New public financial records, excluding private audit material
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/InternalFinanceDocument" }
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /wls/builds/launch:
+    post:
+      operationId: launchReviewedWlsBuild
+      summary: Execute an explicitly reviewed effect-free build and record a private receipt
+      parameters:
+        - { name: X-WLS-Build-Owner, in: header, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReviewedWlsBuildInput" }
+      responses:
+        "200":
+          description: Saved receipt for the reviewed program, including an exact retry
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [receipt]
+                properties:
+                  receipt: { $ref: "#/components/schemas/ReviewedWlsBuildReceipt" }
+        "400":
+          description: Invalid request or unknown source preparation version
+        "422":
+          description: Unsupported preparation profile or effect-free execution limits
+  /wls/builds/{id}/portable-proof:
+    post:
+      operationId: exportPortableWlsBuild
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: X-WLS-Build-Owner, in: header, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PortableWlsBuildRequest" }
+      responses:
+        "200":
+          description: Owner-authorised signed portable build package encoded as canonical UTF-8 JSON
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PortableWlsPackage" }
+  /wls/builds/{id}/block-link:
+    post:
+      operationId: exportWlsBuildBlockLink
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: X-WLS-Build-Owner, in: header, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/WlsBlockLinkRequest" }
+      responses:
+        "200":
+          description: Owner-authorised canonical JSON block-link file for a new included build
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [link]
+                properties: { link: { type: string, minLength: 1, maxLength: 2048 } }
+        "404":
+          description: No matching new included build for this owner or no Preview issuer
+  /wls/files/public-proof/{id}:
+    get:
+      operationId: exportPortableWlsFile
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Signed checkpoint and public acknowledgement-link evidence only
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PortableWlsPackage" }
+  /manual-social:
+    get:
+      operationId: getManualSocial
+      responses:
+        "200":
+          description: Owner-only destinations and publishing history
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ManualSocialOverview" }
+  /manual-social/connect/{provider}:
+    post:
+      operationId: startManualSocialConnect
+      parameters:
+        - { name: provider, in: path, required: true, schema: { type: string, enum: [instagram, youtube] } }
+      responses:
+        "200":
+          description: Provider consent URL
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ManualSocialConsent" }
+    get:
+      operationId: finishManualSocialConnect
+      parameters:
+        - { name: provider, in: path, required: true, schema: { type: string, enum: [instagram, youtube] } }
+      responses:
+        "303": { description: Return to the signed-in composer }
+  /manual-social/accounts/{id}:
+    delete:
+      operationId: disconnectManualSocial
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "204": { description: Local authorisation disconnected }
+  /manual-social/jobs:
+    post:
+      operationId: submitManualSocial
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ManualSocialReview" }
+      responses:
+        "200":
+          description: Existing or newly submitted job
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ManualSocialJob" }
+  /manual-social/jobs/{id}/check:
+    post:
+      operationId: checkManualSocial
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Current provider evidence; continues an approved Reel once ready
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ManualSocialJob" }
+  /wls/files/offline/pair:
+    post:
+      tags: [offline]
+      operationId: startOfflinePairing
+      summary: Start a five-minute device approval
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OfflinePairingInput" }
+      responses:
+        "200":
+          description: Open the browser approval page with this identifier
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OfflinePairing" }
+  /wls/files/offline/exchange:
+    post:
+      tags: [offline]
+      operationId: exchangeOfflinePairing
+      summary: Exchange an approved pairing and device signature for a scoped session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OfflinePairingProof" }
+      responses:
+        "200":
+          description: Companion session and enrolled authority
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OfflineSession" }
+  /wls/files/offline/peer:
+    post:
+      tags: [offline]
+      operationId: prepareOfflinePeer
+      summary: Resolve a prepared peer by exact device ID and registered wave address
+      security: [{ pilotBearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OfflinePeerInput" }
+      responses:
+        "200":
+          description: An active peer authority to pin locally
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OfflineAuthority" }
+  /wls/files/offline/reconcile:
+    post:
+      tags: [offline]
+      operationId: reconcileOfflineEvidence
+      summary: Save or return the original private receipt for an exact signed operation
+      description: Accepts evidence only, never file bytes. No public block is written.
+      security: [{ pilotBearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OfflineSignedEvidence" }
+      responses:
+        "200":
+          description: Original private receipt
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OfflineReceipt" }
+        "409": { description: Operation identity already bound to different evidence }
+        "410": { description: Enrolment expired }
+        "422": { description: Signed evidence or device-reported time did not verify }
+  /wls/files/offline/receipts:
+    get:
+      tags: [offline]
+      operationId: listOfflineReceipts
+      summary: List the account's recent private offline receipts
+      security: [{ pilotBearer: [] }]
+      responses:
+        "200":
+          description: Recent private receipts for an authenticated participant
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 32
+                items: { $ref: "#/components/schemas/OfflineReceipt" }
+  /wls/files/offline/receipts/{id}:
+    get:
+      tags: [offline]
+      operationId: readOfflineReceipt
+      summary: Open a private receipt by its original receipt ID
+      security: [{ pilotBearer: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Private receipt for a participant
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OfflineReceipt" }
+        "404": { description: Receipt unavailable }
+  /wls/files/offline/revoke/{id}:
+    post:
+      tags: [offline]
+      operationId: revokeOfflineDevice
+      summary: Revoke a device owned by the authenticated account
+      security: [{ pilotBearer: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Revocation applied if the device was owned by the account
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OfflineRevocation" }
+  /wls/files/receipts/{id}:
+    get:
+      operationId: getWlsFileReceipt
+      summary: Read a saved receipt using its exact identifier and participant account
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: X-WLS-Owner, in: header, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: A linked online operation or a nearby receipt from an opted-in development service
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: "#/components/schemas/WlsIncludedFileReceipt"
+                  - $ref: "#/components/schemas/WlsNearbyReceipt"
+        "404": { description: Receipt unavailable to this participant }
+  /wls/files/nearby-receipts:
+    get:
+      tags: [offline]
+      operationId: listWlsNearbyReceipts
+      summary: List private nearby receipts in the signed-in WLS Files workspace
+      security: [{ wlsBrowserSession: [] }]
+      parameters:
+        - { name: X-WLS-Owner, in: header, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Recent nearby receipts for this participant
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 32
+                items: { $ref: "#/components/schemas/WlsNearbyReceipt" }
+        "404": { description: Development pilot unavailable }
+  /wls/files/nearby-receipts/{id}/include:
+    post:
+      tags: [offline]
+      operationId: includeWlsNearbyReceipt
+      summary: Explicitly include or reopen the exact blinded acknowledgement
+      security: [{ wlsBrowserSession: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: X-WLS-Owner, in: header, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/WlsNearbyInclusionPermission" }
+      responses:
+        "200":
+          description: Original private receipt with its exact public block
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WlsNearbyReceipt" }
+        "404": { description: Receipt or development pilot unavailable }
+components:
+  securitySchemes:
+    wlsBrowserSession:
+      type: apiKey
+      in: cookie
+      name: auth_token
+    pilotBearer:
+      type: http
+      scheme: bearer
+  schemas:
+    ExternalBitcoinReceiptPage:
+      type: object
+      required: [records, nextCursor, notice]
+      properties:
+        records:
+          type: array
+          items:
+            type: object
+            required: [record, nonce, commitment, blockNumber]
+            properties:
+              record: { $ref: "#/components/schemas/ExternalBitcoinReceipt" }
+              nonce: { type: string }
+              commitment: { type: string }
+              blockNumber: { type: integer }
+        nextCursor: { type: [integer, "null"] }
+        notice: { type: string }
+    ExternalBitcoinReceipt:
+      type: object
+      additionalProperties: false
+      required: [version, profile, receiptId, operation, address, asset, network, amountSats, feeSats, priorReceiptId]
+      properties:
+        version: { type: integer, enum: [1] }
+        profile: { type: string, enum: [prospective_bitcoin_entitlement] }
+        receiptId: { type: string, format: uuid }
+        operation: { type: string, enum: [funding_verified, payment_reserved, payment_settled] }
+        address: { type: string, pattern: "^NXT-[A-Z0-9-]{4,80}$" }
+        asset: { type: string, enum: [BTC] }
+        network: { type: string, enum: [bitcoin-mainnet] }
+        amountSats: { type: string, pattern: "^[1-9][0-9]{0,15}$" }
+        feeSats: { type: string, pattern: "^(0|[1-9][0-9]*)$" }
+        priorReceiptId: { type: [string, "null"], format: uuid }
+    InternalFinanceInput:
+      type: object
+      description: Operation-specific input strictly validated by the shared internal-finance contract.
+      additionalProperties: true
+    InternalFinanceDocument:
+      type: object
+      description: Versioned state, quote, review or receipt. Asset units are strings, never JSON floats.
+      additionalProperties: true
+    WlsIncludedFileReceipt:
+      type: object
+      required: [id, recipient, name, size, digest, senderId, recipientId, source, programHash, profile, cycles, state, acceptedAt, verifiedAt, acknowledgedAt, receiptId, block]
+      properties:
+        id: { type: string, format: uuid }
+        recipient: { type: string }
+        name: { type: string }
+        size: { type: integer }
+        digest: { type: string }
+        senderId: { type: string }
+        recipientId: { type: string }
+        source: { type: string }
+        programHash: { type: string }
+        profile: { type: string }
+        cycles: { type: integer }
+        state: { const: included, type: string }
+        acceptedAt: { type: string, format: date-time }
+        verifiedAt: { type: string, format: date-time }
+        acknowledgedAt: { type: string, format: date-time }
+        receiptId: { type: string, format: uuid }
+        block: { $ref: "#/components/schemas/WlsNearbyPublicBlock" }
+    WlsNearbyInclusionPermission:
+      type: object
+      additionalProperties: false
+      required: [permission]
+      properties:
+        permission: { const: true, type: boolean }
+    WlsNearbyReceipt:
+      type: object
+      required: [offline, block, canInclude]
+      properties:
+        offline: { $ref: "#/components/schemas/OfflineReceipt" }
+        block:
+          oneOf:
+            - type: "null"
+            - $ref: "#/components/schemas/WlsNearbyPublicBlock"
+        canInclude: { type: boolean }
+    WlsNearbyPublicBlock:
+      type: object
+      required: [id, number, receiptId, hash, previousHash, commitment, integrity]
+      properties:
+        id: { type: string, format: uuid }
+        number: { type: integer, minimum: 0 }
+        receiptId: { type: string, format: uuid }
+        hash: { type: string, pattern: '^[a-f0-9]{64}$' }
+        previousHash: { type: string, pattern: '^[a-f0-9]{64}$' }
+        commitment: { type: string, pattern: '^[a-f0-9]{64}$' }
+        integrity: { type: string, enum: [linkage_checked, unavailable] }
+    WlsBlockLinkRequest:
+      type: object
+      additionalProperties: false
+      required: [consent]
+      properties: { consent: { type: boolean, enum: [true] } }
+    ReviewedWlsBuildAsset:
+      type: object
+      additionalProperties: false
+      required: [id, size, digest]
+      properties:
+        id: { type: string, pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$' }
+        size: { type: integer, minimum: 1, maximum: 16777216 }
+        digest: { type: string, pattern: '^[a-f0-9]{64}$' }
+    ReviewedWlsBuildInput:
+      type: object
+      additionalProperties: false
+      required: [requestId, profile, source, programDigest, consent]
+      properties:
+        requestId: { type: string, pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$' }
+        profile: { type: string, enum: [WLS-PY/1, WLS-CORE/1, WLS-CORE-LAUNCH/2, WLS-CORE-TEXT/1] }
+        source: { type: string, minLength: 1, maxLength: 131072 }
+        programDigest: { type: string, pattern: '^[a-f0-9]{64}$' }
+        consent: { type: boolean, enum: [true] }
+        sourceCompatibility:
+          type: string
+          enum: [WLS-CORE-PORTABLE-SOURCE/1]
+          description: Explicit core-only source preparation opt-in. Omission preserves legacy preparation. Not a signed proof claim.
+        assets:
+          type: array
+          maxItems: 4
+          items: { $ref: "#/components/schemas/ReviewedWlsBuildAsset" }
+    ReviewedWlsBuildReceipt:
+      type: object
+      required: [id, profile, cycles, programDigest, resultDigest, recordedAt, inclusion, publicBlockId]
+      properties:
+        id: { type: string, format: uuid }
+        profile: { type: string, enum: [WLS-PY/1, WLS-CORE/1, WLS-CORE-LAUNCH/2, WLS-CORE-TEXT/1] }
+        cycles: { type: integer, minimum: 1, maximum: 2048 }
+        programDigest: { type: string, pattern: '^[a-f0-9]{64}$' }
+        resultDigest: { type: string, pattern: '^[a-f0-9]{64}$' }
+        recordedAt: { type: string }
+        inclusion: { type: string, enum: [private, included, unavailable] }
+        publicBlockId: { type: [string, "null"], format: uuid }
+        blockLinkAvailable: { type: boolean, enum: [true] }
+        assets:
+          type: array
+          maxItems: 4
+          items:
+            type: object
+            required: [size, digest, disposition]
+            properties:
+              size: { type: integer, minimum: 1, maximum: 16777216 }
+              digest: { type: string, pattern: '^[a-f0-9]{64}$' }
+              disposition: { type: string, enum: [attached_not_consumed] }
+    PortableWlsBuildRequest:
+      type: object
+      additionalProperties: false
+      required: [program, consent]
+      properties:
+        program: { type: string, minLength: 1, maxLength: 262144 }
+        consent: { type: boolean, enum: [true] }
+    PortableWlsPackage:
+      type: object
+      required: [proof]
+      properties:
+        proof: { type: string }
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+    ManualSocialConsent:
+      type: object
+      required: [url]
+      properties:
+        url: { type: string, format: uri }
+    ManualSocialDestination:
+      type: object
+      required: [provider, configured, message]
+      properties:
+        provider: { type: string, enum: [instagram, youtube] }
+        configured: { type: boolean }
+        message: { type: string }
+    ManualSocialAccount:
+      type: object
+      required: [id, revision, provider, label, connectedAt]
+      properties:
+        id: { type: string, format: uuid }
+        revision: { type: string, format: uuid }
+        provider: { type: string, enum: [instagram, youtube] }
+        label: { type: string }
+        connectedAt: { type: string }
+    ManualSocialJob:
+      type: object
+      required: [id, provider, accountLabel, fileName, state, visibility, message, canCheck, resultUrl, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        provider: { type: string, enum: [instagram, youtube] }
+        accountLabel: { type: string }
+        fileName: { type: string }
+        state: { type: string, enum: [preparing, processing, publishing, confirmed, failed, unknown] }
+        visibility: { type: string, enum: [public, unlisted, private, account] }
+        message: { type: string }
+        canCheck: { type: boolean }
+        resultUrl: { type: ["string", "null"] }
+        updatedAt: { type: string }
+    ManualSocialOverview:
+      type: object
+      required: [destinations, accounts, jobs]
+      properties:
+        destinations: { type: array, items: { $ref: "#/components/schemas/ManualSocialDestination" } }
+        accounts: { type: array, items: { $ref: "#/components/schemas/ManualSocialAccount" } }
+        jobs: { type: array, items: { $ref: "#/components/schemas/ManualSocialJob" } }
+    ManualSocialReview:
+      type: object
+      additionalProperties: false
+      required: [accountId, accountRevision, draftId, sha256, caption, title, visibility, madeForKids, approved]
+      properties:
+        accountId: { type: string, format: uuid }
+        accountRevision: { type: string, format: uuid }
+        draftId: { type: string, format: uuid }
+        sha256: { type: string, pattern: "^[a-f0-9]{64}$" }
+        caption: { type: string, maxLength: 2200 }
+        title: { type: string, maxLength: 100 }
+        visibility: { type: string, enum: [public, unlisted, private, account] }
+        madeForKids: { type: ["boolean", "null"] }
+        approved: { type: boolean, enum: [true] }
+    OfflinePairingInput:
+      type: object
+      additionalProperties: false
+      required: [proof, confirmation, publicKey, role, mode]
+      properties:
+        proof: { $ref: "#/components/schemas/OfflineDigest" }
+        confirmation: { $ref: "#/components/schemas/OfflineDigest" }
+        publicKey: { $ref: "#/components/schemas/OfflinePoint" }
+        role: { type: string, enum: [central, peripheral] }
+        mode: { type: string, enum: [enrol, resume] }
+    OfflinePairing:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string, format: uuid }
+    OfflinePairingProof:
+      type: object
+      additionalProperties: false
+      required: [id, secret, signature]
+      properties:
+        id: { type: string, format: uuid }
+        secret: { $ref: "#/components/schemas/OfflineDigest" }
+        signature: { $ref: "#/components/schemas/OfflineSignature" }
+    OfflineSession:
+      type: object
+      required: [authority, token]
+      properties:
+        authority: { $ref: "#/components/schemas/OfflineAuthority" }
+        token: { $ref: "#/components/schemas/OfflineDigest" }
+    OfflinePeerInput:
+      type: object
+      additionalProperties: false
+      required: [device, address]
+      properties:
+        device: { type: string, format: uuid }
+        address: { type: string, minLength: 1, maxLength: 600 }
+    OfflineAuthority:
+      type: object
+      required: [id, device, account, address, key, role, issued, expires]
+      properties:
+        id: { type: string, format: uuid }
+        device: { type: string, format: uuid }
+        account: { type: string }
+        address: { type: string }
+        key: { $ref: "#/components/schemas/OfflinePoint" }
+        role: { type: string, enum: [central, peripheral] }
+        issued: { $ref: "#/components/schemas/OfflineEventMillis" }
+        expires: { $ref: "#/components/schemas/OfflineEventMillis" }
+    OfflineDigest: { type: string, pattern: '^[0-9a-f]{64}$' }
+    OfflineRevocation:
+      type: object
+      required: [ok]
+      properties:
+        ok: { type: boolean }
+    OfflinePoint: { type: string, pattern: '^04[0-9a-f]{128}$' }
+    OfflineSignature: { type: string, pattern: '^30(?:[0-9a-f]{2}){7,71}$' }
+    OfflineEventMillis: { type: integer, minimum: 0, maximum: 8640000000000000 }
+    OfflineHello:
+      type: object
+      additionalProperties: false
+      required: [authority, ephemeral, challenge, sending]
+      properties:
+        authority: { type: string, format: uuid }
+        ephemeral: { $ref: "#/components/schemas/OfflinePoint" }
+        challenge: { $ref: "#/components/schemas/OfflineDigest" }
+        sending: { type: boolean }
+    OfflineOperation:
+      type: object
+      additionalProperties: false
+      required: [id, profile, sender, recipient, senderAccount, recipientAccount, name, size, digest, sourceHash, programHash, exchange, approved]
+      properties:
+        id: { type: string, format: uuid }
+        profile: { type: string, enum: ["WLS-FILE-OFFLINE/1"] }
+        sender: { type: string, format: uuid }
+        recipient: { type: string, format: uuid }
+        senderAccount: { type: string, minLength: 1, maxLength: 128 }
+        recipientAccount: { type: string, minLength: 1, maxLength: 128 }
+        name: { type: string, minLength: 1, maxLength: 128 }
+        size: { type: integer, minimum: 1, maximum: 65536 }
+        digest: { $ref: "#/components/schemas/OfflineDigest" }
+        sourceHash: { $ref: "#/components/schemas/OfflineDigest" }
+        programHash: { $ref: "#/components/schemas/OfflineDigest" }
+        approved: { $ref: "#/components/schemas/OfflineEventMillis" }
+        exchange:
+          type: object
+          required: [central, peripheral]
+          additionalProperties: false
+          properties:
+            central: { $ref: "#/components/schemas/OfflineHello" }
+            peripheral: { $ref: "#/components/schemas/OfflineHello" }
+    OfflineSignedEvidence:
+      type: object
+      additionalProperties: false
+      required: [operation, consent, acceptance, acknowledgement]
+      properties:
+        operation: { $ref: "#/components/schemas/OfflineOperation" }
+        consent: { $ref: "#/components/schemas/OfflineSignature" }
+        acceptance:
+          type: object
+          required: [accepted, signature]
+          additionalProperties: false
+          properties:
+            accepted: { $ref: "#/components/schemas/OfflineEventMillis" }
+            signature: { $ref: "#/components/schemas/OfflineSignature" }
+        acknowledgement:
+          type: object
+          required: [verified, acknowledged, signature]
+          additionalProperties: false
+          properties:
+            verified: { $ref: "#/components/schemas/OfflineEventMillis" }
+            acknowledged: { $ref: "#/components/schemas/OfflineEventMillis" }
+            signature: { $ref: "#/components/schemas/OfflineSignature" }
+    OfflineReceipt:
+      type: object
+      required: [id, receiptId, profile, source, name, size, digest, programHash, cycles, senderId, recipientId, serverAcceptedAt, deviceReported]
+      properties:
+        id: { type: string, format: uuid }
+        receiptId: { type: string, format: uuid }
+        profile: { type: string, enum: ["WLS-FILE-OFFLINE/1"] }
+        source: { type: string }
+        name: { type: string }
+        size: { type: integer }
+        digest: { $ref: "#/components/schemas/OfflineDigest" }
+        programHash: { $ref: "#/components/schemas/OfflineDigest" }
+        cycles: { type: integer }
+        senderId: { type: string }
+        recipientId: { type: string }
+        serverAcceptedAt: { type: string, format: date-time }
+        deviceReported:
+          type: object
+          required: [approved, accepted, verified, acknowledged]
+          properties:
+            approved: { $ref: "#/components/schemas/OfflineEventMillis" }
+            accepted: { $ref: "#/components/schemas/OfflineEventMillis" }
+            verified: { $ref: "#/components/schemas/OfflineEventMillis" }
+            acknowledged: { $ref: "#/components/schemas/OfflineEventMillis" }
+

@@ -1,0 +1,22 @@
+{
+  "profile": "WLS-LOCK/1",
+  "manifestSha256": "caad8987a08a3798555bc1daf15ab516ba4f5cae30fe8b7a04bbd4a6306908c4",
+  "package": {
+    "name": "example.binary-consumer",
+    "version": "0.1.0",
+    "executionProfile": "WLS-BINARY/1"
+  },
+  "dependencies": [
+    {
+      "name": "@wls/binary-hashing",
+      "version": "0.1.0",
+      "executionProfile": "WLS-BINARY/1"
+    }
+  ],
+  "programs": [
+    {
+      "id": "binary.sha256",
+      "sha256": "4707ac2dd4042c9a87c5c4f328d7b256168b545f1df855a102f9a91b32933088"
+    }
+  ]
+}

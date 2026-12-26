@@ -6,17 +6,23 @@ if [ "${NODE_ENV:-development}" = "production" ]; then
   exit 1
 fi
 
-npm install --legacy-peer-deps
+pnpm install --frozen-lockfile
+pnpm run typecheck:libs
 
 if [ -f requirements.txt ]; then
   pip install -r requirements.txt --quiet
 fi
 
-npx tsx scripts/bootstrap-community-election-dev.ts
-npx tsx scripts/apply-community-election-dev-guards.ts
-npx tsx scripts/apply-wallet-wave-dev.ts
-npx tsx scripts/bootstrap-private-trust-dev.ts
-npx tsx scripts/bootstrap-founder-wallet-hold-dev.ts
+pnpm exec tsx scripts/bootstrap-community-election-dev.ts
+pnpm exec tsx scripts/apply-community-election-dev-guards.ts
+pnpm exec tsx scripts/apply-wallet-wave-dev.ts
+pnpm exec tsx scripts/bootstrap-private-trust-dev.ts
+pnpm exec tsx scripts/bootstrap-founder-wallet-hold-dev.ts
+pnpm exec tsx scripts/bootstrap-wls-build-dev.ts
+pnpm exec tsx scripts/bootstrap-manual-social-dev.ts
+pnpm exec tsx scripts/bootstrap-external-funding-dev.ts
+pnpm exec tsx scripts/apply-wave-vault-dev.ts
+pnpm exec tsx scripts/bootstrap-coordinator-jobs-dev.ts
 
 # Do not run a blanket db:push against this legacy database automatically.
 # Rename/uniqueness prompts can ask to truncate populated wallet tables, and

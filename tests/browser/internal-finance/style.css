@@ -1,0 +1,3 @@
+@import "../../../client/src/index.css";
+@source "../../../client/src/components/internal-finance-panel.tsx";
+@source "../../../artifacts/wls-verifier/src/FinancialEvidenceCheck.tsx";

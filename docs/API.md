@@ -2,6 +2,23 @@
 
 Complete API documentation for all major modules and classes.
 
+## Current blockchain inspection boundary — 18 November 2026
+
+The [explorer API](blockchain-explorer.md) supersedes older raw-chain and
+execution-inspection examples in this historical reference. Public reads use
+explicit projections and public-contract eligibility; private financial evidence
+requires the authenticated owner and expected-owner header. Legacy mempool
+inspection is unavailable, not empty. Inspection never submits or settles funds.
+The legacy `/api/app/:slug/executions` endpoint now uses the bounded public
+summary envelope; raw execution output/registers are no longer its response.
+`/api/app/:slug/state` now requires the owning session and expected-owner header,
+and returns bounded private evidence rather than a public wallet balance.
+
+The [development record](development-record.md) and
+[release audit](../client/public/explorer-audit.html) distinguish current tested
+interfaces from older models and examples below. Spectral labels and stored
+confirmed statuses are not cryptographic or settlement evidence.
+
 ---
 
 ## Table of Contents

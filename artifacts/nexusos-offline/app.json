@@ -1,0 +1,34 @@
+{
+  "expo": {
+    "name": "NexusOS Offline Sharing",
+    "slug": "nexusos-offline",
+    "version": "1.0.0",
+    "orientation": "default",
+    "icon": "./assets/images/icon.png",
+    "scheme": "nexusos-offline",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "io.wnsp.nexusos.offline",
+      "infoPlist": {
+        "NSBluetoothAlwaysUsageDescription": "Use Bluetooth to exchange an approved file with your nearby Galaxy. This pilot does not use Wi-Fi or cellular for file bytes."
+      }
+    },
+    "android": { "package": "io.wnsp.nexusos.offline", "allowBackup": false },
+    "web": {
+      "favicon": "./assets/images/nexusos-mark.png",
+      "output": "static"
+    },
+    "plugins": [
+      "expo-router",
+      ["expo-dev-client", { "launchMode": "most-recent" }],
+      ["expo-secure-store", { "configureAndroidBackup": true }],
+      "expo-sharing",
+      ["expo-splash-screen", { "image": "./assets/images/icon.png", "imageWidth": 144, "backgroundColor": "#090e18" }]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}

@@ -17,22 +17,6 @@ can add credibility when implementation, testing and reproducible evidence
 support them, not merely when they are announced. See the
 [project direction and present/future scope](./PROJECT_DIRECTION.md).
 
-## Reinstituting 21 prior-art disclosures into Q51 / WavelengthScript software engineering
-
-Earlier reviews correctly marked 21 of our 39 numbered prior-art disclosures
-(`#2, #3, #9, #11, #12, #14, #18, #26–#39`) as untenable as literal physical
-hardware claims on silicon CPUs. Now that our deterministic `Q51` hypercube
-(`WLS-CORE-GAP/1`, `WLS_SPECTRAL_PHYSICS/1`, `WLS_SPECTRAL_LANE_CHECK/1`, and
-`GF(2^41)` adaptive P2P recovery) is built and verified, we have documented how
-all 21 map to concrete, classical, deterministic software-engineering algorithms
-in [the Q51 Prior-Art Software-Engineering Bridge](./prior-art-q51-engineering-bridge.md).
-
-This reinstitution preserves every standing project safeguard:
-- **Pure WavelengthScript / TypeScript only** — zero foreign languages inside WavelengthScript.
-- **Frozen assets untouched** — `WLS-CORE/1` SHA-256-pinned runtime, `16 KiB` P2P fallback, `WLS_PQ_ENVELOPE/1 & /2`, `35.0 KB` entry-chunk budget, and original numbered wording in `PRIOR_ART.md` remain intact.
-- **Cryptography 100% intact** — `X-Wing (ML-KEM-768 + X25519)`, `AES-256-GCM`, `ML-DSA-65`, `SHA-256`, `HKDF`, and RFC 6962 Merkle proofs are never replaced (Claim `#18` is strictly an `O(1)` structural pre-filter).
-- **Honest physics boundary** — software algorithms on silicon CPUs do not constitute physical quantum hardware, EPR non-locality, or vacuum energy extraction.
-
 ## Explicit hardware correction
 
 Earlier descriptions, including AI-assisted explanations, overstated the hardware

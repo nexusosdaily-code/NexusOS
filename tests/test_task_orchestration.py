@@ -188,7 +188,7 @@ class TestTaskHandlers:
         assert result['success'] is True
         assert 'log_entry' in result
     
-    def test_send_email_handler(self):
+    def test_send_email_handler(self, task_receivers):
         """Test email sending handler"""
         result = CommunicationTaskHandlers.send_email({
             'to': 'user@example.com',
@@ -197,11 +197,13 @@ class TestTaskHandlers:
         })
         
         assert result['success'] is True
+        assert len(task_receivers["mail"]) == 1
+        assert b"Subject: Test Email" in task_receivers["mail"][0]
         assert result['method'] == 'email'
         assert result['recipient'] == 'user@example.com'
         assert 'message_id' in result
     
-    def test_send_sms_handler(self):
+    def test_send_sms_handler(self, task_receivers):
         """Test SMS sending handler"""
         result = CommunicationTaskHandlers.send_sms({
             'to': '+1234567890',
@@ -209,6 +211,8 @@ class TestTaskHandlers:
         })
         
         assert result['success'] is True
+        assert task_receivers["http"][-1] == {
+            "path": "/sms", "data": {"to": "+1234567890", "message": "Test SMS"}}
         assert result['method'] == 'sms'
         assert 'message_id' in result
     
@@ -255,9 +259,20 @@ class TestTaskHandlers:
         
         assert result['success'] is True
         assert result['transformation'] == 'filter'
+        assert result['output_data'] == [3, 4, 5]
+        assert result['output_count'] == 3
     
     def test_generate_report_handler(self):
         """Test report generation handler"""
+        from database import Base, SimulationRun, get_engine
+        from sqlalchemy.orm import Session
+        engine = get_engine()
+        Base.metadata.create_all(engine)
+        with Session(engine) as session:
+            session.add_all([SimulationRun(id=i, config_id=1,
+                time_series={"N": [i, i + 1]}) for i in (1, 2, 3)])
+            session.commit()
+        engine.dispose()
         result = DataTaskHandlers.generate_report({
             'simulation_ids': [1, 2, 3],
             'report_type': 'summary',
@@ -267,17 +282,22 @@ class TestTaskHandlers:
         assert result['success'] is True
         assert result['format'] == 'pdf'
         assert 'report_id' in result
+        from pathlib import Path
+        assert Path(result['path']).read_bytes().startswith(b'%PDF-')
+        assert b'time_series' in Path(result['path']).read_bytes()
     
-    def test_call_webhook_handler(self):
+    def test_call_webhook_handler(self, task_receivers):
         """Test webhook calling handler"""
         result = IntegrationTaskHandlers.call_webhook({
-            'url': 'https://api.example.com/webhook',
+            'url': task_receivers['url'] + '/webhook',
             'method': 'POST',
             'data': {'event': 'simulation_complete'}
         })
         
         assert result['success'] is True
-        assert result['url'] == 'https://api.example.com/webhook'
+        assert result['url'] == task_receivers['url'] + '/webhook'
+        assert task_receivers['http'][-1] == {
+            'path': '/webhook', 'data': {'event': 'simulation_complete'}}
 
 
 class TestTaskExecution:

@@ -1,0 +1,10 @@
+{
+  "profile": "WLS-PACKAGE/1",
+  "name": "example.binary-consumer",
+  "version": "0.1.0",
+  "executionProfile": "WLS-BINARY/1",
+  "dependencies": {
+    "@wls/binary-hashing": "0.1.0"
+  },
+  "programs": ["binary.sha256"]
+}
