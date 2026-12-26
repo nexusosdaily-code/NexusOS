@@ -9,13 +9,13 @@
  *   ledgerEvent({ type, label, content, fromAddress, metadata }).catch(() => {});
  *
  * Every call:
- *   1. CE-encodes `content` via the Flask spectral API → gets Ψ channel + λ
+ *   1. CE-encodes `content` through the spectral service → gets Ψ channel + λ
  *   2. Inserts a spectral_record (content-addressed storage at that wavelength)
  *   3. Inserts a blockchain_tx_pool entry with memo "SPECTRAL_AUDIT:…"
  *      so blockchain_auditor.ts picks it up next cycle
  */
 
-const SPECTRAL_API_URL = process.env.SPECTRAL_API_URL ?? "http://localhost:5001";
+import { spectralFetch } from "./spectral-service";
 
 export interface LedgerEventOpts {
   type:        string;                 // "nxt_transfer" | "lightning_pay" | "stake" | …
@@ -30,7 +30,7 @@ export async function ledgerEvent(opts: LedgerEventOpts): Promise<void> {
 
   try {
     // ── 1. Encode content through spectral API ──────────────────────────────
-    const encRes = await fetch(`${SPECTRAL_API_URL}/api/nexus/dev/encode`, {
+    const encRes = await spectralFetch(`/api/nexus/dev/encode`, {
       method:  "POST",
       headers: { "Content-Type": "application/json" },
       body:    JSON.stringify({ instruction: content, label }),

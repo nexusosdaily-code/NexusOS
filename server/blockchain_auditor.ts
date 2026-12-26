@@ -13,6 +13,7 @@
 
 import { db } from "./db";
 import { sql as drizzleSql, eq, inArray, desc } from "drizzle-orm";
+import { spectralFetch } from "./spectral-service";
 
 // ── Agent config (mutable via API) ────────────────────────────────────────────
 export interface AuditorConfig {
@@ -48,8 +49,6 @@ const state: AuditorState = {
 };
 
 let timer: ReturnType<typeof setInterval> | null = null;
-const SPECTRAL_API_URL = process.env.SPECTRAL_API_URL ?? "http://localhost:5001";
-
 // ── Agent Ψ channel (fixed for blockchain_auditor) ────────────────────────────
 const AGENT_PSI = { wdm: 42, oam: 7, pol: 1 };  // reserved channel for auditor
 
@@ -140,7 +139,7 @@ async function runCycle() {
     const blockContent = `SPECTRAL_AUDIT_BLOCK[auto]: ${pending.length} records proven at λ via Λ=hf/c² | agent: blockchain_auditor | cycle: ${state.cycleCount} | t:${Date.now()}`;
 
     // Encode through spectral engine
-    const encRes = await fetch(`${SPECTRAL_API_URL}/api/nexus/dev/encode`, {
+    const encRes = await spectralFetch(`/api/nexus/dev/encode`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ instruction: blockContent, label: "audit_block" }),

@@ -515,7 +515,7 @@ export const ROUTE_META: Record<string, PageMeta> = {
 <h3>CE-1 Protocol (Coherence Engineering)</h3>
 <p>The CE-1 protocol manages energy and coherence across all substrate operations. Energy Pool: each tick allocates an energy budget; operations draw from the shared pool; overflow triggers throttling. Coherence Margin: minimum threshold 0.1; operations below margin are rejected; adaptive fidelity control adjusts precision. Non-Dominance: no single node may hold more than 33% of total Lambda mass — constitutional enforcement at substrate level.</p>
 <h2><a href="${BASE}/docs/wascii">WNSP Protocol — Two-Layer Standard</a></h2>
-<p>WNSP/7.1 operates across two synchronized runtimes (Node.js port 5000 + Python/Flask port 5001). The protocol replaces cryptographic hashing with electromagnetic wave physics for all communication and addressing. License: AGPL-3.0.</p>
+<p>WNSP/7.1 runs inside one Node.js server, with spectral calculations written in WavelengthScript. The protocol adds wavelength-based addressing on top of standard cryptography; it does not replace cryptographic hashing or signatures. License: AGPL-3.0.</p>
 <h3>Two-Layer Architecture</h3>
 <ul>
 <li><strong>Layer 1 — WNSP-CE v1.0 (Character Encoding):</strong> maps any Unicode symbol to a normalised ordinal in [0,1] via ord(char) % 256 / 255. API: <code>POST /api/wnsp/ce/encode</code></li>
@@ -2888,9 +2888,9 @@ const DOCS_SECTION_META: Record<string, { title: string; description: string; bo
     bodyHtml: `<h1>WNSP Protocol — Two-Layer Standard — NexusOS Documentation</h1>
 <p>NexusOS runs on two distinct runtimes that work in sync, implementing the WNSP (Wavelength-Native Spectral Protocol) standard version 7.1. The protocol replaces cryptographic hashing with electromagnetic wave physics for all communication and addressing.</p>
 <h2>Overview — Two Operating Runtimes, One Protocol</h2>
-<p><strong>Runtime 1 — Node.js / TypeScript (port 5000):</strong> Main application server. Handles authentication, wallet, P2P media, governance, and all user-facing APIs. Proxies WNSP protocol calls to the Python runtime.</p>
-<p><strong>Runtime 2 — Python / Flask (port 5001):</strong> Spectral physics engine. Implements the WNSP encoding standards, K1 Orchestration Runtime, and all Lambda Boson physics calculations.</p>
-<p>The Node.js server acts as a secure gateway. Every WNSP protocol call is rate-limited, logged, and proxied to the Python engine. Protocol Standard: WNSP/7.1. License: AGPL-3.0.</p>
+<p><strong>Server — Node.js / TypeScript (port 5000):</strong> Handles authentication, wallet, P2P media, governance, and all user-facing APIs.</p>
+<p><strong>Spectral calculations — WavelengthScript:</strong> Encoding, channel and density figures are calculated by WavelengthScript programs using the WLS-CORE-MATH/1 profile.</p>
+<p>Every WNSP protocol call is rate-limited and logged. Protocol Standard: WNSP/7.1. License: AGPL-3.0.</p>
 <h2>WNSP-CE v1.0 — Character Encoding Standard (Layer 1)</h2>
 <p>The semantic layer. Converts human-readable symbols into normalised ordinal tokens. Responsibility: what is being said. Physics knowledge: none — purely numerical.</p>
 <p>Encoding process:</p>

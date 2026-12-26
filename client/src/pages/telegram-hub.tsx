@@ -380,7 +380,7 @@ Quick starts:
               style={{ background: "rgba(255,255,255,0.01)" }}>
               <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
               <span className="text-[11px] text-white/40">@{BOT_USERNAME} · 9 modules active</span>
-              <span className="ml-auto text-[10px] font-mono text-white/20">WNSP-CE v1.0 · Flask :5001</span>
+              <span className="ml-auto text-[10px] font-mono text-white/20">WNSP-CE v1.0 · WavelengthScript</span>
             </div>
 
             <div className="flex-1 overflow-y-auto p-4 space-y-3">

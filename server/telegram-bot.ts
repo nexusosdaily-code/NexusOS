@@ -1,7 +1,7 @@
 import { HARDWARE_REVIEW_HOLD, promotionsArePaused } from "../shared/hardware-readiness";
 import { Telegraf } from "telegraf";
+import { spectralFetch } from "./spectral-service";
 
-const SPECTRAL_API_URL = process.env.SPECTRAL_API_URL || "http://localhost:5001";
 const BOT_API_BASE = "http://localhost:5000";
 
 // ── Physics helpers ───────────────────────────────────────────────────────────
@@ -396,7 +396,7 @@ Try: /frame NEXUSOS`
     await ctx.reply(`⏳ Encoding "${word}"…`);
     const api = await (async () => {
       try {
-        const r = await fetch(`${SPECTRAL_API_URL}/api/nexus/dev/encode`, {
+        const r = await spectralFetch(`/api/nexus/dev/encode`, {
           method:"POST", headers:{"Content-Type":"application/json"},
           body: JSON.stringify({ instruction: word, label: word }),
         });
