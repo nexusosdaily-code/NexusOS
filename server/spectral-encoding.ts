@@ -411,19 +411,23 @@ export function* simulateSteps(content: unknown, now: number): Steps<Json> {
 }
 
 /** The retired service drew these from a fixed random seed, so they never changed. */
-const SAMPLE_INDICES = [41905, 7296, 1639, 48598, 18024, 16049, 14628, 9144, 48265, 6717];
+const SAMPLE_INDICES = [41905, 7296, 1639, 48598, 18024, 16049, 14628, 9144, 48265, 6717, 44348, 48540, 35741, 5697, 38698, 27651, 2082, 1952, 6140, 14328, 15247, 33118, 39453, 1739, 36781, 13031, 46925, 42590, 45962, 35713, 27493, 14446, 29439, 38618, 18231, 425, 49729, 10463, 45753, 27696, 22298, 18210, 10189, 14110, 50036, 22059, 6698, 6078, 24898, 6338, 23526, 22541, 39565, 17335, 2847, 47823, 30108, 35142, 8180, 24807, 5164, 36178, 19213, 41198, 40535, 23700, 37837, 12601, 46174, 4558, 3003, 43336, 14935, 50663, 18965, 5229, 15256, 6619, 24911, 18217, 29714, 41660, 23909, 10659, 24260, 23283, 13730, 43920, 17496, 45994, 44796, 42469, 4679, 39920, 41613, 11215, 35005, 47784, 16043, 10708];
+const SHOWN_SAMPLES = 10;
 
 export function orthogonality(): Json {
   const samples = SAMPLE_INDICES.map(index => {
-    const { wdm_i, oam_j, pol_k } = wls("kernel", "coordinates", index);
-    return { index, wdm_i, oam_j, pol_k, basis: `|λ_${wdm_i}⟩ ⊗ |OAM_${oam_j}⟩ ⊗ |Pol_${pol_k === 0 ? "H" : "V"}⟩` };
+    const { wdm_i, oam_j, pol_k, dir_d } = wls("kernel", "coordinates", index);
+    return {
+      index, wdm_i, oam_j, pol_k, dir_d,
+      basis: `|λ_${wdm_i}⟩ ⊗ |OAM_${oam_j}⟩ ⊗ |Pol_${pol_k === 0 ? "H" : "V"}⟩ ⊗ |Dir_${dir_d === 0 ? "+k̂" : "−k̂"}⟩`,
+    };
   });
   return {
-    hilbert_dim: HILBERT.total, dim_wdm: HILBERT.wdm, dim_oam: HILBERT.oam, dim_pol: HILBERT.pol, channel_basis: BASIS,
+    hilbert_dim: HILBERT.total, dim_wdm: HILBERT.wdm, dim_oam: HILBERT.oam, dim_pol: HILBERT.pol, dim_dir: HILBERT.dir, channel_basis: BASIS,
     orthogonality: ORTHOGONAL,
-    proof: "Each channel is a unique tensor-product basis vector. Distinct (wdm_i, oam_j, pol_k) triplets are orthogonal by construction.",
-    sample_validated: new Set(samples.map(s => `${s.wdm_i},${s.oam_j},${s.pol_k}`)).size === samples.length,
-    sample_size: 100, sample_channels: samples,
+    proof: "Each channel is a unique tensor-product basis vector. Distinct (wdm_i, oam_j, pol_k, dir_d) quadruplets are orthogonal by construction.",
+    sample_validated: new Set(samples.map(s => `${s.wdm_i},${s.oam_j},${s.pol_k},${s.dir_d}`)).size === samples.length,
+    sample_size: samples.length, sample_channels: samples.slice(0, SHOWN_SAMPLES),
   };
 }
 

@@ -377,10 +377,13 @@ field health(idle, ttl, reclaim, exempt) {
 field utilisation(used, capacity) { collapse round(used / capacity * 100, 6) }
 field elapsed(now, then, places) { collapse round(now - then, places) }
 
+// A channel number is ((wdm * 50 + oam) * 2 + pol) * 2 + direction.
 field coordinates(index) {
-  pol := index % 2
-  rest := floor(index / 2)
-  collapse { wdm_i: floor(rest / 50), oam_j: rest % 50, pol_k: pol }
+  dir := index % 2
+  step := floor(index / 2)
+  pol := step % 2
+  rest := floor(step / 2)
+  collapse { wdm_i: floor(rest / 50), oam_j: rest % 50, pol_k: pol, dir_d: dir }
 }
 
 field occupancy(wl) {

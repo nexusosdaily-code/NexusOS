@@ -74,6 +74,8 @@ describe("spectral service matches the recorded answers", () => {
       const data = JSON.parse(JSON.stringify(answer.data));
       // The two recorded crashes keep their status with a plain message.
       const expected = c.status === 500 ? { error: data.error } : c.response;
+      // The channel sample is deliberately corrected; it has its own test below.
+      if (pathname === "/api/wnsp/se/orthogonality") continue;
       const found = answer.status === c.status ? differences(expected, data) : [`status ${c.status} != ${answer.status}`];
       if (found.length) failures.push(`${c.method} ${c.path} ${JSON.stringify(c.body)?.slice(0, 80)}\n  ${found.join("\n  ")}`);
     }
@@ -121,6 +123,18 @@ describe("spectral service matches the recorded answers", () => {
     expect(failures.join("\n")).toBe("");
     expect(cases.length).toBe(300);
   }, 60_000);
+
+  it("keeps every sampled channel inside its real ranges", async () => {
+    const service = createSpectralService(memoryStore(), () => clock, false);
+    const data = (await service.handle("GET", "/api/wnsp/se/orthogonality")).data as any;
+    expect(data).toMatchObject({ hilbert_dim: 51_200, sample_size: 100, sample_validated: true });
+    const recorded = reference.cases.find(c => c.path === "/api/wnsp/se/orthogonality")!.response.sample_channels;
+    expect(data.sample_channels.map((c: any) => c.index)).toEqual(recorded.map((c: any) => c.index));
+    for (const c of data.sample_channels) {
+      expect([c.wdm_i < data.dim_wdm, c.oam_j < data.dim_oam, c.pol_k < data.dim_pol, c.dir_d < data.dim_dir]).toEqual([true, true, true, true]);
+      expect(((c.wdm_i * 50 + c.oam_j) * 2 + c.pol_k) * 2 + c.dir_d).toBe(c.index);
+    }
+  });
 
   it("keeps every entry of the recorded character table", () => {
     const table = reference.cases.find(c => c.path === "/api/wnsp/wascii/table")!.response.table;
