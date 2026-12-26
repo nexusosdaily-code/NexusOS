@@ -1,5 +1,10 @@
 # Faster signing library: speed experiment (2026-12-24)
 
+> **Test machine, not the live website.** The test results in this report came
+> from our test machines or GitHub's test runners, not from the live website or
+> users' devices. A failed or skipped test here is not a report that the live
+> site failed, and a pass does not prove how the live site behaves.
+
 Source: workspace only. Temporary test copies, not product code. No library was added to the project. The 256 MiB test with its 180 s limit is still RED on the real code (363 s). Website not published.
 
 | Check | Result |

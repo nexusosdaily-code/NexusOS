@@ -1,5 +1,20 @@
 # Cause found for the intermittent Safari-engine (Linux WebKit) crash (2026-12-26)
 
+> **Test machine, not the live website.** The test results in this report came
+> from our test machines or GitHub's test runners, not from the live website or
+> users' devices. A failed or skipped test here is not a report that the live
+> site failed, and a pass does not prove how the live site behaves.
+>
+> The crash described here happened in a practice browser used only for
+> testing. It is not part of the website.
+
+> **Update, 27 December 2026.** WebKit's source has now been checked. WebKit
+> passed the padded size for an unpadded frame, and fixed it on 26 October 2026
+> (commit f788412ce5, WebKit bug 328589). The WebKit version Playwright 1.66.1
+> is built from includes that fix. We have not updated or run it; the founder
+> chose not to update. This replaces the "Inference" and first "Limits" points
+> below.
+
 Source: Replit workspace only. Follows `2026-12-26-no-skip-run-passed.md`, which
 recorded the crash as unexplained. No code changes. The crash is NOT fixed.
 

@@ -1,5 +1,10 @@
 # 256 MiB transfer test - still RED (2026-12-24)
 
+> **Test machine, not the live website.** The test results in this report came
+> from our test machines or GitHub's test runners, not from the live website or
+> users' devices. A failed or skipped test here is not a report that the live
+> site failed, and a pass does not prove how the live site behaves.
+
 Source: workspace only (not a fresh GitHub copy), based on commit 347646fb plus two unmerged speed changes. Test limit (180 s) and file size (256 MiB) were NOT changed. Website not published.
 
 ## Test under investigation
