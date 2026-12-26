@@ -10,12 +10,15 @@ import { bandFor, postgresKernelStore, sendPermission, SpectralKernel, type Kern
 
 interface Answer { status: number; data: unknown }
 /**
- * These calculations now share the web server's thread, so one very large
- * request would delay everyone. Longer text is refused by the requests that work
- * through every character. Others (the instruction encoder reads only the first
- * 1,000 characters) accept what they did before.
+ * These calculations share the web server's thread and memory. Long text is
+ * worked through in pieces, pausing so other requests are answered, and long
+ * requests take turns. Beyond this size the answer itself would be too large to
+ * build safely, so it is refused. Others (the instruction encoder reads only the
+ * first 1,000 characters) accept what they did before.
  */
-export const MAX_TEXT = 20_000;
+export const MAX_TEXT = 100_000;
+/** Above this size a request waits for the previous long one to finish. */
+const LONG_TEXT = 20_000;
 const PER_CHARACTER = new Set([
   "/api/wnsp/ce/encode", "/api/wnsp/se/encode", "/api/wnsp/transmit", "/api/wnsp/spectral-vector",
   "/api/wnsp/se/simulate", "/api/wnsp/agent/map", "/api/nexus/dev/build",
@@ -39,20 +42,27 @@ const direction = (raw: unknown): number => {
 };
 
 /** Adds up all text and list entries in a request, stopping once over the limit. */
-function tooLarge(body: unknown): boolean {
+function tooLarge(body: unknown, limit = MAX_TEXT): boolean {
   let size = 0;
   const pending: unknown[] = [body];
-  while (pending.length && size <= MAX_TEXT) {
+  while (pending.length && size <= limit) {
     const value = pending.pop();
     if (typeof value === "string") size += value.length;
-    else if (Array.isArray(value)) { size += value.length; if (size <= MAX_TEXT) for (const item of value) pending.push(item); }
+    else if (Array.isArray(value)) { size += value.length; if (size <= limit) for (const item of value) pending.push(item); }
     else if (value && typeof value === "object") pending.push(...Object.values(value));
   }
-  return size > MAX_TEXT;
+  return size > limit;
 }
 
 export function createSpectralService(store: KernelStore, now: () => number = () => Date.now() / 1000, timers = true) {
   const kernel = new SpectralKernel(store, now);
+
+  let longQueue: Promise<unknown> = Promise.resolve();
+  const inTurn = <T>(work: () => T | Promise<T>): Promise<T> => {
+    const result = longQueue.then(work);
+    longQueue = result.catch(() => {});
+    return result;
+  };
 
   const allocateInstruction = async (agent: string) => kernel.register(agent, "photonic_instruction").notation();
 
@@ -103,14 +113,14 @@ export function createSpectralService(store: KernelStore, now: () => number = ()
     });
   }
 
-  function mapInstruction(body: unknown): Answer {
+  async function mapInstruction(body: unknown): Promise<Answer> {
     const data = fields(body);
     const agent = trimmed(data.agent_id), instruction = trimmed(data.instruction);
     if (!agent) return fail(400, "Missing 'agent_id' field");
     if (!instruction) return fail(400, "Missing 'instruction' field");
     kernel.register(agent, "instruction");
     const record = kernel.route(agent, instruction);
-    const frames = encoding.transmit(instruction, agent, "os", 32, 1, now()).layers.se.frames as Json[];
+    const frames = (await encoding.paced(encoding.transmitSteps(instruction, agent, "os", 32, 1, now()))).layers.se.frames as Json[];
     return ok({
       status: "mapped", agent_id: agent, instruction, display: record.display, channel: record.channel,
       frame_count: frames.length, frames_preview: frames.slice(0, 5),
@@ -185,18 +195,18 @@ export function createSpectralService(store: KernelStore, now: () => number = ()
 
   const routes: Record<string, (body: unknown, query: Json) => Answer | Promise<Answer>> = {
     "GET /api/wnsp/protocol": () => ok(reference.protocolInfo()),
-    "POST /api/wnsp/ce/encode": body => given(body, "content")
-      ? ok(encoding.ceText((body as Json).content)) : fail(400, "Missing 'content' field"),
+    "POST /api/wnsp/ce/encode": async body => given(body, "content")
+      ? ok(await encoding.paced(encoding.ceTextSteps((body as Json).content))) : fail(400, "Missing 'content' field"),
     "POST /api/wnsp/ce/char": body => given(body, "char")
       ? ok(encoding.ceToken((body as Json).char)) : fail(400, "Missing 'char' field"),
-    "POST /api/wnsp/se/encode": body => given(body, "tokens")
-      ? ok(encoding.tokenStream(body as Json, or((body as Json).intensity, 32), or((body as Json).cycles, 1), now()))
+    "POST /api/wnsp/se/encode": async body => given(body, "tokens")
+      ? ok(await encoding.paced(encoding.tokenStreamSteps(body as Json, or((body as Json).intensity, 32), or((body as Json).cycles, 1), now())))
       : fail(400, "Missing 'tokens' field (WNSP-CE output required)"),
-    "GET /api/wnsp/spectral-vector": (_body, query) => query.text
-      ? ok(encoding.spectralVector(query.text)) : fail(400, "Missing 'text' parameter"),
-    "POST /api/wnsp/spectral-vector": body => {
+    "GET /api/wnsp/spectral-vector": async (_body, query) => query.text
+      ? ok(await encoding.paced(encoding.spectralVectorSteps(query.text))) : fail(400, "Missing 'text' parameter"),
+    "POST /api/wnsp/spectral-vector": async body => {
       const value = or(fields(body).text, "");
-      return falsy(value) ? fail(400, "Missing 'text' parameter") : ok(encoding.spectralVector(value));
+      return falsy(value) ? fail(400, "Missing 'text' parameter") : ok(await encoding.paced(encoding.spectralVectorSteps(value)));
     },
     "GET /api/wnsp/density": (_body, query) => ok(encoding.densityFromArguments(query)),
     "POST /api/wnsp/density": body => ok(encoding.densityFromArguments(fields(body))),
@@ -206,9 +216,9 @@ export function createSpectralService(store: KernelStore, now: () => number = ()
       const { f, e, m } = encoding.waveProperties(wavelength);
       return ok({ protocol: "WNSP-SE", version: encoding.SE_VERSION, wavelength_nm: wavelength, frequency_hz: f, energy_joules: e, lambda_mass_kg: m, equation: "Λ = hf/c²" });
     },
-    "POST /api/wnsp/transmit": body => given(body, "content")
-      ? ok(encoding.transmit((body as Json).content, or((body as Json).sender, ""), or((body as Json).recipient, ""),
-        or((body as Json).intensity, 32), or((body as Json).cycles, 1), now()))
+    "POST /api/wnsp/transmit": async body => given(body, "content")
+      ? ok(await encoding.paced(encoding.transmitSteps((body as Json).content, or((body as Json).sender, ""), or((body as Json).recipient, ""),
+        or((body as Json).intensity, 32), or((body as Json).cycles, 1), now())))
       : fail(400, "Missing 'content' field"),
     "GET /api/spectral/constants": () => ok(reference.constants()),
     "GET /api/spectral/capacity": () => ok(encoding.capacity()),
@@ -268,7 +278,7 @@ export function createSpectralService(store: KernelStore, now: () => number = ()
       const last = encoding.integer(or(query.n, 30));
       return ok({ ...kernel.busStatus(), queue: kernel.queueSnapshot(), route_log: kernel.busRoutes(last) });
     },
-    "POST /api/wnsp/se/simulate": body => ok(encoding.simulate(or(fields(body).content, "Hello Lambda"), now())),
+    "POST /api/wnsp/se/simulate": async body => ok(await encoding.paced(encoding.simulateSteps(or(fields(body).content, "Hello Lambda"), now()))),
     "GET /api/wnsp/se/orthogonality": () => ok(encoding.orthogonality()),
 
     "GET /api/kernel/boot": () => ok({ booted: kernel.running, log: kernel.bootLog, report: kernel.bootReport }),
@@ -334,7 +344,8 @@ export function createSpectralService(store: KernelStore, now: () => number = ()
       if (method === "GET" && url.pathname.startsWith(prefix)) return directions(decodeURIComponent(url.pathname.slice(prefix.length)));
       const key = `${method} ${url.pathname}`;
       if (!Object.prototype.hasOwnProperty.call(routes, key)) return fail(404, "Not found");
-      return await routes[key](body, query);
+      const long = PER_CHARACTER.has(url.pathname) && (tooLarge(body, LONG_TEXT) || tooLarge(query, LONG_TEXT));
+      return long ? await inTurn(() => routes[key](body, query)) : await routes[key](body, query);
     } catch {
       return fail(500, "The spectral request could not be processed");
     }
@@ -354,14 +365,43 @@ export function spectralService(): SpectralService {
   }));
 }
 
-/** Members are written in name order, as before, so listings keep their order. */
-const ordered = (_key: string, value: unknown) =>
-  value && typeof value === "object" && !Array.isArray(value)
-    ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)) : value;
+/** What sending a value as JSON and reading it back would give, members in name order. */
+function plain(value: unknown): unknown {
+  const json = value as { toJSON?: () => unknown } | null;
+  if (json && typeof json === "object" && typeof json.toJSON === "function") value = json.toJSON();
+  if (typeof value === "number") return Number.isFinite(value) ? value + 0 : null;
+  if (Array.isArray(value)) return value.map(item => item === undefined ? null : plain(item));
+  if (!value || typeof value !== "object") return value;
+  const copy: encoding.Json = {};
+  for (const key of Object.keys(value).sort()) {
+    const member = (value as encoding.Json)[key];
+    if (member !== undefined) copy[key] = plain(member);
+  }
+  return copy;
+}
+/** The same for a whole answer, pausing inside long lists. */
+function* plainSteps(value: unknown): encoding.Steps<unknown> {
+  if (Array.isArray(value)) {
+    const copy: unknown[] = [];
+    for (let i = 0; i < value.length; i++) {
+      copy.push(value[i] === undefined ? null : plain(value[i]));
+      if ((i + 1) % 500 === 0) yield;
+    }
+    return copy;
+  }
+  if (!value || typeof value !== "object" || "toJSON" in value) return plain(value);
+  const copy: encoding.Json = {};
+  for (const key of Object.keys(value).sort()) {
+    const member = (value as encoding.Json)[key];
+    if (member !== undefined) copy[key] = yield* plainSteps(member);
+  }
+  return copy;
+}
 
 export async function spectralJson(path: string, init: RequestInit = {}): Promise<{ status: number; data: unknown }> {
-  const response = await spectralFetch(path, init);
-  return { status: response.status, data: await response.json() };
+  const body = typeof init.body === "string" ? JSON.parse(init.body) : undefined;
+  const answer = await spectralService().handle((init.method ?? "GET").toUpperCase(), path, body);
+  return { status: answer.status, data: await encoding.paced(plainSteps(answer.data)) };
 }
 
 /**
@@ -369,7 +409,6 @@ export async function spectralJson(path: string, init: RequestInit = {}): Promis
  * same method, path and JSON body, answered in this process.
  */
 export async function spectralFetch(path: string, init: RequestInit = {}): Promise<Response> {
-  const body = typeof init.body === "string" ? JSON.parse(init.body) : undefined;
-  const answer = await spectralService().handle((init.method ?? "GET").toUpperCase(), path, body);
-  return new Response(JSON.stringify(answer.data, ordered), { status: answer.status, headers: { "Content-Type": "application/json" } });
+  const { status, data } = await spectralJson(path, init);
+  return new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json" } });
 }

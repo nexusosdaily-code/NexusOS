@@ -73,15 +73,52 @@ export function integer(value: unknown): number {
 export const head = (value: string, count: number) => Array.from(value.slice(0, count * 2)).slice(0, count).join("");
 export const length = (value: string) => Array.from(value).length;
 
+// ── Long requests pause so the web server can answer others ──────────────────
+/** A calculation that pauses after each piece of work. */
+export type Steps<T> = Generator<void, T, void>;
+/** Characters handled between pauses. */
+const PIECE = 500;
+
+/** Runs without pausing, for short input. */
+export function run<T>(steps: Steps<T>): T {
+  let step = steps.next();
+  while (!step.done) step = steps.next();
+  return step.value;
+}
+/** Runs the same calculation, letting other requests in at every pause. */
+export async function paced<T>(steps: Steps<T>): Promise<T> {
+  let step = steps.next();
+  while (!step.done) {
+    await new Promise<void>(resolve => setImmediate(resolve));
+    step = steps.next();
+  }
+  return step.value;
+}
+function* each<T, R>(items: readonly T[], convert: (item: T, index: number) => R): Steps<R[]> {
+  const results: R[] = [];
+  for (let i = 0; i < items.length; i++) {
+    results.push(convert(items[i], i));
+    if ((i + 1) % PIECE === 0) yield;
+  }
+  return results;
+}
+
 // ── Totals over long lists, in pieces that fit one WLS run ───────────────────
-export function total(values: number[]): number {
+function* totalSteps(values: number[]): Steps<number> {
   let sum = 0;
-  for (let i = 0; i < values.length; i += 128) sum = wls("encoding", "add", sum, values.slice(i, i + 128));
+  for (let i = 0; i < values.length; i += 128) {
+    sum = wls("encoding", "add", sum, values.slice(i, i + 128));
+    if ((i / 128 + 1) % 8 === 0) yield;
+  }
   return sum;
 }
-function squares(values: number[], mean: number): number {
+export const total = (values: number[]): number => run(totalSteps(values));
+function* squares(values: number[], mean: number): Steps<number> {
   let sum = 0;
-  for (let i = 0; i < values.length; i += 100) sum = wls("encoding", "add_squares", sum, values.slice(i, i + 100), mean);
+  for (let i = 0; i < values.length; i += 100) {
+    sum = wls("encoding", "add_squares", sum, values.slice(i, i + 100), mean);
+    if ((i / 100 + 1) % 8 === 0) yield;
+  }
   return sum;
 }
 
@@ -91,8 +128,8 @@ export function ceToken(symbol: unknown): Json {
   const { ordinal, normalised } = wls("encoding", "token", value);
   return { protocol: "WNSP-CE", version: CE_VERSION, symbol: value, ordinal, normalised };
 }
-export function ceText(value: unknown): Json {
-  const tokens = Array.from(text(value), ceToken);
+export function* ceTextSteps(value: unknown): Steps<Json> {
+  const tokens = yield* each(Array.from(text(value)), symbol => ceToken(symbol));
   return { protocol: "WNSP-CE", version: CE_VERSION, input_text: value, token_count: tokens.length, tokens };
 }
 
@@ -124,23 +161,26 @@ function pairFrame(first: string, second: string, level: number, cycles: unknown
 const timeText = (seconds: number) => Number.isInteger(seconds) ? `${seconds}.0` : String(seconds);
 const sha256 = (value: string) => createHash("sha256").update(value.replace(/\p{Surrogate}/gu, "?"), "utf8").digest("hex");
 
-export function tokenStream(ce: Json, intensity: unknown, cycles: unknown, now: number): Json {
+export function* tokenStreamSteps(ce: Json, intensity: unknown, cycles: unknown, now: number): Steps<Json> {
   const level = intensityLevel(intensity);
   const tokens: unknown = ce.tokens === undefined ? [] : ce.tokens;
   if (!Array.isArray(tokens)) throw new TypeError("tokens must be a list");
-  const symbols = tokens.map(token => {
+  const symbols = yield* each(tokens, token => {
     if (!token || typeof token !== "object" || Array.isArray(token)) throw new TypeError("Each token must be an object");
     return text((token as Json).symbol === undefined ? " " : (token as Json).symbol);
   });
-  const spectral = symbols.map((symbol, i) => charFrame(symbol, level, i, now));
+  const spectral = yield* each(symbols, (symbol, i) => charFrame(symbol, level, i, now));
   const padded = symbols.length % 2 ? [...symbols, " "] : symbols;
   const frames: Json[] = [];
-  for (let i = 0; i < padded.length; i += 2) frames.push(pairFrame(padded[i], padded[i + 1], level, cycles));
+  for (let i = 0; i < padded.length; i += 2) {
+    frames.push(pairFrame(padded[i], padded[i + 1], level, cycles));
+    if ((i + 2) % PIECE === 0) yield;
+  }
 
   const wavelengths = spectral.map(f => f.wavelength_nm as number);
-  const sum = total(wavelengths);
+  const sum = yield* totalSteps(wavelengths);
   const mean: number = wls("encoding", "ratio", sum, wavelengths.length);
-  const gamma: number = wls("encoding", "coherence", sum, squares(wavelengths, mean), wavelengths.length);
+  const gamma: number = wls("encoding", "coherence", sum, yield* squares(wavelengths, mean), wavelengths.length);
   const seed = ce.input_text === undefined ? "" : String(ce.input_text);
   return {
     protocol: "WNSP-SE", version: SE_VERSION,
@@ -148,18 +188,18 @@ export function tokenStream(ce: Json, intensity: unknown, cycles: unknown, now: 
     coherence_gamma: wls("density", "rounded", gamma, 6),
     coherence_valid: gamma >= 0.70, coherence_threshold: 0.70,
     frame_count: spectral.length, spectral_frames: spectral, frames,
-    total_energy_joules: total(spectral.map(f => f.energy_joules)),
-    total_lambda_mass_kg: total(spectral.map(f => f.lambda_mass_kg)),
+    total_energy_joules: yield* totalSteps(spectral.map(f => f.energy_joules)),
+    total_lambda_mass_kg: yield* totalSteps(spectral.map(f => f.lambda_mass_kg)),
     chars_per_dual_frame: wls("encoding", "ratio", tokens.length, frames.length),
     physics_equation: "Λ = hf/c²",
     wascii_standard: "WNSP-SE v1.0 / November 2025",
   };
 }
 
-export function transmit(content: unknown, sender: unknown, recipient: unknown, intensity: unknown, cycles: unknown, now: number): Json {
+export function* transmitSteps(content: unknown, sender: unknown, recipient: unknown, intensity: unknown, cycles: unknown, now: number): Steps<Json> {
   intensityLevel(intensity);
-  const ce = ceText(content);
-  const se = tokenStream(ce, intensity, cycles, now);
+  const ce = yield* ceTextSteps(content);
+  const se = yield* tokenStreamSteps(ce, intensity, cycles, now);
   const characters = ce.token_count as number;
   const sum = wls("encoding", "envelope", characters, se.frame_count, 2);
   const chars: number = wls("encoding", "ratio", characters, se.frames.length);
@@ -193,7 +233,7 @@ export function transmit(content: unknown, sender: unknown, recipient: unknown, 
 }
 
 export function lambdaMessage(content: string, sender: unknown, recipient: unknown, intensity: unknown, cycles: unknown, now: number): Json {
-  const result = transmit(content, sender, recipient, intensity, cycles, now);
+  const result = run(transmitSteps(content, sender, recipient, intensity, cycles, now));
   const frames = result.layers.se.frames as Json[];
   const characters = length(content);
   const per: number = wls("encoding", "ratio", characters, frames.length);
@@ -223,14 +263,15 @@ export function charToWavelength(char: unknown): Json {
 }
 
 // ── Spectral vector (WASCII v2.0) ─────────────────────────────────────────────
-export function spectralVector(value: unknown): Json {
+export function* spectralVectorSteps(value: unknown): Steps<Json> {
   const input = text(value);
   const wavelengths: number[] = [];
   const states: Json[] = [];
   const keys = new Set<number>();
   const bands = new Map<number, number>();
-  let uv = 0, nir = 0, lowest = Infinity, highest = -Infinity;
+  let uv = 0, nir = 0, lowest = Infinity, highest = -Infinity, seen = 0;
   for (const ch of input) {
+    if (++seen % PIECE === 0) yield;
     const nm: number = wls("encoding", "vector_nm", ch);
     if (!nm) continue;
     const { key, nm: _raw, ...state } = wls("vector", "state", nm);
@@ -243,7 +284,7 @@ export function spectralVector(value: unknown): Json {
   }
   const empty = !wavelengths.length;
   const count = wavelengths.length;
-  const sum = total(wavelengths);
+  const sum = yield* totalSteps(wavelengths);
   const centroid: number = empty ? 0 : wls("vector", "centre", sum, count);
   const visible = [...bands.values()].reduce((a, b) => a + b, 0);
   let entropy = 0;
@@ -258,7 +299,7 @@ export function spectralVector(value: unknown): Json {
     bands: Object.fromEntries([...bands].sort((a, b) => a[0] - b[0])),
     extended_uv: uv, extended_nir: nir, character_states: states,
     centroid_nm: wls("vector", "rounded", centroid, 4),
-    bandwidth_nm: empty ? 0 : wls("vector", "spread", squares(wavelengths, centroid), count),
+    bandwidth_nm: empty ? 0 : wls("vector", "spread", yield* squares(wavelengths, centroid), count),
     spectral_entropy: entropy, dominant_nm: dominantNm,
     dominant_band: wls("vector", "dominant_name", dominantNm),
     compression_range: empty ? [0, 0] : [wls("vector", "rounded", lowest, 2), wls("vector", "rounded", highest, 2)],
@@ -336,11 +377,11 @@ export function capacity(): Json {
 }
 
 // ── Simulations ──────────────────────────────────────────────────────────────
-export function simulate(content: unknown, now: number): Json {
-  const result = transmit(content, "sim", "substrate", 32, 1, now);
+export function* simulateSteps(content: unknown, now: number): Steps<Json> {
+  const result = yield* transmitSteps(content, "sim", "substrate", 32, 1, now);
   const se = result.layers.se;
   const frames = se.frames as Json[];
-  const occupation = frames.map((frame, i) => {
+  const occupation = yield* each(frames, (frame, i) => {
     const start: number = wls("kernel", "occupancy", frame.wavelength_start_nm);
     const end: number = wls("kernel", "occupancy", frame.wavelength_end_nm);
     const oam = i % HILBERT.oam, pol = i % HILBERT.pol;
@@ -364,8 +405,8 @@ export function simulate(content: unknown, now: number): Json {
     coherence_valid: se.coherence_valid, coherence_threshold: 0.70,
     orthogonality_valid: ids.length === new Set(ids).size, orthogonality_proof: ORTHOGONAL,
     channel_occupation: occupation, hilbert_dim: HILBERT.total,
-    total_energy_joules: total(occupation.map(o => o.energy_joules)),
-    total_lambda_mass_kg: total(occupation.map(o => o.lambda_mass_kg)),
+    total_energy_joules: yield* totalSteps(occupation.map(o => o.energy_joules)),
+    total_lambda_mass_kg: yield* totalSteps(occupation.map(o => o.lambda_mass_kg)),
   };
 }
 
@@ -415,7 +456,7 @@ export async function encodeInstruction(
   instruction: string, label: unknown, now: number,
   allocate: (agent: string) => Promise<string>,
 ): Promise<Json> {
-  const result = transmit(instruction, "nexus_dev", "photon", 32, 1, now);
+  const result = await paced(transmitSteps(instruction, "nexus_dev", "photon", 32, 1, now));
   const frames = result.layers.se.frames as Json[];
   if (!frames.length) return { label, instruction, frames: [] };
   const first = frames[0], last = frames[frames.length - 1];

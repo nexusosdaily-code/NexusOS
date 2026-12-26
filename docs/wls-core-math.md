@@ -47,8 +47,14 @@ Text, whole numbers and rounded figures match exactly. Other decimals match
 within one part in 10^12. `sin`, `cos` and `log2` can differ in the last binary
 digit between platforms.
 
-## One new request limit
+## Long requests
 
 Requests that work through every character (character and spectral encoding,
-spectral vector, simulate, instruction map and app build) accept up to 20,000
-characters, because they now share the web server's thread.
+spectral vector, simulate, instruction map and app build) accept up to 100,000
+characters. They are worked through in pieces so the server can answer others,
+and requests over 20,000 characters take turns. Some other requests have their
+own smaller limits (transmit on the website accepts 10,000).
+
+The old protocol checks now run in `server/wnsp-protocol.test.ts`
+(`npm run test:protocol`). Answers recorded from the old service are in
+`docs/python-replacement/`.
