@@ -334,6 +334,9 @@ export class SpectralKernel {
 
   // ── Message bus ──────────────────────────────────────────────────────────
   send(src: string, dst: string, payload: unknown, priority: number, direction: number) {
+    for (const name of [src, dst]) {
+      if (!this.agents.has(name)) throw new Error(`Agent '${name}' not registered. Call register_agent() first.`);
+    }
     this.queue.push({ src, dst, payload, priority, direction, timestamp: this.now(), order: this.order++ });
     this.queue.sort(bySchedule);
     this.sent++;

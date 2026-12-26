@@ -87,12 +87,40 @@ describe("spectral service matches the recorded answers", () => {
 
   it("limits only the requests that work through every character", async () => {
     const service = createSpectralService(memoryStore(), () => clock, false);
-    const long = "word ".repeat(10_000);
+    const long = "word ".repeat(20_001);
     const encoded = await service.handle("POST", "/api/nexus/dev/encode", { instruction: long, label: "file" });
     expect(encoded).toMatchObject({ status: 200, data: { truncated: true } });
     expect((await service.handle("POST", "/api/wnsp/transmit", { content: long })).status).toBe(413);
     expect((await service.handle("GET", `/api/wnsp/spectral-vector?text=${encodeURIComponent(long)}`)).status).toBe(413);
   });
+
+  it("accepts long requests and keeps answering others while they run", async () => {
+    const service = createSpectralService(memoryStore(), () => clock, false);
+    const content = "word ".repeat(18_000);
+    const finished: string[] = [];
+    const long = service.handle("POST", "/api/wnsp/transmit", { content }).then(a => { finished.push("long"); return a; });
+    const second = service.handle("POST", "/api/wnsp/ce/encode", { content }).then(a => { finished.push("second long"); return a; });
+    const short = service.handle("GET", "/api/spectral/health").then(a => { finished.push("short"); return a; });
+    const [first, after] = await Promise.all([long, second, short]);
+    expect(finished).toEqual(["short", "long", "second long"]);
+    expect(first).toMatchObject({ status: 200, data: { summary: { characters: content.length } } });
+    expect(after).toMatchObject({ status: 200, data: { token_count: content.length } });
+  }, 60_000);
+
+  it("gives the same answers as the old service to a wider set of inputs", async () => {
+    const service = createSpectralService(memoryStore(), () => 1_800_000_000, false);
+    const cases: [string, unknown, number, unknown][] = JSON.parse(
+      readFileSync(new URL("../docs/python-replacement/side-by-side-answers.json", import.meta.url), "utf8"));
+    const failures: string[] = [];
+    for (const [path, body, status, response] of cases) {
+      const answer = await service.handle("POST", path, body);
+      const found = answer.status !== status ? [`status ${status} != ${answer.status}`]
+        : status === 200 ? differences(response, JSON.parse(JSON.stringify(answer.data))) : [];
+      if (found.length) failures.push(`${path} ${JSON.stringify(body).slice(0, 80)}\n  ${found.join("\n  ")}`);
+    }
+    expect(failures.join("\n")).toBe("");
+    expect(cases.length).toBe(300);
+  }, 60_000);
 
   it("keeps every entry of the recorded character table", () => {
     const table = reference.cases.find(c => c.path === "/api/wnsp/wascii/table")!.response.table;
