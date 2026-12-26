@@ -4,7 +4,7 @@ import { changeLegacySats, changeLegacyNxt } from "./legacy-sats"; // routes:not
 import { afterWalletCommit } from "./wallet-transaction-context"; // routes:not-a-handler
 import { settleLegacyInvoice } from "./legacy-invoice-settlement"; // routes:not-a-handler
 import { assertNewQueueInvoice, processLegacyLightningQueue, DefinitivePaymentFailure, PaymentOutcomeUnknown } from "./legacy-lightning-payments"; // routes:not-a-handler
-import { fetchSpectralJson, SpectralServiceError } from "./spectral-client"; // routes:not-a-handler
+import { spectralFetch, spectralJson } from "./spectral-service"; // routes:not-a-handler
 import { contractAmount, contractTransaction, ContractSecurityError, createContractActionGuard } from "./contract-security"; // routes:not-a-handler
 import { registerHardwareReviewHold } from "./hardware-review-hold"; // routes:not-a-handler
 import * as nostrService from "./nostr-service.js";
@@ -179,7 +179,6 @@ interface SignalingMessage {
   payload?: any;
 }
 
-const SPECTRAL_API_URL = "http://127.0.0.1:5001";
 const RATE_LIMIT_WINDOW_MS = 60 * 1000;
 const RATE_LIMIT_MAX_REQUESTS = 100;
 const AUTH_RATE_LIMIT_MAX = 10;
@@ -245,7 +244,7 @@ async function secureProxyToSpectralAPI(req: Request, res: Response, endpoint: s
     await storage.incrementRateLimit(identifier, endpoint, RATE_LIMIT_WINDOW_MS);
 
     const qs = new URLSearchParams(req.query as Record<string, string>).toString();
-    const url = `${SPECTRAL_API_URL}${endpoint}${qs ? `?${qs}` : ""}`;
+    const url = `${endpoint}${qs ? `?${qs}` : ""}`;
     const options: RequestInit = {
       method: req.method,
       headers: {
@@ -257,27 +256,17 @@ async function secureProxyToSpectralAPI(req: Request, res: Response, endpoint: s
       options.body = JSON.stringify(req.body);
     }
 
-    const response = await fetchSpectralJson(url, options);
+    const response = await spectralJson(url, options);
     
     await logAction(req, "spectral_api_call", "spectral_api", endpoint, {
       status: response.status,
     });
     
     res.status(response.status).json(response.data);
-  } catch (error: any) {
-    if (error instanceof SpectralServiceError && error.status === 504) {
-      await logAction(req, "spectral_api_timeout", "spectral_api", endpoint, {}, "failed", "Request timeout");
-      return res.status(504).json({ error: "Request timeout" });
-    }
-    
-    const status = error instanceof SpectralServiceError ? error.status : 503;
-    console.error(JSON.stringify({ event: "spectral_dependency_error", requestId: res.locals.requestId, status }));
+  } catch {
+    console.error(JSON.stringify({ event: "spectral_request_error", requestId: res.locals.requestId }));
     await logAction(req, "spectral_api_error", "spectral_api", endpoint, {}, "failed", "Spectral API request failed");
-    
-    res.status(status).json({
-      error: "Spectral API unavailable",
-      message: "The encoding service is not running. Please start the Spectral API.",
-    });
+    res.status(500).json({ error: "Spectral API unavailable" });
   }
 }
 
@@ -2819,7 +2808,7 @@ export async function registerRoutes(
       // Retain legacy spectral presentation without publishing the encoding or an unsalted hash.
       let encoding: import("./wallet-wave-service").WaveEncoding | undefined;
       try {
-        const encoded = await fetch(`${SPECTRAL_API_URL}/api/spectral/encode`, {
+        const encoded = await spectralFetch(`/api/spectral/encode`, {
           method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ text: content, options: {} }), signal: AbortSignal.timeout(5000),
         });
@@ -3149,7 +3138,7 @@ export async function registerRoutes(
   // ============================================
 
   // Protocol information — describes both WNSP-CE and WNSP-SE standards
-  // Hardware: spectrometer live readback (proxied to Python runtime)
+  // Hardware: spectrometer live readback (simulated reading)
   app.get("/api/hardware/spectrometer/read", optionalAuth, (req, res) => {
     secureProxyToSpectralAPI(req, res, "/api/hardware/spectrometer/read");
   });
@@ -4926,12 +4915,12 @@ export async function registerRoutes(
   app.post("/api/constitution/amendments", authenticate, amendmentHandler);
 
   // ── Agent Message Bus API ─────────────────────────────────────────
-  // Proxy to the Python WNSP bus + persistent message history in PostgreSQL
+  // WNSP message bus + persistent message history in PostgreSQL
 
   // All registered agents and their Ψ channels
   app.get("/api/agent-bus/agents", authenticate, async (req: Request, res: Response) => {
     try {
-      const r = await fetch(`${SPECTRAL_API_URL}/api/wnsp/agent/status`);
+      const r = await spectralFetch(`/api/wnsp/agent/status`);
       const d = await r.json();
       res.json(d);
     } catch (err: any) { res.status(500).json({ error: err.message }); }
@@ -4940,12 +4929,11 @@ export async function registerRoutes(
   // Bus queue + route log status
   app.get("/api/agent-bus/status", async (req: Request, res: Response) => {
     try {
-      const result = await fetchSpectralJson(`${SPECTRAL_API_URL}/api/wnsp/bus/status`);
+      const result = await spectralJson(`/api/wnsp/bus/status`);
       res.status(result.status).json(result.data);
-    } catch (error) {
-      const status = error instanceof SpectralServiceError ? error.status : 503;
-      console.error(JSON.stringify({ event: "spectral_dependency_error", requestId: res.locals.requestId, status }));
-      res.status(status).json({ error: error instanceof SpectralServiceError ? error.message : "Spectral API unavailable" });
+    } catch {
+      console.error(JSON.stringify({ event: "spectral_request_error", requestId: res.locals.requestId }));
+      res.status(500).json({ error: "Spectral API unavailable" });
     }
   });
 
@@ -4953,7 +4941,7 @@ export async function registerRoutes(
   app.get("/api/agent-bus/events", authenticate, async (req: Request, res: Response) => {
     try {
       const n = Math.min(100, Math.max(1, parseInt(String(req.query.n ?? "30"), 10) || 30));
-      const r = await fetch(`${SPECTRAL_API_URL}/api/kernel/events?n=${n}`);
+      const r = await spectralFetch(`/api/kernel/events?n=${n}`);
       const d = await r.json();
       res.json(d);
     } catch (err: any) { res.status(500).json({ error: err.message }); }
@@ -4972,13 +4960,13 @@ export async function registerRoutes(
     } catch (err: any) { res.status(500).json({ error: err.message }); }
   });
 
-  // Send a message — proxy to Python bus AND persist to PostgreSQL
+  // Send a message — through the bus AND persist to PostgreSQL
   app.post("/api/agent-bus/send", authenticate, async (req: Request, res: Response) => {
     try {
       const { src, dst, payload, priority = 5, msgType = "MESSAGE" } = req.body;
       if (!src || !dst || !payload) return res.status(400).json({ error: "src, dst, payload required" });
 
-      const busRes = await fetchSpectralJson(`${SPECTRAL_API_URL}/api/wnsp/bus/send`, {
+      const busRes = await spectralJson(`/api/wnsp/bus/send`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ src, dst, payload, priority }),
@@ -5026,14 +5014,14 @@ export async function registerRoutes(
 
       res.json({ success: true, ...busData });
     } catch (err: any) {
-      res.status(err instanceof SpectralServiceError ? err.status : 500).json({ error: err.message });
+      res.status(500).json({ error: err.message });
     }
   });
 
   // Dispatch the next queued message — proxy + update persistence
   app.post("/api/agent-bus/dispatch", authenticate, async (req: Request, res: Response) => {
     try {
-      const busRes = await fetch(`${SPECTRAL_API_URL}/api/wnsp/bus/dispatch`, { method: "POST" });
+      const busRes = await spectralFetch(`/api/wnsp/bus/dispatch`, { method: "POST" });
       const busData = await busRes.json() as any;
 
       if (busData.status === "dispatched") {
@@ -5056,7 +5044,7 @@ export async function registerRoutes(
     try {
       const { agent } = req.body;
       if (!agent) return res.status(400).json({ error: "agent required" });
-      const r = await fetch(`${SPECTRAL_API_URL}/api/wnsp/bus/receive`, {
+      const r = await spectralFetch(`/api/wnsp/bus/receive`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ agent }),
@@ -5069,7 +5057,7 @@ export async function registerRoutes(
   app.post("/api/agent-bus/emit", authenticate, async (req: Request, res: Response) => {
     try {
       const { event_type, agent_id, detail } = req.body;
-      const r = await fetch(`${SPECTRAL_API_URL}/api/kernel/events/emit`, {
+      const r = await spectralFetch(`/api/kernel/events/emit`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ event_type, agent_id, detail }),
@@ -5195,7 +5183,7 @@ export async function registerRoutes(
       let wlNm = null, psiCh = null, energyJ = null, feePaid = "0.00000001";
       if (memo) {
         try {
-          const er = await fetch(`${SPECTRAL_API_URL}/api/nexus/dev/encode`, {
+          const er = await spectralFetch(`/api/nexus/dev/encode`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ instruction: memo, label: "tx_memo" }),
@@ -5242,7 +5230,7 @@ export async function registerRoutes(
       const { content, minerAddress } = req.body;
       if (!content) return res.status(400).json({ error: "content required" });
 
-      const encRes = await fetch(`${SPECTRAL_API_URL}/api/nexus/dev/encode`, {
+      const encRes = await spectralFetch(`/api/nexus/dev/encode`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ instruction: content, label: "block_content" }),
@@ -5306,8 +5294,8 @@ export async function registerRoutes(
       const { content, label, data } = req.body;
       if (!content || !label) return res.status(400).json({ error: "content and label required" });
 
-      // Encode through the Python spectral engine
-      const encodeRes = await fetch(`${SPECTRAL_API_URL}/api/nexus/dev/encode`, {
+      // Encode through the spectral engine
+      const encodeRes = await spectralFetch(`/api/nexus/dev/encode`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ instruction: content, label }),
@@ -5419,7 +5407,7 @@ export async function registerRoutes(
           : `[Binary: ${file.originalname} | ${file.mimetype} | ${(file.size / 1024).toFixed(1)} KB]`;
 
         const encodeText = description ? `${label}: ${description}` : label;
-        const encodeRes = await fetch(`${SPECTRAL_API_URL}/api/nexus/dev/encode`, {
+        const encodeRes = await spectralFetch(`/api/nexus/dev/encode`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ instruction: encodeText, label }),
@@ -5511,7 +5499,7 @@ export async function registerRoutes(
       // Build block content — summary of what's being proven
       const blockContent = `SPECTRAL_AUDIT_BLOCK: ${auditTxs.length} records proven at λ addresses via Λ=hf/c² | hashes: ${auditTxs.map(t => t.memo?.split(":")[2]).join(",")}`;
 
-      const encRes = await fetch(`${SPECTRAL_API_URL}/api/nexus/dev/encode`, {
+      const encRes = await spectralFetch(`/api/nexus/dev/encode`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ instruction: blockContent, label: "audit_block" }),
@@ -5728,7 +5716,7 @@ export async function registerRoutes(
     try {
       const { text, label } = req.body as { text?: string; label?: string };
       if (!text) return res.status(400).json({ error: "text is required" });
-      const encodeRes = await fetch(`${SPECTRAL_API_URL}/api/nexus/dev/encode`, {
+      const encodeRes = await spectralFetch(`/api/nexus/dev/encode`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ instruction: text, label: label || "preview" }),
@@ -5746,7 +5734,7 @@ export async function registerRoutes(
     try {
       const text = String(req.query.text ?? "").trim().slice(0, 1000);
       if (!text) return res.status(400).json({ error: "text is required" });
-      const encRes = await fetch(`${SPECTRAL_API_URL}/api/nexus/dev/encode`, {
+      const encRes = await spectralFetch(`/api/nexus/dev/encode`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ instruction: text, label: "public" }),
@@ -6381,7 +6369,7 @@ export async function registerRoutes(
         const videoData = file.buffer.toString("base64");
 
         const encodeText = `${title}${description ? ": " + description : ""}`;
-        const encodeRes = await fetchSpectralJson(`${SPECTRAL_API_URL}/api/nexus/dev/encode`, {
+        const encodeRes = await spectralJson(`/api/nexus/dev/encode`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ instruction: encodeText, label: title }),
@@ -6443,7 +6431,7 @@ export async function registerRoutes(
         res.json({ success: true, record, spectral: enc, videoId,
           ordinal: uploadOrdinal ? { units: uploadOrdinal.ordinalUnits.toString(), nxt: (Number(uploadOrdinal.ordinalUnits) / 1e8).toFixed(8) } : null });
       } catch (err: any) {
-        res.status(err instanceof SpectralServiceError ? err.status : 500).json({ error: err.message });
+        res.status(500).json({ error: err.message });
       }
     });
   });

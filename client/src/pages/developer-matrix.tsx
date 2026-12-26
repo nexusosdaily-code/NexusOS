@@ -960,7 +960,7 @@ git clone https://github.com/nexusosdaily-code/NexusOS-Genesis-Block.git
 | File | Description |
 |------|-------------|
 | \`wnsp_protocol_v7.py\` | WASCII table, WnspFrame, PSQ, coherence γ |
-| \`spectral_api.py\` | Flask API server (port 5001) |
+| \`server/spectral-service.ts\` | Spectral encoding requests (WavelengthScript) |
 | \`server/routes.ts\` | Express API gateway (port 5000) |
 | \`shared/schema.ts\` | Drizzle ORM schema, all table types |
 

@@ -92,8 +92,8 @@ The frontend utilizes React 18, TypeScript, and Vite, employing Radix UI compone
 - **State Management**: TanStack React Query
 - **Forms**: React Hook Form with Zod
 
-### Backend — Two Runtime Architecture
-The system employs synchronized Node.js/TypeScript (port 5000) and Python/Flask (port 5001) runtimes. The Node.js runtime handles core application logic (authentication, wallet, P2P media, governance, user APIs) and proxies WNSP protocol calls to the Python runtime. The Python runtime is dedicated to spectral physics, WNSP encoding, K1 Orchestration, and compression state calculations.
+### Backend — One Server
+A single Node.js/TypeScript server (port 5000 in production) handles application logic and also answers the spectral, WNSP encoding, agent bus and kernel requests in process (`server/spectral-service.ts`, `spectral-encoding.ts`, `spectral-kernel.ts`). Their calculations are WavelengthScript programs (`shared/wls-spectral-programs.ts`, profile `WLS-CORE-MATH/1`, see `docs/wls-core-math.md`). No Python service is started. Replies are checked against answers recorded from the retired service (`docs/python-replacement/`). The old service and all Python packages were removed with the founder's approval (26 December 2026). Old Python apps and dashboards are kept as files and no longer run; `npm run test:python` no longer exists. The Python interpreter stays for small standard-library checkers used by the tests. Do not add Python packages without a new founder decision. WavelengthScript must not contain or depend on foreign languages.
 
 ### Data Layer
 - **Database**: PostgreSQL for persistent data and session storage.
@@ -111,7 +111,7 @@ Authentication is phone number-based. The system includes an NXT token wallet (8
 This core protocol replaces cryptographic hashing with electromagnetic wave physics, utilizing Maxwell equation validation and wavelength-based addressing. Transaction costs are derived from wavelength-frequency-energy calculations, reflecting energy differences between compression states. It includes WNSP-CE v1.0 (Character Encoding) and WNSP-SE v1.0 (Spectral Encoding) for mapping data to physical wave frames, and WNSP-URI v1.0 for deterministic, censorship-proof addressing (`wnsp://Ψ(wdm,oam,pol)/path`). A Hilbert Space Channel Model defines 51,200 orthogonal communication channels.
 
 ### WNSP AI Operating System Kernel (v1.0.0)
-A Python kernel with a 6-phase boot process, persistent state via PostgreSQL, an authority/permission layer, a `KernelEventBus` for event handling, a dead agent watchdog, and a blockchain auditor.
+A kernel inside the server with a 6-phase boot process, persistent state via PostgreSQL, an authority/permission layer, a `KernelEventBus` for event handling, a dead agent watchdog, and a blockchain auditor.
 
 ### Governance System (Stage 5)
 On-chain protocol governance allows KERNEL-band or higher users to submit proposals to change 11 live protocol parameters. Voting is weighted by spectral authority band. Proposals require specific vote and weight thresholds to pass, triggering immediate updates to in-memory fee/burn stores.

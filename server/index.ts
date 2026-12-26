@@ -8,7 +8,7 @@ import { waveVaultInputBoundary, waveVaultInputError } from "./wave-vault-bounda
 import { serveStatic } from "./static";
 import { createServer } from "http";
 import { execSync } from "child_process";
-import { SpectralProcess } from "./spectral-process";
+import { spectralService } from "./spectral-service";
 import { seedGenesisBlock } from "./genesis";
 import { seedGenesisUser, seedReplitAIAccount, seedBlockedEntities } from "./genesis_user";
 import { sealConstitution, isTransientDbError } from "./constitution_seal";
@@ -30,18 +30,17 @@ import { browserContentSecurityPolicy } from "./browser-policy";
 import { requestDiagnostics, requestErrorHandler } from "./http-diagnostics";
 import { createApiResponseLogger } from "./api-response-logger";
 
-// Fail before listeners, Python processes or background jobs start.
+// Fail before listeners or background jobs start.
 assertPatchedNodeRuntime(process.versions.node);
 console.info(`[Runtime security] Node.js ${process.versions.node}; OpenSSL ${process.versions.openssl}`);
 const app = express();
 const httpServer = createServer(app);
 
-const spectralProcess = new SpectralProcess();
 let shuttingDown = false;
 async function shutdown() {
   if (shuttingDown) return;
   shuttingDown = true;
-  await spectralProcess.stop();
+  spectralService().stop();
   process.exit(0);
 }
 process.on("SIGINT", shutdown);
@@ -57,8 +56,8 @@ process.on("unhandledRejection", (reason) => {
   console.error("[CRASH GUARD] Unhandled rejection — server staying up:", reason);
 });
 
-// Required by the existing encode, upload and agent-bus routes in BOTH modes.
-spectralProcess.start();
+// Restores agent channels and starts their watchdog, as at every start before.
+spectralService().start().catch(() => console.warn("[Spectral] Kernel start unavailable"));
 
 declare module "http" {
   interface IncomingMessage {
@@ -225,10 +224,10 @@ app.get("/.well-known/apple-app-site-association", (_req, res) => {
 // Fix: answer / with 200 during the startup window, then hand off to static.
 let serverReady = false;
 app.get("/health", (_req, res) => res.json({
-  status:   bootState.degraded || !spectralProcess.ready ? "degraded" : "ok",
+  status:   bootState.degraded || !spectralService().kernel.running ? "degraded" : "ok",
   ready:    serverReady,
   degraded: bootState.degraded,
-  spectralReady: spectralProcess.ready,
+  spectralReady: spectralService().kernel.running,
   ...(bootState.sealError ? { sealError: bootState.sealError } : {}),
   ts: Date.now(),
 }));

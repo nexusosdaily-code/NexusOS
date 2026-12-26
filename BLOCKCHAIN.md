@@ -197,28 +197,24 @@ cd NexusOS
 # 2. Install Node deps
 npm install
 
-# 3. Install Python deps
-pip install flask flask-cors requests psycopg2-binary
-
-# 4. Set environment
+# 3. Set environment
 export DATABASE_URL="postgresql://user:password@localhost:5432/nexusos"
 
-# 5. Run migrations (Drizzle)
+# 4. Run migrations (Drizzle)
 npm run db:push
 
-# 6. Start both runtimes
+# 5. Start the server
 npm run dev
 ```
 
 This starts:
-- **Node.js / Express** on port 5000 — auth, wallets, P2P, governance, blockchain API
-- **Python / Flask** on port 5001 — spectral encoder, WNSP physics, compression states
+- **Node.js / Express** on port 5000 — auth, wallets, P2P, governance, blockchain API and spectral encoding (calculations in WavelengthScript)
 
 ### Key API endpoints to test
 
 ```bash
 # Physics: derive a Ψ channel
-curl http://localhost:5001/api/nexus/dev/encode \
+curl http://localhost:5000/api/nexus/dev/encode \
   -H "Content-Type: application/json" \
   -d '{"instruction": "hello world", "label": "test"}'
 
@@ -266,7 +262,7 @@ Navigate to `/wnsp-vm` in the browser. Pick a sample program, hit **RUN** or ste
 | WNSP VM | `client/src/pages/wnsp-vm.tsx` | Opcode execution, register state, step debugger |
 | WavelengthScript | `client/src/pages/wavelength-lang.tsx` | Write and compile programs |
 | CE→SE pipeline | `client/src/pages/learn.tsx` | Full 4-stage encode/compile/execute flow |
-| Spectral API | `spectral_api.py` (port 5001) | Physics encoding, compression states |
+| Spectral API | `server/spectral-service.ts` | Physics encoding, compression states |
 | Schema | `shared/schema.ts` | All tables — transactions, blocks, mempool, wallets |
 | Governance | `/governance` in the UI | Submit and vote on live protocol parameter changes |
 

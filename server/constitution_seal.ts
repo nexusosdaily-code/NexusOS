@@ -19,6 +19,7 @@
  */
 
 import crypto from "crypto";
+import { spectralFetch } from "./spectral-service";
 
 // ── Transient DB error classifier ─────────────────────────────────────────────
 // Exported so server/index.ts can use it inside sealConstitutionWithRetry and
@@ -59,8 +60,6 @@ const H = 6.62607015e-34;       // J·s
 const CONSTITUTION_FREQ_HZ   = C / (CONSTITUTION_WAVELENGTH_NM * 1e-9);
 const CONSTITUTION_ENERGY_J  = H * CONSTITUTION_FREQ_HZ;
 const CONSTITUTION_LAMBDA_KG = CONSTITUTION_ENERGY_J / (C * C);
-
-const SPECTRAL_API_URL = process.env.SPECTRAL_API_URL ?? "http://localhost:5001";
 
 // ── Canonical constitutional text ─────────────────────────────────────────────
 // This is the authoritative text. Its SHA-256 is mined into the chain.
@@ -139,7 +138,7 @@ async function ceEncodeHash(hash: string): Promise<{ psiChannel: string; wavelen
   const ctrl = new AbortController();
   const tid = setTimeout(() => ctrl.abort(), 5_000);
   try {
-    const res = await fetch(`${SPECTRAL_API_URL}/api/nexus/dev/encode`, {
+    const res = await spectralFetch(`/api/nexus/dev/encode`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ instruction: hash, label: "constitution_hash" }),

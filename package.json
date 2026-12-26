@@ -197,7 +197,6 @@
     "db:push": "drizzle-kit push",
     "dev": "NODE_ENV=development node_modules/.bin/node node_modules/tsx/dist/cli.mjs server/index.ts",
     "dev:client": "vite dev --port 5000",
-    "pip:project": "python -I -m pip",
     "predev": "fuser -k 5000/tcp 2>/dev/null; fuser -k 5001/tcp 2>/dev/null; sleep 3; fuser -k 5000/tcp 2>/dev/null; fuser -k 5001/tcp 2>/dev/null; sleep 1; true",
     "start": "NODE_ENV=production node_modules/.bin/node dist/index.cjs",
     "test": "vitest run",

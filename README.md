@@ -368,18 +368,14 @@ instructions. It does not replace cryptographic hashes, conventional physical
 memory or a computer's underlying operating system. Native photonic execution
 remains a hardware research objective.
 
-In development, `npm run dev` starts:
+`npm run dev` starts one Node.js server (port 5000): authentication, wallet, P2P
+media, blockchain, API and the spectral encoding requests, whose calculations are
+written in WavelengthScript.
 
-- **Node.js on port 5000** — authentication, wallet, P2P media, blockchain, API gateway
-- **Python/Flask on port 5001** — spectral encoding and numerical models
-
-The development Flask subprocess is skipped in production by `server/index.ts`;
-do not assume that the standalone Python endpoints are production services.
-
-The moment both are running, you can do this:
+Once it is running, you can do this:
 
 ```bash
-curl -X POST http://localhost:5001/api/nexus/dev/encode \
+curl -X POST http://localhost:5000/api/nexus/dev/encode \
   -H "Content-Type: application/json" \
   -d '{"instruction": "hello world", "label": "test"}'
 ```
@@ -613,35 +609,25 @@ The diagram summarises components rather than certifying a deployed topology:
 │    TanStack Query · React Hook Form · Radix UI       │
 └───────────────────────┬─────────────────────────────┘
                         │ HTTP / WebSocket
-          ┌─────────────┴──────────────┐
-          │                            │
-┌─────────▼──────────┐      ┌──────────▼─────────┐
-│  Node.js / Express │      │  Python / Flask     │
-│  Port 5000         │─────▶│  Port 5001          │
-│                    │      │                     │
-│  · Auth / sessions │      │  · CE encoder       │
-│  · NXT wallet      │      │  · SE encoder       │
-│  · P2P media       │      │  · Hilbert router   │
-│  · Blockchain      │      │  · AI OS kernel     │
-│  · API gateway     │      │  · Physics engine   │
-│  · Telegram feed   │      │                     │
-└─────────┬──────────┘      └──────────┬──────────┘
-          │                            │
-          └──────────────┬─────────────┘
-                         │
-               ┌─────────▼──────────┐
-               │    PostgreSQL       │
-               │  Sessions · Agents  │
-               │  Wallets · Blocks   │
-               │  Spectral records   │
-               │  Telegram videos    │
-               └────────────────────┘
+              ┌─────────▼──────────┐
+              │  Node.js / Express │
+              │  Port 5000         │
+              │  · Auth / sessions │
+              │  · NXT wallet      │
+              │  · P2P media       │
+              │  · Blockchain      │
+              │  · Spectral kernel │
+              │    (WavelengthScript)
+              └─────────┬──────────┘
+              ┌─────────▼──────────┐
+              │    PostgreSQL       │
+              └────────────────────┘
 ```
 
 Key files:
 
 ```
-spectral_api.py          — The physics engine. CE→SE encoder, Hilbert router, kernel
+server/spectral-service.ts — Spectral encoding, channel router and kernel requests
 server/routes.ts         — Main API route wiring; delegates to feature modules
 shared/schema.ts         — Drizzle ORM schema. Single source of truth for all tables.
 client/src/pages/        — Application and research pages
@@ -672,7 +658,6 @@ of optical components.
 ### Prerequisites
 
 - Node.js 20+
-- Python 3.11+
 - PostgreSQL 14+
 
 ### Setup
@@ -682,25 +667,24 @@ git clone https://github.com/nexusosdaily-code/NexusOS.git
 cd NexusOS
 
 npm install
-pip install flask flask-cors psycopg2-binary
 
 # Set DATABASE_URL environment variable
 npm run dev
 ```
 
-Both runtimes start together in development. Configure required services and
+One server starts. Configure required services and
 credentials privately; do not commit credentials or production data.
 
 ### Inspect the development software model
 
 ```bash
 # Encode an instruction — inspect calculated spectral fields, not emitted light
-curl -X POST http://localhost:5001/api/nexus/dev/encode \
+curl -X POST http://localhost:5000/api/nexus/dev/encode \
   -H "Content-Type: application/json" \
   -d '{"instruction": "function authenticate(user, password)", "label": "auth"}'
 
 # Compare another input under the same endpoint's mapping profile
-curl -X POST http://localhost:5001/api/nexus/dev/encode \
+curl -X POST http://localhost:5000/api/nexus/dev/encode \
   -H "Content-Type: application/json" \
   -d '{"instruction": "NEXUSOS", "label": "genesis"}'
 

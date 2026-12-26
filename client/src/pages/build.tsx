@@ -42,8 +42,8 @@ const ROLES = [
     title: "Physics Engine",
     color: "text-amber-400",
     border: "border-amber-500/30 bg-amber-950/10",
-    what: "Extend the Python spectral API — new compression state calculations, Maxwell equation validators, spectral encoding.",
-    skills: ["Python", "Physics / E=hf", "Flask APIs"],
+    what: "Extend the spectral calculations in WavelengthScript — new compression state calculations, Maxwell equation validators, spectral encoding.",
+    skills: ["WavelengthScript", "Physics / E=hf", "TypeScript"],
     reward: "NXT bounty per merged feature",
   },
   {
@@ -69,7 +69,6 @@ cd NexusOS
 
 # 2. Install
 npm install
-pip install flask flask-cors requests psycopg2-binary
 
 # 3. Configure
 export DATABASE_URL="postgresql://user:password@localhost:5432/nexusos"
@@ -77,7 +76,7 @@ npm run db:push
 
 # 4. Run
 npm run dev
-# Node.js → port 5000  |  Python Flask → port 5001`;
+# Server → port 5000`;
 
 function CopyBlock({ code, label }: { code: string; label: string }) {
   const [copied, setCopied] = useState(false);
@@ -354,11 +353,11 @@ export default function BuildWithUsPage() {
         <section>
           <h2 className="text-2xl font-bold mb-2">Local dev setup</h2>
           <p className="text-white/40 text-sm mb-4">
-            Node.js 20+, Python 3.10+, PostgreSQL 14+. Both runtimes start with one command.
+            Node.js 20+ and PostgreSQL 14+. The server starts with one command.
           </p>
           <CopyBlock code={DEV_COMMANDS} label="Dev setup commands" />
           <p className="text-white/30 text-xs mt-3">
-            After boot: Node.js runs on port 5000 (API, wallet, blockchain) · Python runs on port 5001 (spectral encoder, physics)
+            After boot: the server runs on port 5000 (API, wallet, blockchain, spectral calculations)
           </p>
         </section>
 

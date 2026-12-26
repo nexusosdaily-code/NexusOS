@@ -113,17 +113,14 @@ This governs all energy requirements for Lambda mode operations:
     color: "from-blue-500 to-cyan-500",
     content: [
       {
-        heading: "Overview — Two Operating Runtimes, One Protocol",
-        text: `NexusOS runs on two distinct runtimes that work in sync:
+        heading: "Overview — One Server, One Protocol",
+        text: `NexusOS answers WNSP protocol requests inside its own server.
 
-**Runtime 1 — Node.js / TypeScript (port 5000)**
-Main application server. Handles authentication, wallet, P2P media, governance, and all user-facing APIs. Proxies WNSP protocol calls to the Python runtime.
+**Server — Node.js / TypeScript (port 5000)**
+Handles authentication, wallet, P2P media, governance and all user-facing APIs.
 
-**Runtime 2 — Python / Flask (port 5001)**
-Spectral physics engine. Implements the WNSP encoding standards, K1 Orchestration Runtime, and all Lambda Boson physics calculations.
-
-**How They Sync:**
-The Node.js server acts as a secure gateway. Every WNSP protocol call from the frontend is rate-limited, logged, and proxied to the Python engine. The Python engine does the physics and returns structured frames. Neither runtime reaches into the other's domain.
+**Spectral calculations — WavelengthScript**
+The encoding, channel and density figures are calculated by WavelengthScript programs using the WLS-CORE-MATH/1 profile. There is no second runtime.
 
 **Protocol Standard:** WNSP/7.1
 **License:** AGPL-3.0 (companies must contribute back to community)`,

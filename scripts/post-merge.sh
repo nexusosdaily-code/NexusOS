@@ -8,9 +8,6 @@ fi
 
 npm install --legacy-peer-deps
 
-if [ -f requirements.txt ]; then
-  pip install -r requirements.txt --quiet
-fi
 
 npx tsx scripts/bootstrap-community-election-dev.ts
 npx tsx scripts/apply-community-election-dev-guards.ts

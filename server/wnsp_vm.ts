@@ -4,6 +4,7 @@
 //            CALL (sub-contract invocation).
 import { encodeVMName, vmBand } from "../shared/wnsp-model";
 import { assertVmSource, assertLegacyExecutionSource, UnsupportedExecutionError, VM_MAX_CYCLES } from "../shared/vm-security";
+import { spectralFetch } from "./spectral-service";
 
 // ── Physics helpers ───────────────────────────────────────────────────────────
 export function nmToBand(nm: number): string {
@@ -417,7 +418,7 @@ export function runToHalt(
 }
 
 // ── Fire kernel side-effects — post-halt, non-blocking ───────────────────────
-// Handles: AGENT_REGISTER → Python coordinator + wnsp_kernel_events
+// Handles: AGENT_REGISTER → agent coordinator + wnsp_kernel_events
 //          KERNEL_EMIT / KERNEL_BROAD → wnsp_kernel_events
 // XFER_NXT, XFER_SATS, SUBCALL, STATE_WRITE are handled by the route handler.
 export async function fireEffects(
@@ -434,7 +435,7 @@ export async function fireEffects(
     await checkPermission();
     try {
       if (fx.type === "AGENT_REGISTER" && fx.name) {
-        await fetch("http://localhost:5001/api/wnsp/agent/allocate", {
+        await spectralFetch("/api/wnsp/agent/allocate", {
           method:  "POST",
           headers: { "Content-Type": "application/json" },
           body:    JSON.stringify({ agent_name: fx.name, intent: "contract_agent" }),
