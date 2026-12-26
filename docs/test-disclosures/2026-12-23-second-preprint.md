@@ -1,5 +1,10 @@
 # Test disclosure — second preprint code (23 December 2026)
 
+> **Test machine, not the live website.** The test results in this report came
+> from our test machines or GitHub's test runners, not from the live website or
+> users' devices. A failed or skipped test here is not a report that the live
+> site failed, and a pass does not prove how the live site behaves.
+
 Preprint: https://doi.org/10.5281/zenodo.25362862 (18 December 2026)
 
 ## What happened

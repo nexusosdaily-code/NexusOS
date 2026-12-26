@@ -1,5 +1,13 @@
 # Full no-skip run passed; intermittent Safari-engine crash still open (2026-12-26)
 
+> **Test machine, not the live website.** The test results in this report came
+> from our test machines or GitHub's test runners, not from the live website or
+> users' devices. A failed or skipped test here is not a report that the live
+> site failed, and a pass does not prove how the live site behaves.
+>
+> The crash described below happened in a practice browser used only for
+> testing. It is not part of the website.
+
 Source: Replit workspace only (commit e34226ce plus refreshed development record
 files), Node 22.23.4. These results were NOT produced from a fresh GitHub copy.
 Website not published. The workspace also holds a maintenance fix that is not
