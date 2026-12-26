@@ -130,20 +130,20 @@ describe("character to spectral handoff", () => {
 });
 
 describe("channel coordinates", () => {
-  const TOTAL = 256 * 50 * 2;
-  const all = () => Array.from({ length: TOTAL }, (_, index) => {
-    const { wdm_i, oam_j, pol_k } = wls("kernel", "coordinates", index);
-    return { index, wdm: wdm_i as number, oam: oam_j as number, pol: pol_k as number };
+  const TOTAL = 256 * 50 * 2 * 2;
+  let cached: { index: number; wdm: number; oam: number; pol: number; dir: number }[] | undefined;
+  const all = () => cached ??= Array.from({ length: TOTAL }, (_, index) => {
+    const { wdm_i, oam_j, pol_k, dir_d } = wls("kernel", "coordinates", index);
+    return { index, wdm: wdm_i as number, oam: oam_j as number, pol: pol_k as number, dir: dir_d as number };
   });
   it("turns an index into coordinates and back", () => {
-    expect(all().filter(c => wls("kernel", "channel_index", c.wdm, c.oam, c.pol) !== c.index)).toEqual([]);
+    expect(all().filter(c => wls<number>("kernel", "channel_index", c.wdm, c.oam, c.pol) * 2 + c.dir !== c.index)).toEqual([]);
   }, 60_000);
-  it("gives every index its own coordinates, in both directions", () => {
-    const labels = new Set(all().flatMap(c => [1, -1].map(d => new Channel(c.wdm, c.oam, c.pol).directional(d))));
-    expect(labels.size).toBe(51_200);
+  it("gives every index its own coordinates", () => {
+    expect(new Set(all().map(c => `${c.wdm},${c.oam},${c.pol},${c.dir}`)).size).toBe(51_200);
   }, 60_000);
   it("keeps coordinates within bounds", () => {
-    expect(all().filter(c => c.wdm < 0 || c.wdm > 255 || c.oam < 0 || c.oam > 49 || c.pol < 0 || c.pol > 1)).toEqual([]);
+    expect(all().filter(c => c.wdm < 0 || c.wdm > 255 || c.oam < 0 || c.oam > 49 || c.pol < 0 || c.pol > 1 || c.dir < 0 || c.dir > 1)).toEqual([]);
   }, 60_000);
 });
 
