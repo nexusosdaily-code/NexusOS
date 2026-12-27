@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import { createRequire } from "node:module";
 import { UNICODE_SCRIPT_EXAMPLES } from "../shared/unicode-script-examples";
 import {
-  encodeUnicodeCE, decodeUnicodeCE, unicodeCoordinateWavelength,
+  encodeUnicodeCE, decodeUnicodeCE, parseUnicodeCE, serializeUnicodeCE, unicodeCoordinateWavelength,
   UNICODE_CE_PROFILE, UNICODE_CE_MAX_BYTES,
 } from "../shared/unicode-ce";
 
@@ -131,5 +131,33 @@ print(json.dumps([{"payload":encode_unicode_ce(s),"decoded":decode_unicode_ce(en
       profile: UNICODE_CE_PROFILE,
       frames: Array(UNICODE_CE_MAX_BYTES + 1).fill({ wdm: 0, oam: 0, pol: "H" }),
     })).toThrow(/oversized/);
+  });
+});
+
+describe("one exact written form", () => {
+  const written = serializeUnicodeCE("Hi");
+
+  it("accepts the encoder's own output", () => {
+    for (const text of samples) expect(parseUnicodeCE(serializeUnicodeCE(text))).toBe(text);
+  });
+
+  it.each([
+    ["extra payload field", written.replace('{"profile"', '{"note":1,"profile"')],
+    ["extra frame field", written.replace('"pol":"H"}', '"pol":"H","x":1}')],
+    ["repeated field", written.replace('{"profile"', '{"profile":"other","profile"')],
+    ["spaces", written.replace('":', '": ')],
+    ["trailing line break", written + "\n"],
+    ["reordered payload fields", JSON.stringify({ frames: encodeUnicodeCE("Hi").frames, profile: UNICODE_CE_PROFILE })],
+    ["reordered frame fields", written.replace('"wdm":72,"oam":0', '"oam":0,"wdm":72')],
+    ["another number spelling", written.replace('"wdm":72', '"wdm":72.0')],
+    ["negative zero", written.replace('"oam":0', '"oam":-0')],
+    ["escaped string", written.replace('"pol":"H"', '"pol":"\\u0048"')],
+  ])("refuses %s", (_label, other) => {
+    expect(other).not.toBe(written);
+    expect(() => parseUnicodeCE(other)).toThrow();
+  });
+
+  it("refuses extra fields in an already parsed payload", () => {
+    expect(() => decodeUnicodeCE({ ...encodeUnicodeCE("Hi"), note: 1 })).toThrow("outside profile and frames");
   });
 });
