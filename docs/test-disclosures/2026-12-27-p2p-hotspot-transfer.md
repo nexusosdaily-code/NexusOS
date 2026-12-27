@@ -5,7 +5,7 @@ Manual test by the founder, not an automated test run.
 
 ## Setup, as described by the founder
 Samsung tablet and iPad using the P2P page, with the tablet now online through a
-phone hotspot (earlier tests had used Bluetooth for its connection).
+phone hotspot (earlier tests involved a Bluetooth link to the phone).
 
 ## Result
 The founder reported that the transfer worked. At the end he left the P2P page
@@ -38,4 +38,6 @@ checked by hand; the whole-file check covers them.
   remains RED.
 
 ## Earlier finding, as stated by the founder
-Sharing over a Bluetooth internet connection works, but media takes too long.
+Sharing with a Bluetooth link to the phone works, but media takes too long.
+The founder later said the phone was not sharing its data with the tablet; see
+the corrected Wave Vault record.
