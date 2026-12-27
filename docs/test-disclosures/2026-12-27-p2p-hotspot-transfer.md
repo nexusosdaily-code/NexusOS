@@ -21,6 +21,13 @@ not a clean pass.
 - A 32.2 MB video: "Cancelled". When and why are not verified. No successful P2P
   transfer of this long video is shown.
 
+## Seen on the iPad (founder's recording)
+The received screen recording shows "Integrity verified: SHA-256 + Merkle" for
+the whole file, with chunks numbered 0 to 98 (99 chunks). The founder used
+"Verify chunk", which checks one chunk at a time: "Chunk 0: verified" and
+"Chunk 98: verified" are visible. The other chunks were not each shown being
+checked by hand; the whole-file check covers them.
+
 ## Limits
 - The recording (sampled frames only, no sound review) and photo are not
   published because they show personal content and account details.
