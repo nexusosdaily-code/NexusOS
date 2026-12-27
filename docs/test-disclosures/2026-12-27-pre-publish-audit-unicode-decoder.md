@@ -13,3 +13,9 @@
 
     A failed test means this audit is not a green light.
     
+    ## Founder ruling (2026-12-27)
+
+    The founder ruled that this failure is in the pretend test browser only, not the live website, and does not block publishing. The test result stays recorded as failed; the audit did not pass cleanly.
+
+    Today's live tests on a real phone (a public broadcast and a Unicode round trip) passed on the previously published code. They did not include the private video call case that failed here, or the unpublished decoder change.
+    
