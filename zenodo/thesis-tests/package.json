@@ -27,5 +27,8 @@
     "tsx": "4.21.0",
     "esbuild": "0.28.2",
     "@types/node": "20.19.24"
+  },
+  "overrides": {
+    "esbuild": "$esbuild"
   }
 }
