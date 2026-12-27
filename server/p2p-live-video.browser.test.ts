@@ -354,7 +354,7 @@ describe.skipIf(process.env.WNSP_LIVE_VIDEO_BROWSER_TEST !== "1")("isolated nati
     expect(created.status()).toBe(201);
     const { stream } = await created.json();
     expect(stream.status).toBe("pending");
-    expect((await viewer.request.post(origin + `/api/streams/${stream.id}/join`)).status()).toBe(400);
+    expect((await viewer.request.post(origin + `/api/streams/${stream.id}/join`)).status()).toBe(isPublic ? 400 : 404);
     const pendingDiscovery = await (await viewer.request.get(origin + "/api/streams/live")).json();
     expect(pendingDiscovery.streams.some((s: any) => s.id === stream.id)).toBe(false);
 
@@ -370,7 +370,7 @@ describe.skipIf(process.env.WNSP_LIVE_VIDEO_BROWSER_TEST !== "1")("isolated nati
     expect(discovery.streams.some((s: any) => s.id === stream.id)).toBe(isPublic);
     if (!isPublic) {
       const outsider=await pageFor(viewerBrowser,"outsider");
-      expect((await outsider.request.post(origin + `/api/streams/${stream.id}/join`)).status()).toBe(403);
+      expect((await outsider.request.post(origin + `/api/streams/${stream.id}/join`)).status()).toBe(404);
     }
     await receive(stream.id);
     await owner.getByTestId("button-close").click();
@@ -406,10 +406,10 @@ describe.skipIf(process.env.WNSP_LIVE_VIDEO_BROWSER_TEST !== "1")("isolated nati
     await outsider.goto(origin + "/streaming");
     await outsider.getByTestId("card-stream-public").waitFor();
     expect(await outsider.getByTestId("card-stream-private").count()).toBe(0);
-    expect((await outsider.request.get(origin + "/api/streams/private")).status()).toBe(403);
-    expect((await outsider.request.post(origin + "/api/streams/private/join")).status()).toBe(403);
+    expect((await outsider.request.get(origin + "/api/streams/private")).status()).toBe(404);
+    expect((await outsider.request.post(origin + "/api/streams/private/join")).status()).toBe(404);
     for (const action of ["start", "end"]) {
-      expect((await viewer.request.post(origin + `/api/streams/private/${action}`)).status()).toBe(403);
+      expect((await viewer.request.post(origin + `/api/streams/private/${action}`)).status()).toBe(404);
     }
     mutations.length = 0;
     await outsider.goto(origin + "/direct/viewer");
@@ -451,7 +451,7 @@ describe.skipIf(process.env.WNSP_LIVE_VIDEO_BROWSER_TEST !== "1")("isolated nati
     await noMoreFrames();
     expect(viewers.has("private:guest")).toBe(false);
     const rejoinStatus = (await viewer.request.post(origin + "/api/streams/private/join")).status();
-    expect(rejoinStatus).toBe(kind === "session" ? 401 : kind === "ACL outage" ? 500 : 403);
+    expect(rejoinStatus).toBe(kind === "session" ? 401 : kind === "ACL outage" ? 500 : 404);
     expect(await owner.evaluate(() => (window as any).mediaEvidence.tracks.every(({ track }: any) => track.readyState === "live"))).toBe(true);
     await owner.getByTestId("button-close").click();
     await closed(owner, true);
@@ -550,7 +550,7 @@ describe.skipIf(process.env.WNSP_LIVE_VIDEO_BROWSER_TEST !== "1")("isolated nati
     await owner.getByTestId("button-go-live").click();
     await owner.getByTestId("badge-live").waitFor();
     const outsider=await pageFor(viewerBrowser,"outsider");
-    expect((await outsider.request.post(origin + `/api/streams/${room.id}/join`)).status()).toBe(403);
+    expect((await outsider.request.post(origin + `/api/streams/${room.id}/join`)).status()).toBe(404);
     expect((await (await outsider.request.get(origin + "/api/p2p/live")).json()).streams
       .some((item:any) => item.id === room.id)).toBe(false);
     // Foreground discovery is the real page's timer, not a navigation/reload.

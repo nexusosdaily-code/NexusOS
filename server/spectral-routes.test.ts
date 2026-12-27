@@ -9,6 +9,8 @@ import { createRequire } from "node:module";
 import ts from "typescript";
 import { createSpectralService } from "./spectral-service";
 import type { KernelStore } from "./spectral-kernel";
+import { z } from "zod";
+import { spectralEncodeSchema } from "../shared/schema";
 
 vi.spyOn(console, "log").mockImplementation(() => {});
 const quietStore: KernelStore = {
@@ -178,4 +180,40 @@ describe("video and agent-bus HTTP routes with the in-process spectral service",
     f.state.failing = false;
     await assertSuccess(f, 1);
   });
+});
+
+describe("public text transmit route", () => {
+  it("sends validated text to the encoder and returns the transmission", async () => {
+    const javascript = ts.transpileModule(
+      section("function validateRequest<T>", "const VIDEO_EXTENSIONS = ") +
+      section('  app.post("/api/wnsp/transmit"', "  // AI/OS Channel Coordination Layer"),
+      { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } },
+    ).outputText;
+    const service = createSpectralService(quietStore, undefined, false);
+    const app = express();
+    app.use(express.json());
+    const pass: express.RequestHandler = (_req, _res, next) => next();
+    new Function("app", "optionalAuth", "z", "spectralEncodeSchema", "spectralJson", "storage", "logAction",
+      "RATE_LIMIT_MAX_REQUESTS", "RATE_LIMIT_WINDOW_MS", javascript)(
+      app, pass, z, spectralEncodeSchema,
+      (path: string, init: { method: string; body: string }) => service.handle(init.method, path, JSON.parse(init.body)),
+      { checkRateLimit: async () => true, incrementRateLimit: async () => {} }, async () => {}, 100, 60_000,
+    );
+    server = createServer(app);
+    const url = `http://127.0.0.1:${await listen(server)}/api/wnsp/transmit`;
+    const send = async (body: unknown) => {
+      const response = await fetch(url, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+      });
+      return { status: response.status, body: await response.json() as any };
+    };
+    expect(await send({ text: "Hello" })).toMatchObject({
+      status: 200,
+      body: { spectral_hash: "185f8db32271fe25", summary: { characters: 5 } },
+    });
+    expect(await send({ text: "a".repeat(10_000) })).toMatchObject({ status: 200, body: { summary: { characters: 10_000 } } });
+    for (const body of [{ text: "a".repeat(10_001) }, { text: "" }, { content: "Hello" }]) {
+      expect((await send(body)).status).toBe(400);
+    }
+  }, 60_000);
 });

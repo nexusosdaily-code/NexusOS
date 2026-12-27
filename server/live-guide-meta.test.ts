@@ -14,7 +14,7 @@ describe("public live guide disclosure metadata", () => {
     expect(guide.bodyHtml).not.toContain("failure remains unresolved");
     expect(guide.bodyHtml).toContain("do not guarantee every browser, carrier or network");
     expect(guide.bodyHtml).toContain("Audio and front/rear camera switching were not separately reported");
-    expect(guide.bodyHtml).toContain("no TURN relay fallback");
+    expect(guide.bodyHtml).toContain("Cloudflare relay as a fallback");
   });
 
   it("keeps the public fallback instructions consistent with private live consent", () => {

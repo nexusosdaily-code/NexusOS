@@ -31,7 +31,9 @@ export function LivePrivacyNotice({ className = "" }: { className?: string }) {
         invitation and room-participation records are retained. Website traffic,
         security and operational logs can include IP addresses, browser details,
         request paths and activity times. Direct P2P connections can also reveal
-        network addresses to the other participant.
+        network addresses to the other participant. When no direct path works,
+        Cloudflare relays the encrypted live video; it can see IP addresses,
+        timing and data volume, but not the picture or sound.
       </p>
     </section>
   );

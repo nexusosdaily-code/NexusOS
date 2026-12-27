@@ -25,7 +25,8 @@ function fixture(holdRemote = false) {
     createAnswer = vi.fn(async () => ({ type: "answer", sdp: "fixture" }));
     setLocalDescription = vi.fn(async () => {});
     close = vi.fn(() => { this.signalingState = "closed"; });
-    constructor() { peers.push(this); }
+    config: any;
+    constructor(config?: any) { this.config = config; peers.push(this); }
   }
   vi.stubGlobal("WebSocket", Socket);
   vi.stubGlobal("RTCPeerConnection", Peer);
@@ -66,5 +67,22 @@ describe("viewer negotiation survives individual ICE rejection", () => {
     expect(f.peers[0].close).toHaveBeenCalledOnce();
     expect(f.peers[0].createAnswer).not.toHaveBeenCalled();
     expect(f.sockets[0].send).not.toHaveBeenCalled();
+  });
+});
+
+describe("broadcast relay fallback", () => {
+  it.each([
+    ["adds a current relay", 3_600_000, true],
+    ["ignores an expired relay", -1, false],
+  ])("%s after the direct STUN servers", async (_name, lifetime, used) => {
+    const f = fixture();
+    f.sockets[0].onmessage({ data: JSON.stringify({ type: "broadcast-relay", expiresAt: Date.now() + lifetime,
+      iceServers: [{ urls: ["turn:relay.example:3478"], username: "u", credential: "c" }] }) });
+    f.send("offer", { type: "offer", sdp: "fixture" });
+    await f.settle();
+    const urls = f.peers[0].config.iceServers.map((server: any) => String(server.urls));
+    expect(urls[0]).toMatch(/^stun:/);
+    expect(urls.includes("turn:relay.example:3478")).toBe(used);
+    expect(document.body.textContent?.includes("Relay fallback is ready")).toBe(used);
   });
 });

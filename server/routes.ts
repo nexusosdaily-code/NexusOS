@@ -23,6 +23,7 @@ import { storage } from "./storage"; // routes:not-a-handler
 import { authenticate, optionalAuth, logoutSessionHandler } from "./auth";
 import { browserSocketToken } from "./browser-session-policy"; // routes:not-a-handler
 import { SessionSockets, SocketPeers, boundedSocketLookup } from "./session-sockets"; // routes:not-a-handler
+import { p2pRelayProviderFromEnvironment } from "./p2p-relay-credentials"; // routes:not-a-handler
 import { registerP2PFileRoutes } from "./p2p-file-routes"; // routes:not-a-handler
 import { registerP2PCommerceRoutes } from "./p2p-commerce-routes"; // routes:not-a-handler
 import { registerWaveVaultRoutes } from "./wave-vault-routes"; // routes:not-a-handler
@@ -545,6 +546,8 @@ export async function registerRoutes(
     console.log(`Broadcaster ${userId} disconnected from stream ${streamId}`);
   };
   
+  // One provider per server so credentials are cached per account.
+  const broadcastRelay = p2pRelayProviderFromEnvironment();
   const streamingWss = new WebSocketServer({ noServer: true });
   streamingWss.on("error", (err) => console.error("[WSS streaming] error:", err.message));
 
@@ -584,7 +587,7 @@ export async function registerRoutes(
     // Verify stream exists
     const stream = await storage.getStream(streamId);
     if (!await socketSessions.authorize(ws)) return;
-    if (!stream) {
+    if (!stream || !await canViewStream(stream, userId)) {
       ws.close(1008, "Stream not found");
       return;
     }
@@ -592,10 +595,6 @@ export async function registerRoutes(
     // Broadcaster must own the stream
     if (isBroadcaster && stream.broadcasterId !== userId) {
       ws.close(1008, "Not authorized to broadcast this stream");
-      return;
-    }
-    if (!await canViewStream(stream, userId)) {
-      ws.close(1008, "Private stream invitation required");
       return;
     }
     if (!await socketSessions.authorize(ws)) return;
@@ -779,6 +778,15 @@ export async function registerRoutes(
 
     await viewerRegistration;
     if (!await socketSessions.authorize(ws)) return;
+    // Public and private broadcast video: send the relay fallback before either
+    // side is told to negotiate. Browsers still try a direct path first.
+    if (broadcastRelay && stream.status !== "ended") {
+      const relay = await broadcastRelay(userId).catch(() => undefined);
+      if (ws.readyState !== WebSocket.OPEN || !await socketSessions.authorize(ws)) return;
+      if (relay) socketSessions.send(ws, JSON.stringify({
+        type: "broadcast-relay", iceServers: relay.iceServers, expiresAt: relay.expiresAt,
+      }));
+    }
     if (!isBroadcaster) {
       for (const [, client] of streamViewers.entries()) {
         if (client.isBroadcaster) socketSessions.send(client.ws, JSON.stringify({
@@ -3222,8 +3230,8 @@ export async function registerRoutes(
     secureProxyToSpectralAPI(req, res, "/api/wnsp/se/wavelength");
   });
 
-  // Full WNSP stack: CE → SE in one call
   app.post("/api/wnsp/transmit", optionalAuth, validateRequest(spectralEncodeSchema), (req, res) => {
+    req.body = { content: req.body.text }; // Full WNSP stack (CE → SE): the encoder reads "content".
     secureProxyToSpectralAPI(req, res, "/api/wnsp/transmit");
   });
 
@@ -4592,12 +4600,9 @@ export async function registerRoutes(
   app.get("/api/streams/:streamId", optionalAuth, async (req, res) => {
     try {
       const stream = await storage.getStream(req.params.streamId);
-      if (!stream) {
+      // Private and missing rooms answer alike, so existence is not revealed.
+      if (!stream || !await canViewStream(stream, req.user?.id)) {
         return res.status(404).json({ error: "Stream not found" });
-      }
-      
-      if (!await canViewStream(stream, req.user?.id)) {
-        return res.status(403).json({ error: "This stream is private" });
       }
       
       const broadcaster = await storage.getUser(stream.broadcasterId);
@@ -4619,12 +4624,8 @@ export async function registerRoutes(
   app.post("/api/streams/:streamId/start", authenticate, async (req, res) => {
     try {
       const stream = await storage.getStream(req.params.streamId);
-      if (!stream) {
+      if (!stream || stream.broadcasterId !== req.user!.id) {
         return res.status(404).json({ error: "Stream not found" });
-      }
-      
-      if (stream.broadcasterId !== req.user!.id) {
-        return res.status(403).json({ error: "Not authorized to start this stream" });
       }
       
       const updatedStream = await storage.updateStreamStatus(stream.id, "live", new Date());
@@ -4641,12 +4642,8 @@ export async function registerRoutes(
   app.post("/api/streams/:streamId/end", authenticate, async (req, res) => {
     try {
       const stream = await storage.getStream(req.params.streamId);
-      if (!stream) {
+      if (!stream || stream.broadcasterId !== req.user!.id) {
         return res.status(404).json({ error: "Stream not found" });
-      }
-      
-      if (stream.broadcasterId !== req.user!.id) {
-        return res.status(403).json({ error: "Not authorized to end this stream" });
       }
       
       const endedStream = await storage.endStream(stream.id);
@@ -4666,12 +4663,8 @@ export async function registerRoutes(
   app.patch("/api/streams/:streamId/settings", authenticate, validateRequest(updateStreamSettingsSchema), async (req, res) => {
     try {
       const stream = await storage.getStream(req.params.streamId);
-      if (!stream) {
+      if (!stream || stream.broadcasterId !== req.user!.id) {
         return res.status(404).json({ error: "Stream not found" });
-      }
-      
-      if (stream.broadcasterId !== req.user!.id) {
-        return res.status(403).json({ error: "Not authorized to update this stream" });
       }
       
       const updatedStream = await storage.updateStreamSettings(stream.id, req.body);
@@ -4688,16 +4681,12 @@ export async function registerRoutes(
   app.post("/api/streams/:streamId/join", authenticate, async (req, res) => {
     try {
       const stream = await storage.getStream(req.params.streamId);
-      if (!stream) {
+      if (!stream || !await canViewStream(stream, req.user!.id)) {
         return res.status(404).json({ error: "Stream not found" });
       }
       
       if (stream.status !== "live") {
         return res.status(400).json({ error: "Stream is not live" });
-      }
-      
-      if (!await canViewStream(stream, req.user!.id)) {
-        return res.status(403).json({ error: "This stream is private" });
       }
 
       // Watching does not debit either wallet. Optional support is a separate
@@ -4725,13 +4714,10 @@ export async function registerRoutes(
   app.post("/api/streams/:streamId/leave", authenticate, async (req, res) => {
     try {
       const stream = await storage.getStream(req.params.streamId);
-      if (!stream) {
-        return res.status(404).json({ error: "Stream not found" });
+      if (stream) {
+        await storage.removeStreamViewer(stream.id, req.user!.id);
+        await logAction(req, "stream_left", "streams", stream.id);
       }
-      
-      await storage.removeStreamViewer(stream.id, req.user!.id);
-      
-      await logAction(req, "stream_left", "streams", stream.id);
       
       res.json({ message: "Left stream successfully" });
     } catch (error: any) {
@@ -4744,11 +4730,8 @@ export async function registerRoutes(
   app.post("/api/streams/:streamId/heartbeat", authenticate, async (req, res) => {
     try {
       const stream = await storage.getStream(req.params.streamId);
-      if (!stream || stream.status !== "live") {
+      if (!stream || stream.status !== "live" || !await canViewStream(stream, req.user!.id)) {
         return res.status(404).json({ error: "Stream not found or ended" });
-      }
-      if (!await canViewStream(stream, req.user!.id)) {
-        return res.status(403).json({ error: "Private stream invitation required" });
       }
       res.json({ billed: false, reason: "Free viewing; sats tips require explicit consent" });
     } catch (error: any) {
@@ -4760,12 +4743,8 @@ export async function registerRoutes(
   app.get("/api/streams/:streamId/viewers", authenticate, async (req, res) => {
     try {
       const stream = await storage.getStream(req.params.streamId);
-      if (!stream) {
+      if (!stream || stream.broadcasterId !== req.user!.id) {
         return res.status(404).json({ error: "Stream not found" });
-      }
-      
-      if (stream.broadcasterId !== req.user!.id) {
-        return res.status(403).json({ error: "Not authorized to view viewers list" });
       }
       
       const viewers = await storage.getStreamViewers(stream.id);
@@ -4787,12 +4766,8 @@ export async function registerRoutes(
   app.post("/api/streams/:streamId/recordings", authenticate, async (req, res) => {
     try {
       const stream = await storage.getStream(req.params.streamId);
-      if (!stream) {
+      if (!stream || stream.broadcasterId !== req.user!.id) {
         return res.status(404).json({ error: "Stream not found" });
-      }
-      
-      if (stream.broadcasterId !== req.user!.id) {
-        return res.status(403).json({ error: "Not authorized to create recordings for this stream" });
       }
       
       const { filename, size, duration, format } = req.body;

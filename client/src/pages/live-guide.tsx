@@ -126,7 +126,7 @@ export default function LiveGuidePage() {
           <article className="rounded-2xl border border-[#d6d4c9] bg-[#f8f7f1] p-5 sm:p-6">
             <div className="flex items-center gap-2"><AudioLines className="h-4 w-4 text-[#59816d]" /><h2 className="font-[var(--font-display)] text-xl font-semibold text-[#2d4038]">What can still fail</h2></div>
             <ul className="mt-3 space-y-2 text-sm leading-relaxed text-[#68756b]">
-              <li>This setup uses direct WebRTC media and has no TURN relay. A direct connection can fail, including on the same Wi-Fi.</li>
+              <li>Video goes directly between devices where possible, with a Cloudflare relay as a fallback. A connection can still fail, including on the same Wi-Fi.</li>
               <li>If the connection fails, choose <strong>Retry broadcast connection</strong>. This rechecks access and closes pending private-call invitations without turning on your camera or microphone. Leave an active private call first. <strong>Play video</strong> retries playback only; it cannot establish a missing network route.</li>
               <li>For a private two-way call, both people must explicitly choose a Join option. An invitation or camera-access check alone does not join the call.</li>
               <li>Historical note: an earlier iPhone-to-Samsung connection attempt failed; subsequent retests passed with live video and audio. This is not the current test status or evidence of an established recurring fault.</li>

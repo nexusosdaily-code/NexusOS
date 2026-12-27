@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import LiveCameraSwitchControl from "@/components/live-camera-switch-control";
 import { switchLiveCamera } from "@/lib/switch-live-camera";
 import { acceptMediaCandidate, mediaDiagnostic as formatMediaDiagnostic, newMediaEvidence, type MediaNegotiationEvidence } from "@/lib/live-media-diagnostics";
+import { parseRelayMessage } from "@/lib/p2p-file-transfer";
 import { 
   Video, VideoOff, Mic, MicOff, Monitor, Camera, 
   Radio, Power, Users, Clock, Settings, 
@@ -89,6 +90,8 @@ export function VideoStreaming({
   const recordedChunksRef = useRef<Blob[]>([]);
   const websocketRef = useRef<WebSocket | null>(null);
   const peerConnectionsRef = useRef<Map<string, RTCPeerConnection>>(new Map());
+  const relayRef = useRef<{ iceServers: RTCIceServer[]; expiresAt: number } | null>(null);
+  const [relayReady, setRelayReady] = useState(false);
   const pendingIceRef = useRef<Map<string, RTCIceCandidateInit[]>>(new Map());
   const remoteDescriptionReadyRef = useRef<Set<string>>(new Set());
   const mediaEvidenceRef = useRef(new WeakMap<RTCPeerConnection, MediaNegotiationEvidence>());
@@ -218,6 +221,8 @@ export function VideoStreaming({
     
     const ws = new WebSocket(wsUrl);
     websocketRef.current = ws;
+    relayRef.current = null;
+    setRelayReady(false);
     
     ws.onopen = () => {
       setConnectionStatus("connected");
@@ -240,6 +245,11 @@ export function VideoStreaming({
       const message = JSON.parse(event.data);
       
       switch (message.type) {
+        case "broadcast-relay":
+          relayRef.current = parseRelayMessage(message);
+          setRelayReady(relayRef.current !== null);
+          break;
+
         case "viewer-count":
           setViewerCount(message.count);
           onViewerCountChange?.(message.count);
@@ -365,10 +375,14 @@ export function VideoStreaming({
     }
   };
 
+  // Direct paths are still preferred; the relay is used only if they fail.
+  const iceServers = () => [...ICE_SERVERS,
+    ...(relayRef.current && relayRef.current.expiresAt > Date.now() + 60_000 ? relayRef.current.iceServers : [])];
+
   const createPeerConnectionForViewer = async (viewerId: string) => {
     peerConnectionsRef.current.get(viewerId)?.close();
     remoteDescriptionReadyRef.current.delete(viewerId);
-    const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
+    const pc = new RTCPeerConnection({ iceServers: iceServers() });
     peerConnectionsRef.current.set(viewerId, pc);
     
     pc.onicecandidate = (event) => {
@@ -411,7 +425,7 @@ export function VideoStreaming({
     remoteDescriptionReadyRef.current.delete("broadcaster");
     setReceiveStatus("connecting");
     setReceiveError(null);
-    const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
+    const pc = new RTCPeerConnection({ iceServers: iceServers() });
     peerConnectionsRef.current.set("broadcaster", pc);
     
     pc.onicecandidate = (event) => {
@@ -446,7 +460,7 @@ export function VideoStreaming({
       if (pc.connectionState === "failed" || pc.connectionState === "disconnected") {
         setIsLive(false);
         setReceiveStatus("failed");
-        setReceiveError("Video cannot reach this device. Try both devices on the same Wi-Fi, then leave and rejoin. Some networks require a relay that is not configured yet.");
+        setReceiveError("The video connection failed. Retry the broadcast connection. Being on the same Wi-Fi does not guarantee a route.");
       }
     };
     
@@ -780,7 +794,7 @@ export function VideoStreaming({
     if (mode !== "viewer" || receiveStatus === "playing" || receiveStatus === "failed") return;
     const timeout = window.setTimeout(() => {
       setReceiveStatus("failed");
-      setReceiveError("No video has arrived. Leave and rejoin; if it still fails, try both devices on the same Wi-Fi. This connection currently has no relay fallback.");
+      setReceiveError("No video has arrived. Retry the broadcast connection. Same Wi-Fi can help but does not guarantee a route.");
     }, 20_000);
     return () => window.clearTimeout(timeout);
   }, [mode, streamId, receiveStatus]);
@@ -1064,6 +1078,12 @@ export function VideoStreaming({
           </div>
         )}
         
+        {relayReady && (
+          <p className="absolute bottom-0 inset-x-0 z-10 bg-black/70 px-2 py-1 text-[11px] text-slate-300" data-testid="broadcast-relay-notice">
+            Relay fallback is ready. If no direct path works, Cloudflare relays the encrypted video (it sees IP addresses, timing and data volume, not the picture or sound).
+          </p>
+        )}
+
         {mode === "viewer" && (receiveStatus !== "playing" || receiveError) && (
           <div className="absolute inset-0 flex items-center justify-center bg-black/80">
             <div className="text-center">

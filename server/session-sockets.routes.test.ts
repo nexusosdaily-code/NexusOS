@@ -40,9 +40,9 @@ function wireActualRoutes(server: Server, registry: SessionSockets, peers: Socke
   }).outputText;
   return new Function(
     "httpServer", "storage", "socketSessions", "connectedClients", "WebSocketServer", "WebSocket",
-    "browserSocketToken", "boundedSocketLookup", "SocketPeers", "canViewStream", "watchPrivateStream",
+    "browserSocketToken", "boundedSocketLookup", "SocketPeers", "canViewStream", "watchPrivateStream", "p2pRelayProviderFromEnvironment",
     `${js}; return {wss, streamingWss, streamClients};`,
-  )(server, fixture, registry, peers, WebSocketServer, WebSocket, browserSocketToken, boundedSocketLookup, SocketPeers, canViewStream, watchPrivateStream);
+  )(server, fixture, registry, peers, WebSocketServer, WebSocket, browserSocketToken, boundedSocketLookup, SocketPeers, canViewStream, watchPrivateStream, () => undefined);
 }
 
 let server: Server, registry: SessionSockets, peers: SocketPeers<{ ws: WebSocket }>;

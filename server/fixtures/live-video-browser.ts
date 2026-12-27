@@ -24,11 +24,12 @@ export function wireLiveVideoRoutes(app: Express, server: Server, storage: any, 
   };
   const wired = new Function(
     "httpServer", "storage", "socketSessions", "connectedClients", "WebSocketServer", "WebSocket",
-    "browserSocketToken", "boundedSocketLookup", "SocketPeers", "canViewStream", "watchPrivateStream",
+    "browserSocketToken", "boundedSocketLookup", "SocketPeers", "canViewStream", "watchPrivateStream", "p2pRelayProviderFromEnvironment",
     section("  const wss = new WebSocketServer", "  // AUTHENTICATION ROUTES") +
       "; return {wss, streamingWss, streamClients};",
   )(server, storage, registry, new SocketPeers(), WebSocketServer, WebSocket,
-    browserSocketToken, boundedSocketLookup, SocketPeers, canViewStream, watchPrivateStream);
+    browserSocketToken, boundedSocketLookup, SocketPeers, canViewStream, watchPrivateStream,
+    () => undefined); // no relay in isolated fixtures
   const auth = (req: any, res: any, next: any) => {
     const session = storage.sessions.get(req.cookies.auth_token);
     if (!session) return res.sendStatus(401);
