@@ -50,6 +50,9 @@ export function encodeUnicodeCE(text: string): UnicodeCEPayload {
 export function decodeUnicodeCE(value: unknown): string {
   if (!value || typeof value !== "object") throw new Error("Unicode payload must be an object");
   const payload = value as UnicodeCEPayload;
+  if (Object.keys(payload).some(key => key !== "profile" && key !== "frames")) {
+    throw new Error("Unicode payload has a field outside profile and frames");
+  }
   if (payload.profile !== UNICODE_CE_PROFILE) throw new Error("Unsupported or missing Unicode CE profile");
   if (!Array.isArray(payload.frames) || payload.frames.length > UNICODE_CE_MAX_BYTES) {
     throw new Error("Invalid or oversized Unicode frame sequence");
@@ -66,4 +69,22 @@ export function decodeUnicodeCE(value: unknown): string {
   } catch {
     throw new Error("Coordinate sequence is not valid UTF-8");
   }
+}
+
+/** The one written form of a payload: compact JSON in the encoder's field order. */
+export function serializeUnicodeCE(text: string): string {
+  return JSON.stringify(encodeUnicodeCE(text));
+}
+
+/**
+ * Reads written JSON only in that one form, so two different files never decode
+ * to the same text. Spacing, field order, repeated fields and other number
+ * spellings are refused.
+ */
+export function parseUnicodeCE(written: string): string {
+  const text = decodeUnicodeCE(JSON.parse(written));
+  if (serializeUnicodeCE(text) !== written) {
+    throw new Error("Payload is not in the exact written form: no extra spaces or line breaks, and fields in the encoder's order");
+  }
+  return text;
 }

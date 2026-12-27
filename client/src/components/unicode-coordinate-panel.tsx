@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  encodeUnicodeCE, decodeUnicodeCE, unicodeCoordinateWavelength, UNICODE_CE_PROFILE,
+  encodeUnicodeCE, parseUnicodeCE, serializeUnicodeCE, unicodeCoordinateWavelength, UNICODE_CE_PROFILE,
 } from "@shared/unicode-ce";
 import { UNICODE_SCRIPT_EXAMPLES, type UnicodeScriptExample } from "@shared/unicode-script-examples";
 import { UnicodeCatalogueBrowser } from "./unicode-catalogue-browser";
@@ -59,12 +59,12 @@ export function UnicodeCoordinatePanel() {
   };
   const loadPayload = () => {
     if (!encoded.payload) return;
-    setPayloadText(JSON.stringify(encoded.payload));
+    setPayloadText(serializeUnicodeCE(text));
     setDecoded(null); setDecodeError("");
   };
   const decode = () => {
     setDecoded(null); setDecodeError("");
-    try { setDecoded(decodeUnicodeCE(JSON.parse(payloadText))); }
+    try { setDecoded(parseUnicodeCE(payloadText)); }
     catch (error) { setDecodeError((error as Error).message); }
   };
   return (

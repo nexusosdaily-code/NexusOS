@@ -91,6 +91,11 @@ physical OAM mode. These frames are data, not routing destinations or
 permission/authority assignments. The profile is not interchangeable with the
 existing account-WDM or VM-name profiles.
 
+**One exact written form.** A written payload is accepted only as compact JSON,
+with no spaces or line breaks, fields in the order `profile`, `frames` and
+`wdm`, `oam`, `pol`, and no other fields. Two different files therefore never
+decode to the same text. The example below is spaced out for reading only.
+
 For example, `中` is UTF-8 `E4 B8 AD`:
 
 ```json
