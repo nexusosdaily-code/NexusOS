@@ -3,20 +3,25 @@
 **Test machine or live website: LIVE WEBSITE** (wnsp.io), on physical devices.
 Manual tests by the founder, not automated test runs.
 
-## Setup, as described by the founder
+## Setup, as described by the founder (corrected the same day)
 - iPad, Safari, on Wi-Fi.
-- Samsung tablet (described as Ultra S10), online through a Samsung phone's
-  mobile-data hotspot, connected to the hotspot by Bluetooth.
-- Bluetooth carried the internet connection. Wave Vault does not send files over
-  Bluetooth itself.
+- Samsung tablet (described as Ultra S10), connected to a Samsung phone by
+  Bluetooth. The founder states the phone was **not** sharing its mobile data
+  with the tablet, and that the file went from the tablet by Bluetooth to the
+  phone and from there to the iPad.
+- Correction: the first version of this record said Bluetooth carried the
+  tablet's internet connection. The founder says that was wrong.
+- **Not verified:** the recordings show the tablet's own browser on wnsp.io
+  listing, downloading and sharing files. How that browser reached the website
+  is not shown. Wave Vault does not send files over Bluetooth itself. These
+  tests do not show sharing without an internet connection.
 
 ## Test 1: iPad to Samsung tablet: STOPPED, not a full pass
 - Recording shows locked files added on the iPad and three locked files listed
   under "Shared with me" on the Samsung tablet.
 - The tablet showed "File downloaded (2.22 MB)" for one download. The downloaded
   file was not seen opened in the sampled frames.
-- The founder stopped the test because fetching over the Bluetooth hotspot took
-  too long. The remaining fetch is not counted as passed. Time and speed were not
+- The founder stopped the test because fetching took too long. The remaining fetch is not counted as passed. Time and speed were not
   measured.
 
 ## Test 2: Samsung tablet to iPad: one photo delivered and displayed
