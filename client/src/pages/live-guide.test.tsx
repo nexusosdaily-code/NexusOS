@@ -36,7 +36,7 @@ describe("public live streaming guide", () => {
 
     expect(screen.getByText(/does not invite someone to a live room/i)).toBeTruthy();
     expect(screen.getAllByText(/broadcasts are not automatically recorded/i).length).toBeGreaterThan(0);
-    expect(screen.getByText(/no TURN relay/i)).toBeTruthy();
+    expect(screen.getByText(/Cloudflare relay as a fallback/i)).toBeTruthy();
     expect(screen.getByText(/not a guarantee of 50 simultaneous video viewers/i)).toBeTruthy();
     expect(screen.getByText(/Mobile screen capture has not been verified/i)).toBeTruthy();
 
