@@ -1,0 +1,39 @@
+name: Opt-in development memory soak
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 3 * * 0"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: development-memory-soak
+  cancel-in-progress: false
+
+jobs:
+  soak:
+    # Explicit opt-in for scheduled runs; manual dispatch is itself opt-in.
+    if: github.event_name == 'workflow_dispatch' || vars.ENABLE_DEVELOPMENT_MEMORY_SOAK == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 210
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22.23.4"
+      - run: corepack enable && pnpm install --frozen-lockfile
+      - run: node node_modules/playwright-core/cli.js install --with-deps chromium
+      - name: Three-hour isolated CE–SE plateau and slow-leak sensitivity
+        run: npm run test:development-memory-soak
+      - name: Upload numeric counters only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: development-memory-soak
+          path: generated-artifacts/development-source-cache/soak/*.json
+          if-no-files-found: error
+          retention-days: 7
