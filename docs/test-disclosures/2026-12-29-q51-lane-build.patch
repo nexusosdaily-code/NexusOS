@@ -1,0 +1,500 @@
+diff --git a/artifacts/api-server/server/p2p-live-video.browser.test.ts b/artifacts/api-server/server/p2p-live-video.browser.test.ts
+index 36d89956..fa32bd46 100644
+--- a/artifacts/api-server/server/p2p-live-video.browser.test.ts
++++ b/artifacts/api-server/server/p2p-live-video.browser.test.ts
+@@ -976,6 +976,8 @@ describe.skipIf(process.env.WNSP_LIVE_VIDEO_BROWSER_TEST !== "1")("isolated nati
+           if (message.type === "offer" || message.type === "answer") {
+             send.call(this, JSON.stringify({
+               ...message, type: "ice-candidate",
++              // No lane check, as from an older sender, so the candidate reaches the browser.
++              laneTag: undefined,
+               payload: { candidate: "candidate:invalid", sdpMid: "missing", sdpMLineIndex: 65535 },
+             }));
+           }
+diff --git a/artifacts/api-server/server/routes.ts b/artifacts/api-server/server/routes.ts
+index 866eca83..7653106c 100644
+--- a/artifacts/api-server/server/routes.ts
++++ b/artifacts/api-server/server/routes.ts
+@@ -219,6 +219,8 @@ interface SignalingMessage {
+   callId?: string;
+   targetUserId?: string;
+   payload?: any;
++  /** Short lane check from the sender, relayed unchanged; receivers verify it. */
++  laneTag?: string;
+ }
+ 
+ const RATE_LIMIT_WINDOW_MS = 60 * 1000;
+@@ -615,7 +617,7 @@ export async function registerRoutes(
+                 type: message.type,
+                 callId: message.callId,
+                 fromUserId: userId,
+-                payload: message.payload,
++                payload: message.payload, laneTag: message.laneTag,
+               }), ws);
+             }
+             break;
+@@ -753,6 +755,7 @@ export async function registerRoutes(
+     targetViewerId?: string;
+     invitationId?: string;
+     payload?: any;
++    laneTag?: string;
+   }
+   
+   const handleViewerLeave = async (streamId: string, userId: string, streamViewers: StreamPeers, socket: WebSocket) => {
+@@ -921,7 +924,7 @@ export async function registerRoutes(
+           if (message.type === "private-call-offer" && ws !== call.owner) return;
+           if (message.type === "private-call-answer" && ws !== call.guest) return;
+           socketSessions.send(ws === call.owner ? call.guest : call.owner, JSON.stringify({
+-            type: message.type, callId: call.id, payload: message.payload,
++            type: message.type, callId: call.id, payload: message.payload, laneTag: message.laneTag,
+           }), ws);
+           return;
+         }
+@@ -950,7 +953,7 @@ export async function registerRoutes(
+                   type: "offer",
+                   streamId,
+                   fromUserId: userId,
+-                  payload: message.payload,
++                  payload: message.payload, laneTag: message.laneTag,
+                 }), ws);
+               }
+             }
+@@ -965,7 +968,7 @@ export async function registerRoutes(
+                     type: "answer",
+                     streamId,
+                     fromUserId: userId,
+-                    payload: message.payload,
++                    payload: message.payload, laneTag: message.laneTag,
+                   }), ws);
+                 }
+               });
+@@ -981,7 +984,7 @@ export async function registerRoutes(
+                   type: "ice-candidate",
+                   streamId,
+                   fromUserId: userId,
+-                  payload: message.payload,
++                  payload: message.payload, laneTag: message.laneTag,
+                 }), ws);
+               }
+             } else if (!isBroadcaster) {
+@@ -992,7 +995,7 @@ export async function registerRoutes(
+                     type: "ice-candidate",
+                     streamId,
+                     fromUserId: userId,
+-                    payload: message.payload,
++                    payload: message.payload, laneTag: message.laneTag,
+                   }), ws);
+                 }
+               });
+@@ -1007,7 +1010,7 @@ export async function registerRoutes(
+                   socketSessions.send(client.ws, JSON.stringify({
+                     type: "stream-settings-update",
+                     streamId,
+-                    payload: message.payload,
++                    payload: message.payload, laneTag: message.laneTag,
+                   }), ws);
+                 }
+               });
+@@ -3299,6 +3302,7 @@ export async function registerRoutes(
+           senderId: m.senderId,
+           recipientId: m.recipientId,
+           content: m.content,
++          laneTag: m.laneTag,
+           wavelengthMin: m.wavelengthMin,
+           wavelengthMax: m.wavelengthMax,
+           spectralHash: m.spectralHash,
+diff --git a/artifacts/api-server/server/storage.ts b/artifacts/api-server/server/storage.ts
+index a6e05aad..ec3a2bca 100644
+--- a/artifacts/api-server/server/storage.ts
++++ b/artifacts/api-server/server/storage.ts
+@@ -1,4 +1,5 @@
+ import { addressNameKey } from "@shared/username-rules";
++import { LANE_TAG_LANES, laneTag } from "@shared/wls-lane-hardening";
+ import { db } from "./db";
+ import { eq, and, or, gte, lte, desc, isNull, sql, inArray } from "drizzle-orm";
+ import { notifySessionRevoked, notifyUserSessionsRevoked } from "./session-lifecycle";
+@@ -815,7 +816,8 @@ export class DatabaseStorage implements IStorage {
+   // ============================================
+ 
+   async createLambdaMessage(message: InsertLambdaMessage): Promise<LambdaMessage> {
+-    const result = await db.insert(lambdaMessages).values(message).returning();
++    const result = await db.insert(lambdaMessages)
++      .values({ ...message, laneTag: laneTag(LANE_TAG_LANES.MESSAGING, "message", message.content) }).returning();
+     return result[0];
+   }
+ 
+diff --git a/artifacts/api-server/server/wallet-wave-service.ts b/artifacts/api-server/server/wallet-wave-service.ts
+index 964cbffa..0974788e 100644
+--- a/artifacts/api-server/server/wallet-wave-service.ts
++++ b/artifacts/api-server/server/wallet-wave-service.ts
+@@ -1,6 +1,7 @@
+ import { createHash, randomBytes, randomUUID } from "node:crypto";
+ import type { Pool, PoolClient } from "pg";
+ import type { z } from "zod";
++import { LANE_TAG_LANES, laneTag } from "@shared/wls-lane-hardening";
+ import {
+   parseWaveInstructions, waveTopics, type waveBroadcastSchema, type waveSendSchema,
+   type WaveItem, type WaveOverview, type WaveReceipt,
+@@ -75,13 +76,13 @@ async function store(client: PoolClient, actor: Actor, input: {
+     messageId = randomUUID();
+     await client.query(`
+       INSERT INTO lambda_messages(id,sender_id,recipient_id,content,is_read,is_decoded,created_at,
+-        encoded_frames,spectral_hash,total_lambda_mass,wavelength_min,wavelength_max,intensity,cycles)
+-      VALUES($1,$2,$3,$4,false,$6,$5,$7,$8,$9,$10,$11,$12,$13)
++        encoded_frames,spectral_hash,total_lambda_mass,wavelength_min,wavelength_max,intensity,cycles,lane_tag)
++      VALUES($1,$2,$3,$4,false,$6,$5,$7,$8,$9,$10,$11,$12,$13,$14)
+     `, [messageId, actor.id, input.recipientId, input.content, at, !input.encoding?.encodedFrames,
+       input.encoding?.encodedFrames ? JSON.stringify(input.encoding.encodedFrames) : null,
+       input.encoding?.spectralHash ?? null, input.encoding?.totalLambdaMass ?? null,
+       input.encoding?.wavelengthMin ?? null, input.encoding?.wavelengthMax ?? null,
+-      input.intensity ?? 32, input.cycles ?? 1]);
++      input.intensity ?? 32, input.cycles ?? 1, laneTag(LANE_TAG_LANES.MESSAGING, "message", input.content)]);
+   }
+   const row = (await client.query(`
+     INSERT INTO wave_communications(id,kind,sender_id,recipient_id,message_id,commission_id,
+diff --git a/artifacts/api-server/server/wallet-wave.integration.test.ts b/artifacts/api-server/server/wallet-wave.integration.test.ts
+index ee331481..14a6aab5 100644
+--- a/artifacts/api-server/server/wallet-wave.integration.test.ts
++++ b/artifacts/api-server/server/wallet-wave.integration.test.ts
+@@ -1,6 +1,7 @@
+ import { beforeAll, afterAll, describe, it, expect } from "vitest";
+ import pg from "pg";
+ import { randomUUID } from "node:crypto";
++import { LANE_TAG_LANES, passesLane } from "@shared/wls-lane-hardening";
+ import { readFile } from "node:fs/promises";
+ import {
+   acknowledgeWalletWave, broadcastWalletWave, receiveWaveCommission,
+@@ -67,7 +68,7 @@ beforeAll(async () => {
+     CREATE TABLE lambda_messages(id varchar(36) PRIMARY KEY,sender_id varchar(36),recipient_id varchar(36),
+       content text,is_read boolean,is_decoded boolean,created_at timestamp,read_at timestamp,
+       encoded_frames jsonb,spectral_hash text,total_lambda_mass numeric,wavelength_min numeric,
+-      wavelength_max numeric,intensity integer,cycles integer);
++      wavelength_max numeric,intensity integer,cycles integer,lane_tag text);
+     CREATE TABLE test_independent_verifications(user_id varchar(36) PRIMARY KEY,role text,valid boolean NOT NULL);
+     CREATE TABLE test_clock(at timestamptz);
+     CREATE FUNCTION clock_timestamp() RETURNS timestamptz LANGUAGE sql AS $$
+@@ -170,6 +171,8 @@ describe.sequential("wallet wave consent, privacy and atomic delivery", () => {
+     const linked = (await pool.query(`SELECT l.* FROM lambda_messages l
+       JOIN wave_communications w ON w.message_id=l.id WHERE w.id=$1`, [privateId])).rows[0];
+     expect(linked.is_read).toBe(true);
++    expect(linked.lane_tag).toMatch(/^[0-9a-f]{32}$/);
++    expect(passesLane(LANE_TAG_LANES.MESSAGING, "message", linked.content, linked.lane_tag)).toBe(true);
+     const r = (await pool.query("SELECT * FROM wave_receipts WHERE communication_id=$1", [privateId])).rows[0];
+     const ledger = (await pool.query("SELECT content FROM blockchain_blocks WHERE block_number=$1", [r.block_number])).rows[0].content;
+     expect(ledger).not.toContain(recipient.id);
+diff --git a/artifacts/api-server/server/wave-vault-service.ts b/artifacts/api-server/server/wave-vault-service.ts
+index 04962487..411d324b 100644
+--- a/artifacts/api-server/server/wave-vault-service.ts
++++ b/artifacts/api-server/server/wave-vault-service.ts
+@@ -4,6 +4,7 @@ import { EventEmitter } from "node:events";
+ import { pipeline } from "node:stream/promises";
+ import type { Readable, Writable } from "node:stream";
+ import { LOCKED_FILE_PLACEHOLDER_NAME, SEALED_VAULT_MEDIA_TYPES, SEALED_VAULT_VERSION_PROBE_BYTES, sealedVaultVersionLabel, SOCIAL_BROADCAST_DRAFT_FOLDER, SOCIAL_BROADCAST_DRAFT_LIMITS, WAVE_VAULT_LIMITS, type LockedVaultFileDetails, type PublishedVaultPqBundle, type VaultFile, type VaultPqPublishHistory, type WaitingVaultShare } from "@shared/wave-vault";
++import { LANE_TAG_LANES, laneTag, passesLane } from "@shared/wls-lane-hardening";
+ import type { DevicePqPublicBundle } from "@shared/wls-self-custodial-tx";
+ import type { PqV2DevicePublicBundle } from "@shared/wls-pq-envelope-v2";
+ import { privateVaultKeyWrapVersion, type AnyPrivateVaultRecipientKeyWrap } from "@shared/wave-vault-pq-v2";
+@@ -182,8 +183,8 @@ export class WaveVault {
+       const generation=(outcomes[1] as PromiseFulfilledResult<string>).value;
+       const encryptionVersion=(SEALED_VAULT_MEDIA_TYPES as readonly string[]).includes(row.media_type)
+         ?sealedVaultVersionLabel(meter.head):null;
+-      const ready=(await this.pool.query(`UPDATE wave_vault_files SET status='ready',sha256=$3,generation=$4,encryption_version=$5,updated_at=now()
+-        WHERE id=$1 AND owner_id=$2 AND status='uploading' RETURNING *`,[id,user,meter.digest,generation,encryptionVersion])).rows[0];
++      const ready=(await this.pool.query(`UPDATE wave_vault_files SET status='ready',sha256=$3,generation=$4,encryption_version=$5,lane_tag=$6,updated_at=now()
++        WHERE id=$1 AND owner_id=$2 AND status='uploading' RETURNING *`,[id,user,meter.digest,generation,encryptionVersion,laneTag(LANE_TAG_LANES.WAVE_VAULT,"file",meter.digest!)])).rows[0];
+       if(!ready)throw new VaultError(409,"The upload reservation is no longer active");
+       return vaultFileJSON(ready,user);
+     } catch(error) {
+@@ -197,6 +198,8 @@ export class WaveVault {
+   async download(user:string,id:string,destination:Writable,signal:AbortSignal) {
+     const file=await this.file(user,id);
+     if(file.status!=="ready")throw new VaultError(409,"This file has not completed upload verification");
++    if(!passesLane(LANE_TAG_LANES.WAVE_VAULT,"file",file.sha256,file.lane_tag))
++      throw new VaultError(409,"This file's saved record failed its lane check");
+     if(!await this.blobs.ready())throw new VaultError(503,"Private storage protection could not be verified");
+     await pipeline(this.blobs.read(file.owner_id,storedBlobId(file),file.generation),
+       new VaultByteStream(Number(file.size),file.sha256),destination,{signal});
+@@ -467,8 +470,8 @@ export class WaveVault {
+           needsReshare.push({userId:g.user_id,waveAddress:g.wave_address});
+         }
+       }
+-      file=(await c.query(`UPDATE wave_vault_files SET blob_id=$2,size=$3,sha256=$4,generation=$5,media_type=$6,encryption_version=2,updated_at=now()
+-        WHERE id=$1 RETURNING *`,[id,replacementId,rep.size,rep.sha256,rep.generation,rep.media_type])).rows[0];
++      file=(await c.query(`UPDATE wave_vault_files SET blob_id=$2,size=$3,sha256=$4,generation=$5,media_type=$6,encryption_version=2,lane_tag=$7,updated_at=now()
++        WHERE id=$1 RETURNING *`,[id,replacementId,rep.size,rep.sha256,rep.generation,rep.media_type,laneTag(LANE_TAG_LANES.WAVE_VAULT,"file",rep.sha256)])).rows[0];
+       await c.query(`UPDATE wave_vault_replacements SET status='retiring',old_blob_id=$2,old_generation=$3,updated_at=now() WHERE id=$1`,
+         [replacementId,storedBlobId(current),current.generation]);
+       await c.query("COMMIT");
+diff --git a/artifacts/api-server/server/wave-vault.postgres.integration.test.ts b/artifacts/api-server/server/wave-vault.postgres.integration.test.ts
+index 9d078541..98ad1bbc 100644
+--- a/artifacts/api-server/server/wave-vault.postgres.integration.test.ts
++++ b/artifacts/api-server/server/wave-vault.postgres.integration.test.ts
+@@ -7,6 +7,7 @@ import { createServer,type Server } from "node:http";
+ import { createHash,randomBytes,randomUUID } from "node:crypto";
+ import { Readable,Writable } from "node:stream";
+ import express from "express";
++import { LANE_TAG_LANES,laneTag } from "@shared/wls-lane-hardening";
+ import cookieParser from "cookie-parser";
+ import { build } from "esbuild";
+ import { chromium,firefox,webkit } from "playwright-core";
+@@ -91,7 +92,7 @@ beforeAll(async()=>{
+     CREATE TABLE wave_vault_files(id varchar(36) PRIMARY KEY,owner_id varchar(36) NOT NULL REFERENCES users,
+       owner_wave text NOT NULL,uri text NOT NULL UNIQUE,name text NOT NULL,folder text NOT NULL DEFAULT '',locked_details text,
+       media_type text NOT NULL DEFAULT 'application/octet-stream',size bigint NOT NULL CHECK(size>=0 AND size<=268435456),
+-      sha256 varchar(64),generation text,status text NOT NULL DEFAULT 'pending',
++      sha256 varchar(64),generation text,status text NOT NULL DEFAULT 'pending',lane_tag varchar(32),
+       created_at timestamp NOT NULL DEFAULT now(),updated_at timestamp NOT NULL DEFAULT now(),expires_at timestamp NOT NULL,
+       CHECK(status IN ('pending','uploading','ready','failed','deleting','deleted')),
+       CHECK(status<>'ready' OR (sha256 IS NOT NULL AND generation IS NOT NULL)));
+@@ -480,9 +481,15 @@ it("keeps browser fixture keys off the actual vault routes, catalogue and blob b
+     blobs.values.set(blobs.key(ids.owner,handle.vaultId),changed);
+     await pool.query("UPDATE wave_vault_files SET sha256=$2 WHERE id=$1",
+       [handle.vaultId,createHash("sha256").update(changed).digest("hex")]);
++    // Changing the hash alone no longer passes the saved lane check.
++    await expect(read(recipient)).rejects.toThrow("409");
++    // The lane check is public too, so the operator can recompute it.
++    await pool.query("UPDATE wave_vault_files SET lane_tag=$2 WHERE id=$1",
++      [handle.vaultId,laneTag(LANE_TAG_LANES.WAVE_VAULT,"file",createHash("sha256").update(changed).digest("hex"))]);
+     await expect(read(recipient)).rejects.toThrow("Invalid sender signature");
+     blobs.values.set(blobs.key(ids.owner,handle.vaultId),stored);
+-    await pool.query("UPDATE wave_vault_files SET sha256=$2 WHERE id=$1",[handle.vaultId,row.sha256]);
++    await pool.query("UPDATE wave_vault_files SET sha256=$2,lane_tag=$3 WHERE id=$1",
++      [handle.vaultId,row.sha256,laneTag(LANE_TAG_LANES.WAVE_VAULT,"file",row.sha256)]);
+     // Revoke platform access without deleting/re-encrypting fixture bytes.
+     expect((await request(`/${handle.vaultId}/grants/${ids.friend}`,ids.owner,undefined,"DELETE")).status).toBe(200);
+     expect((await request(`/${handle.vaultId}/content`,ids.friend)).status).toBe(404);
+diff --git a/artifacts/nexusos/src/components/PrivateStreamCall.tsx b/artifacts/nexusos/src/components/PrivateStreamCall.tsx
+index c9ec192c..4b02bf5a 100644
+--- a/artifacts/nexusos/src/components/PrivateStreamCall.tsx
++++ b/artifacts/nexusos/src/components/PrivateStreamCall.tsx
+@@ -4,6 +4,7 @@ import { switchLiveCamera, type CameraFacing } from "@/lib/switch-live-camera";
+ import { acquirePrivateCallMedia, usePrivateCallDevices } from "@/lib/use-private-call-devices";
+ import WaveRecipientPicker from "@/components/wave-recipient-picker";
+ import { inviteBroadcastGuests, spectralRequest } from "@/lib/spectral-broadcast";
++import { LANE_TAG_LANES, laneTag, passesLane } from "@shared/wls-lane-hardening";
+ import { parseRelayMessage } from "@/lib/p2p-file-transfer";
+ 
+ type CallMode = "audio" | "video";
+@@ -71,7 +72,8 @@ export default function PrivateStreamCall({ socket, owner, getHostCamera, onShar
+ 
+   const send = (type: string, payload?: unknown) => {
+     if (socket?.readyState === WebSocket.OPEN && activeId.current) {
+-      socket.send(JSON.stringify({ type: `private-call-${type}`, callId: activeId.current, payload }));
++      socket.send(JSON.stringify({ type: `private-call-${type}`, callId: activeId.current, payload,
++        ...(payload !== undefined && ["offer", "answer", "ice"].includes(type) ? { laneTag: laneTag(LANE_TAG_LANES.CALL, `private-call-${type}`, JSON.stringify(payload)) } : {}) }));
+     }
+   };
+   const stop = () => {
+@@ -175,6 +177,9 @@ export default function PrivateStreamCall({ socket, owner, getHostCamera, onShar
+           await pc.setLocalDescription(offer);
+           if (current()) send("offer", pc.localDescription);
+         }
++      } else if (message.payload !== undefined &&
++        !passesLane(LANE_TAG_LANES.CALL, message.type, JSON.stringify(message.payload), message.laneTag)) {
++        return; // another lane's check, or altered content
+       } else if (message.type === "private-call-offer" || message.type === "private-call-answer") {
+         await pc.setRemoteDescription(message.payload);
+         if (!current()) return;
+diff --git a/artifacts/nexusos/src/components/VideoCall.tsx b/artifacts/nexusos/src/components/VideoCall.tsx
+index be8c2644..97f8c5b6 100644
+--- a/artifacts/nexusos/src/components/VideoCall.tsx
++++ b/artifacts/nexusos/src/components/VideoCall.tsx
+@@ -1,6 +1,7 @@
+ import { useState, useEffect, useRef, useCallback } from "react";
+ import { Button } from "@/components/ui/button";
+ import { useSuppressFloatingTools } from "@/lib/floating-tools-visibility";
++import { LANE_TAG_LANES, laneTag, passesLane } from "@shared/wls-lane-hardening";
+ import { Card, CardContent } from "@/components/ui/card";
+ import { 
+   Phone, PhoneOff, Video, VideoOff, Mic, MicOff, 
+@@ -111,6 +112,7 @@ export function VideoCall({
+           callId,
+           targetUserId: otherUser.id,
+           payload: event.candidate,
++          laneTag: laneTag(LANE_TAG_LANES.CALL, "ice-candidate", JSON.stringify(event.candidate)),
+         }));
+       }
+     };
+@@ -191,6 +193,9 @@ export function VideoCall({
+     
+     const pc = peerConnectionRef.current;
+     if (!pc) return;
++    // A setup message carrying another lane's check, or altered content, is ignored.
++    if (message.payload !== undefined &&
++      !passesLane(LANE_TAG_LANES.CALL, message.type, JSON.stringify(message.payload), message.laneTag)) return;
+     
+     switch (message.type) {
+       case "offer":
+@@ -202,6 +207,7 @@ export function VideoCall({
+           callId,
+           targetUserId: otherUser.id,
+           payload: answer,
++          laneTag: laneTag(LANE_TAG_LANES.CALL, "answer", JSON.stringify(answer)),
+         }));
+         break;
+         
+@@ -253,6 +259,7 @@ export function VideoCall({
+           callId,
+           targetUserId: otherUser.id,
+           payload: offer,
++          laneTag: laneTag(LANE_TAG_LANES.CALL, "offer", JSON.stringify(offer)),
+         }));
+       }
+     };
+diff --git a/artifacts/nexusos/src/components/VideoStreaming.tsx b/artifacts/nexusos/src/components/VideoStreaming.tsx
+index 7d98e837..47c37c5e 100644
+--- a/artifacts/nexusos/src/components/VideoStreaming.tsx
++++ b/artifacts/nexusos/src/components/VideoStreaming.tsx
+@@ -12,6 +12,7 @@ import { useSuppressFloatingTools } from "@/lib/floating-tools-visibility";
+ import { switchLiveCamera } from "@/lib/switch-live-camera";
+ import { applyVideoBitrateLimit } from "@/lib/live-video-bitrate";
+ import { acceptMediaCandidate, mediaDiagnostic as formatMediaDiagnostic, newMediaEvidence, type MediaNegotiationEvidence } from "@/lib/live-media-diagnostics";
++import { LANE_TAG_LANES, laneTag, passesLane } from "@shared/wls-lane-hardening";
+ import { parseRelayMessage } from "@/lib/p2p-file-transfer";
+ import { 
+   Video, VideoOff, Mic, MicOff, Monitor, Camera, 
+@@ -266,6 +267,9 @@ export function VideoStreaming({
+       signaling = signaling.then(async () => {
+       if (websocketRef.current !== ws || ws.readyState !== WebSocket.OPEN || !mountedRef.current) return;
+       const message = JSON.parse(event.data);
++      // A setup message carrying another lane's check, or altered content, is ignored.
++      if (["offer", "answer", "ice-candidate"].includes(message.type) && message.payload !== undefined &&
++        !passesLane(LANE_TAG_LANES.LIVESTREAM, message.type, JSON.stringify(message.payload), message.laneTag)) return;
+       
+       switch (message.type) {
+         case "broadcast-relay":
+@@ -430,6 +434,7 @@ export function VideoStreaming({
+           streamId,
+           targetViewerId: viewerId,
+           payload: event.candidate,
++          laneTag: laneTag(LANE_TAG_LANES.LIVESTREAM, "ice-candidate", JSON.stringify(event.candidate)),
+         }));
+       }
+     };
+@@ -459,6 +464,7 @@ export function VideoStreaming({
+       streamId,
+       targetViewerId: viewerId,
+       payload: offer,
++      laneTag: laneTag(LANE_TAG_LANES.LIVESTREAM, "offer", JSON.stringify(offer)),
+     }));
+   };
+ 
+@@ -478,6 +484,7 @@ export function VideoStreaming({
+           type: "ice-candidate",
+           streamId,
+           payload: event.candidate,
++          laneTag: laneTag(LANE_TAG_LANES.LIVESTREAM, "ice-candidate", JSON.stringify(event.candidate)),
+         }));
+       }
+     };
+@@ -529,6 +536,7 @@ export function VideoStreaming({
+       type: "answer",
+       streamId,
+       payload: answer,
++      laneTag: laneTag(LANE_TAG_LANES.LIVESTREAM, "answer", JSON.stringify(answer)),
+     }));
+   };
+ 
+diff --git a/artifacts/nexusos/src/pages/communication.tsx b/artifacts/nexusos/src/pages/communication.tsx
+index b7c278d0..b489c4f2 100644
+--- a/artifacts/nexusos/src/pages/communication.tsx
++++ b/artifacts/nexusos/src/pages/communication.tsx
+@@ -1,4 +1,5 @@
+ import { useState, useRef, useEffect } from "react";
++import { LANE_TAG_LANES, passesLane } from "@shared/wls-lane-hardening";
+ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+ import { Link } from "wouter";
+ import { ChannelConnect } from "@/components/channel-connect";
+@@ -51,6 +52,7 @@ interface Contact {
+ }
+ 
+ interface Message {
++  laneTag?: string | null;
+   id: string;
+   senderId: string;
+   recipientId: string;
+@@ -467,7 +469,8 @@ export default function CommunicationPage() {
+                             borderColor: isMine ? col + "30" : "rgba(255,255,255,0.07)",
+                             color: isMine ? "rgba(255,255,255,0.85)" : "rgba(255,255,255,0.70)"
+                           }}>
+-                          {msg.content}
++                          {passesLane(LANE_TAG_LANES.MESSAGING, "message", msg.content ?? "", msg.laneTag)
++                      ? msg.content : "This message failed its lane check and is not shown."}
+                         </div>
+                         {/* Meta */}
+                         <div className="flex items-center gap-2 text-[8px] text-white/20">
+diff --git a/artifacts/nexusos/src/pages/inbox.tsx b/artifacts/nexusos/src/pages/inbox.tsx
+index b19f9492..18247952 100644
+--- a/artifacts/nexusos/src/pages/inbox.tsx
++++ b/artifacts/nexusos/src/pages/inbox.tsx
+@@ -1,4 +1,5 @@
+ import { useState, useEffect, useRef, useCallback } from "react";
++import { LANE_TAG_LANES, passesLane } from "@shared/wls-lane-hardening";
+ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+ import { Button } from "@/components/ui/button";
+ import { Input } from "@/components/ui/input";
+@@ -53,6 +54,7 @@ interface ThreadMsg {
+   senderId: string;
+   recipientId: string;
+   content: string | null;
++  laneTag?: string | null;
+   wavelengthMin?: string | null;
+   wavelengthMax?: string | null;
+   totalLambdaMass?: string | null;
+@@ -529,7 +531,8 @@ function ThreadPanel({
+                       <span className="text-xs italic">Spectral message — tap to decode</span>
+                     </div>
+                   ) : (
+-                    <span className="whitespace-pre-wrap break-words">{msg.content}</span>
++                    <span className="whitespace-pre-wrap break-words">{passesLane(LANE_TAG_LANES.MESSAGING, "message", msg.content ?? "", msg.laneTag)
++                      ? msg.content : "This message failed its lane check and is not shown."}</span>
+                   )}
+                 </div>
+ 
+diff --git a/scripts/apply-wave-vault-dev.ts b/scripts/apply-wave-vault-dev.ts
+index 4117c5ac..bd486780 100644
+--- a/scripts/apply-wave-vault-dev.ts
++++ b/scripts/apply-wave-vault-dev.ts
+@@ -11,5 +11,6 @@ try {
+   await pool.query(await readFile("migrations/20261210_wave_vault_pq_bundle_v2.sql", "utf8"));
+   await pool.query(await readFile("migrations/20261211_wave_vault_encryption_version.sql", "utf8"));
+   await pool.query(await readFile("migrations/20261212_wave_vault_upgrade.sql", "utf8"));
++  await pool.query(await readFile("migrations/20261229_lane_check_fields.sql", "utf8"));
+   console.log("Development Wave Vault schema columns and PQ bundle table verified");
+ } finally { await pool.end(); }
+diff --git a/shared/schema.ts b/shared/schema.ts
+index bf6ced4d..963e6ba5 100644
+--- a/shared/schema.ts
++++ b/shared/schema.ts
+@@ -436,6 +436,8 @@ export const lambdaMessages = pgTable("lambda_messages", {
+   readAt: timestamp("read_at"),
+   latticeSig: text("lattice_sig"),
+   sigScheme:  text("sig_scheme"),
++  /** Lane check saved with the content when written; readers verify it. Null on older rows. */
++  laneTag:    text("lane_tag"),
+ }, (table) => ({
+   senderIdx: index("lambda_messages_sender_idx").on(table.senderId),
+   recipientIdx: index("lambda_messages_recipient_idx").on(table.recipientId),
+diff --git a/shared/wave-vault-db-schema.ts b/shared/wave-vault-db-schema.ts
+index 3ad34e81..5561f431 100644
+--- a/shared/wave-vault-db-schema.ts
++++ b/shared/wave-vault-db-schema.ts
+@@ -16,6 +16,8 @@ export function defineWaveVaultTables(users: any) {
+     encryptionVersion: smallint("encryption_version"),
+     /** Storage object holding the bytes when an upgrade replaced them; null means the file id. */
+     blobId: varchar("blob_id", {length:36}),
++    /** Lane check over the stored SHA-256, saved with it; null on older files. */
++    laneTag: varchar("lane_tag", {length:32}),
+     createdAt: timestamp("created_at").notNull().defaultNow(),
+     updatedAt: timestamp("updated_at").notNull().defaultNow(),
+     expiresAt: timestamp("expires_at").notNull(),
+diff --git a/migrations/20261229_lane_check_fields.sql b/migrations/20261229_lane_check_fields.sql
+new file mode 100644
+index 00000000..351a8669
+--- /dev/null
++++ b/migrations/20261229_lane_check_fields.sql
+@@ -0,0 +1,4 @@
++-- Lane check saved with each message and Wave Vault file (shared/wls-lane-hardening.ts).
++-- Additive and nullable: existing rows keep NULL and are read as before.
++ALTER TABLE lambda_messages ADD COLUMN IF NOT EXISTS lane_tag text;
++ALTER TABLE wave_vault_files ADD COLUMN IF NOT EXISTS lane_tag varchar(32);

@@ -194,6 +194,8 @@ type Options = {
    * Defaults to off (frozen 16 KiB wire format) when absent or false.
    */
   adaptiveFec?: boolean;
+  /** Both peers advertised lane-bound stripes; only honoured together with adaptiveFec. */
+  laneHardening?: boolean;
   /** Live negotiated FEC status and cumulative recovered error/erasure telemetry. */
   fecState?: (state: P2PAdaptiveFecState) => void;
   /**
@@ -448,7 +450,7 @@ export class P2PFileConnection {
   }
   private async ingestFecStripe(data: ArrayBuffer, expectedKind: P2PFecFrameKind): Promise<{ chunkIndex: number; bytes: Uint8Array } | null> {
     const codec = await this.loadFecCodec();
-    const stripe = codec.decodeP2PFecStripe(data);
+    const stripe = codec.decodeP2PFecStripe(data, { hardened: this.options.laneHardening === true });
     if (stripe.kind !== expectedKind) {
       throw new Error("Unexpected P2P FEC stripe kind");
     }
@@ -1394,6 +1396,7 @@ export class P2PFileConnection {
                 kind: 1,
                 chunkIndex,
                 payload: utf8Encoder.encode(serialized),
+                hardened: this.options.laneHardening === true,
                 paritySymbols: this.currentParitySymbols,
               });
               for (const stripe of stripes) {
@@ -1418,6 +1421,7 @@ export class P2PFileConnection {
                 kind: 0,
                 chunkIndex,
                 payload: chunk,
+                hardened: this.options.laneHardening === true,
                 paritySymbols: this.currentParitySymbols,
               });
               for (const stripe of stripes) {
