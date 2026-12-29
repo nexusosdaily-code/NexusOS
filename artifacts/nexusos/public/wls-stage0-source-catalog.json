@@ -782,7 +782,7 @@
     },
     {
       "path": "artifacts/api-server/server/routes.ts",
-      "sha256": "f714d74512afa3b79567b3a71b0858f49703edd78b26c4b011e3ea92cdd129fa",
+      "sha256": "5d61b5969562344fc5efa26ba615a3ee530efded66c6075d9acc28de18f05d88",
       "authoredLanguage": "TypeScript",
       "executionDomain": "API/server host",
       "evidence": "Workspace source fingerprint; not a deployed release, independent review or physical-device observation."
@@ -2133,7 +2133,7 @@
     },
     {
       "path": "artifacts/nexusos/src/components/IncomingPrivateCalls.tsx",
-      "sha256": "2f53018defad31aa566704cae969be1b82846c4a4b446bc5eb6d8597b64d09c6",
+      "sha256": "9b9be8b0b872d952716917a9c36f6dd361fa1ed6b24547de89a0cce801806877",
       "authoredLanguage": "TypeScript/React",
       "executionDomain": "Website/browser or ingress host",
       "evidence": "Workspace source fingerprint; not a deployed release, independent review or physical-device observation."
@@ -2203,7 +2203,7 @@
     },
     {
       "path": "artifacts/nexusos/src/components/PrivateStreamCall.tsx",
-      "sha256": "12df8fd8acac219eb24049536b7d0cd51cf0844f6fb6a626f95d51de0a91f92d",
+      "sha256": "e7a8d1fd0ce16ffdda58bbbac80506d3cb1271eb8cf801790f44d48b2f052637",
       "authoredLanguage": "TypeScript/React",
       "executionDomain": "Website/browser or ingress host",
       "evidence": "Workspace source fingerprint; not a deployed release, independent review or physical-device observation."
@@ -2252,7 +2252,7 @@
     },
     {
       "path": "artifacts/nexusos/src/components/VideoStreaming.tsx",
-      "sha256": "422ccf9a4872b401c06989338b2a281c1bc07ca0d4c2d70706d830eb7688f891",
+      "sha256": "3291013b8f85269c0a4441d0ece01ca4386307a8937f9a15858bcc688625dfe0",
       "authoredLanguage": "TypeScript/React",
       "executionDomain": "Website/browser or ingress host",
       "evidence": "Workspace source fingerprint; not a deployed release, independent review or physical-device observation."

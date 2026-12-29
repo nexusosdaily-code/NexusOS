@@ -512,6 +512,28 @@ export async function registerRoutes(
     return res.sendStatus(204);
   });
   // End private-call HTTP routes.
+  // Lets invited viewers be alerted anywhere on the site. Only rooms whose host is
+  // connected now are listed, so a room left marked live does not alert anyone.
+  // Private call rooms are left out: they have their own call alert.
+  app.get("/api/stream-invitations", authenticate, async (req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    try {
+      const guestId = req.user!.id;
+      const { pool } = await import("./db");
+      const { rows } = await pool.query(
+        `SELECT s.id, u.username FROM p2p_stream_guests g
+           JOIN streams s ON s.id = g.stream_id JOIN users u ON u.id = s.broadcaster_id
+          WHERE g.user_id = $1 AND s.status = 'live' AND NOT s.is_public AND s.title <> 'Private call'`,
+        [guestId],
+      );
+      return res.json({ streams: rows.filter(row => {
+        const peers = streamClients.get(row.id);
+        return !!peers && !peers.get(guestId) && peers.values().some(peer => peer.isBroadcaster);
+      }).map(row => ({ streamId: row.id, host: row.username })) });
+    } catch {
+      return res.status(503).json({ error: "Stream invitations could not be checked." });
+    }
+  });
   const {vault: socialDraftVault}=registerWaveVaultRoutes(app);
   registerManualSocialRoutes(app,new ManualSocial(socialDraftVault.pool,socialDraftVault));
   registerHardwareReviewHold(app);

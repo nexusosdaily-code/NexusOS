@@ -1,5 +1,5 @@
 {
-  "baseCommit": "27b82e857fc87a3c2efe7e36caeae8dfa701f083",
+  "baseCommit": "5521aacc789c698a404cc1df997794ea957cbcaf",
   "registrationFiles": {
     "artifacts/api-server/src/app.ts": "72f19250d5ea5e836225d357338a0ff9459e813eb48f1a2ac7e60fa5335ca878",
     "artifacts/api-server/src/routes/health.ts": "0386ceddb4ff4bff220af72ca38a62191ad95a2f41fd619df3bb9ceffce03db2",
@@ -20,7 +20,7 @@
     "server/public-broadcasts.ts": "0323118ca60fd7acb119681c364eb313504309a657847ca9d28539bc187afc9c",
     "server/public-lane-invites.ts": "14799c616ae2df6d1a3c3b72521f1ab437c0b59a1f5406808a2ae48dd8f1a1bc",
     "server/public-treasury.ts": "074f643bc58f05c1c844eab041795e0721174574e3ded610b69eaf40235eaa0d",
-    "server/routes.ts": "f714d74512afa3b79567b3a71b0858f49703edd78b26c4b011e3ea92cdd129fa",
+    "server/routes.ts": "5d61b5969562344fc5efa26ba615a3ee530efded66c6075d9acc28de18f05d88",
     "server/safety/authority-app.ts": "dcd7e1b65da082aeb088f4e6ac47e8fd25610bff34062c43d7ed06adbc929135",
     "server/service-fees.ts": "33788dfff5b9626023275f810b383cab795410ec2bca6bf21ba66cee4055cb42",
     "server/social-broadcast.browser.fixture.ts": "6bbbbacb0fb8aeb30484dd6ce496f5b641664dc5788e960601ccef5db3d3de81",
@@ -2727,6 +2727,11 @@
     {
       "source": "server/routes.ts",
       "method": "GET",
+      "path": "/api/stream-invitations"
+    },
+    {
+      "source": "server/routes.ts",
+      "method": "GET",
       "path": "/api/streams/:streamId"
     },
     {
@@ -4682,7 +4687,7 @@
     "server/p2p-file-routes.ts": "f8a36a483eb5142d05a570e37db5472c9ab7e2563250dfde6c50b7b49bb492e0",
     "server/private-trust-handler.ts": "8a6e418a9cd7b9e09996523dad432c4e001e1dbe3adafb1b9180686f23362666",
     "server/public-broadcasts.ts": "0323118ca60fd7acb119681c364eb313504309a657847ca9d28539bc187afc9c",
-    "server/routes.ts": "f714d74512afa3b79567b3a71b0858f49703edd78b26c4b011e3ea92cdd129fa",
+    "server/routes.ts": "5d61b5969562344fc5efa26ba615a3ee530efded66c6075d9acc28de18f05d88",
     "server/safety/authority-app.ts": "dcd7e1b65da082aeb088f4e6ac47e8fd25610bff34062c43d7ed06adbc929135",
     "server/safety/authority-main.ts": "788d945d730b4849203285e1cd483cc9aa731d6885ed818056a7884c424e0c83",
     "server/safety/controller.ts": "8dea3f888b51f8d4ef6e70f96aa2a544882f2e5266ecb44d7311ca7fa78a71ce",
@@ -4724,10 +4729,10 @@
     "shared/wls-portable-proof.ts": "433dda52de7059a6e2ef8ba36e1d556e3d4618b3034633769400b7843a4b5738",
     "shared/wls-portable-replay.ts": "e194441cbf0f9a8923ca5b75303bb52dd22e8e3e783679a2e448efaa5c93ee3b",
     "shared/wls-stage0-assessments.json": "abeffcdcd04b94e82357615b0871f4fd3d37f0c329a57df1c539273a4b46bac8",
-    "shared/wls-stage0-registration-reviews.json": "23494fde76c4ce8a7069a61e35669cd1182e0138efbd31de42313d10aa3ac6c8",
+    "shared/wls-stage0-registration-reviews.json": "6da02985005cdf41807d066a4af9f32edff2ffe648aa8a53abc0568cde9b3f70",
     "shared/wls-verifier-trust.ts": "1080482fc7c83a58a07299577e71739ccd1d00964fd6d4ca4cef72a42af77bbe"
   },
-  "stage0ReviewSha256": "23494fde76c4ce8a7069a61e35669cd1182e0138efbd31de42313d10aa3ac6c8",
+  "stage0ReviewSha256": "6da02985005cdf41807d066a4af9f32edff2ffe648aa8a53abc0568cde9b3f70",
   "stage0Coverage": [
     {
       "source": "artifacts/api-server/src/app.ts",
@@ -11154,6 +11159,13 @@
       "path": "/api/public-broadcasts/admin/promo-pane",
       "occurrence": 0,
       "reviewId": "stage0:server/public-broadcasts.ts"
+    },
+    {
+      "source": "server/routes.ts",
+      "method": "GET",
+      "path": "/api/stream-invitations",
+      "occurrence": 0,
+      "reviewId": "stage0:server/routes.ts"
     }
   ],
   "reviewCoverage": [

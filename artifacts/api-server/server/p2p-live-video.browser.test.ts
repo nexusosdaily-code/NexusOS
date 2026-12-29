@@ -114,6 +114,7 @@ describe.skipIf(process.env.WNSP_LIVE_VIDEO_BROWSER_TEST !== "1")("isolated nati
       acl.guests.add(`${room.id}:${target}`);
       res.json({ok:true});
     });
+    app.get("/api/stream-invitations", (_req,res) => res.json({streams:[]}));
     app.get("/api/directory/recipients", (_req,res) => res.json({recipients:[
       {username:"guest",waveAddress:"wnsp://Ψ(12,3,H)/guest"},
       {username:"guest-two",waveAddress:"wnsp://Ψ(12,3,H)/guest-two"},

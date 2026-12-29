@@ -401,11 +401,15 @@ export default function PrivateStreamCall({ socket, owner, getHostCamera, onShar
   };
 
   if (!available) return null;
+  // Once joined, this moves below the call pictures so they are seen first on small screens.
+  const guidance = <>
+    {owner && <p className="text-sm">Your broadcast continues separately. Guest camera and microphone are never sent to your audience or broadcast recording.</p>}
+    <p className="text-sm">Use headphones to avoid echo or your broadcast microphone picking up call sound.</p>
+  </>;
   return <section ref={panel} tabIndex={-1} aria-label="Private two-way call" className="w-full min-w-0 shrink-0 border border-purple-400/30 bg-slate-900 p-3 text-white space-y-3" data-testid="private-call">
     <h2 className="font-semibold">Private two-way call</h2>
     <p className="text-sm break-words" role="status">{status}</p>
-    {owner && <p className="text-sm">Your broadcast continues separately. Guest camera and microphone are never sent to your audience or broadcast recording.</p>}
-    <p className="text-sm">Use headphones to avoid echo or your broadcast microphone picking up call sound.</p>
+    {!joined && guidance}
     {owner && !callId && account && streamId && <div className="space-y-2">
       {inviteBusy && <p role="status" className="text-sm">Updating call invitation…</p>}
       {ringing
@@ -502,6 +506,7 @@ export default function PrivateStreamCall({ socket, owner, getHostCamera, onShar
         </>}
       </div>
     </>}
+    {joined && guidance}
     {error && <p role="alert" className="text-sm text-amber-200 break-words">{error}</p>}
     {relayReady && (
       <p className="text-xs text-slate-300" data-testid="private-call-relay-notice">

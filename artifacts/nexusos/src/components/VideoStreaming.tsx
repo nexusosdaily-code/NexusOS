@@ -1028,32 +1028,6 @@ export function VideoStreaming({
             data-testid="video-viewer"
           />
         )}
-        {mode === "viewer" && receiveStatus === "playing" && !sharingPrivateCall && (
-          <Button
-            className="absolute bottom-4 left-4 z-20"
-            data-testid="button-stream-sound"
-            onClick={() => {
-              const video = remoteVideoRef.current;
-              if (!video) return;
-              const enabled = !soundEnabled;
-              video.muted = !enabled;
-              setSoundEnabled(enabled);
-              void video.play()?.catch(() => setReceiveError("Tap Play video to resume playback."));
-            }}
-          >
-            {soundEnabled ? "Mute sound" : "Enable sound"}
-          </Button>
-        )}
-        {mode === "viewer" && sharingPrivateCall && (
-          <p className="absolute bottom-4 left-4 z-20 rounded bg-black/70 px-3 py-2 text-xs text-white">
-            Broadcast sound paused on this device while you’re in the private call.
-          </p>
-        )}
-        {(mode === "viewer" || isLive) && (
-          <p className="absolute bottom-16 left-4 right-4 z-20 rounded bg-black/70 px-3 py-2 text-xs text-white pointer-events-none whitespace-pre-line max-h-32 overflow-y-auto" data-testid="stream-media-diagnostic">
-            {mediaDiagnostic}
-          </p>
-        )}
         
         {!isLive && mode === "broadcaster" && (
           <div className="absolute inset-0 flex items-start justify-center bg-black/80 overflow-y-auto py-4 sm:py-8">
@@ -1212,12 +1186,6 @@ export function VideoStreaming({
           </div>
         )}
         
-        {relayReady && (
-          <p className="absolute bottom-0 inset-x-0 z-10 bg-black/70 px-2 py-1 text-[11px] text-slate-300" data-testid="broadcast-relay-notice">
-            Relay fallback is ready. If no direct path works, Cloudflare relays the encrypted video (it sees IP addresses, timing and data volume, not the picture or sound).
-          </p>
-        )}
-
         {mode === "viewer" && (receiveStatus !== "playing" || receiveError) && (
           <div className="absolute inset-0 flex items-center justify-center bg-black/80">
             <div className="text-center">
@@ -1244,6 +1212,42 @@ export function VideoStreaming({
               )}
             </div>
           </div>
+        )}
+      </div>
+
+      {/* Words and controls sit below the picture so they never cover it on small screens. */}
+      <div className="shrink-0 space-y-2 px-4 py-2">
+        {mode === "viewer" && receiveStatus === "playing" && !sharingPrivateCall && (
+          <Button
+            className="min-h-11"
+            data-testid="button-stream-sound"
+            onClick={() => {
+              const video = remoteVideoRef.current;
+              if (!video) return;
+              const enabled = !soundEnabled;
+              video.muted = !enabled;
+              setSoundEnabled(enabled);
+              void video.play()?.catch(() => setReceiveError("Tap Play video to resume playback."));
+            }}
+          >
+            {soundEnabled ? "Mute sound" : "Enable sound"}
+          </Button>
+        )}
+        {mode === "viewer" && sharingPrivateCall && (
+          <p className="text-xs text-white">
+            Broadcast sound paused on this device while you’re in the private call.
+          </p>
+        )}
+        {(mode === "viewer" || isLive) && (
+          <details className="text-xs text-slate-300">
+            <summary className="flex min-h-11 cursor-pointer items-center">Connection details</summary>
+            <p className="whitespace-pre-line break-words" data-testid="stream-media-diagnostic">{mediaDiagnostic}</p>
+          </details>
+        )}
+        {relayReady && (
+          <p className="text-[11px] text-slate-300" data-testid="broadcast-relay-notice">
+            Relay fallback is ready. If no direct path works, Cloudflare relays the encrypted video (it sees IP addresses, timing and data volume, not the picture or sound).
+          </p>
         )}
       </div>
 

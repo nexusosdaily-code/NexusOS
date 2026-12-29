@@ -4,7 +4,7 @@ Revision 1.0 — 2026-11-29. **Partial host-adapter coverage; mandatory WLS exec
 
 New internal-finance, NXT-only bundle and reviewed funded-staking actions require atomic address-public receipts. Prospective Bitcoin entitlement segregation exists without a live incoming-owner adapter; new external reservations remain closed. Other discovered paths are paused or explicitly unreviewed, not verified.
 
-Contract: `NEXUS_TRANSACTION_INTEGRATION/1`. Source base: `27b82e857fc87a3c2efe7e36caeae8dfa701f083`. SHA-256 file pins plus every candidate and unresolved trace are in [the machine-readable register](transaction-coverage-census.json).
+Contract: `NEXUS_TRANSACTION_INTEGRATION/1`. Source base: `5521aacc789c698a404cc1df997794ea957cbcaf`. SHA-256 file pins plus every candidate and unresolved trace are in [the machine-readable register](transaction-coverage-census.json).
 
 Source pins include workspace changes atop that base; neither is a deployed-revision claim.
 
@@ -35,7 +35,7 @@ Source pins include workspace changes atop that base; neither is a deployed-revi
 - SQL posting scopes and HTTP pauses restrict execution; they are not WLS execution, independent authentication, reserves, finality or delivered transparent workflows.
 - No live funds, provider writes, migrations, backfills, authority changes, Bluetooth restart, publication or GitHub push is authorised.
 
-Scanned 976 production/source-tool files; retained 4905 candidate occurrences (not distinct financial workflows). 185 route occurrences link to bounded family assessments and lexical calls/literal mutation targets; all other candidates remain individually unreviewed. Family status concerns the economic workflow: it does not imply metadata-only GET routes are paused, establish runtime reachability, or certify indirect callers. Candidate traces inherit unresolved fields from traceDefaults or the explicitly referenced family; source/line plus lexicalCalls and literalMutationTargets locate direct writers without claiming a complete transitive call graph. No row is active-covered.
+Scanned 976 production/source-tool files; retained 4908 candidate occurrences (not distinct financial workflows). 185 route occurrences link to bounded family assessments and lexical calls/literal mutation targets; all other candidates remain individually unreviewed. Family status concerns the economic workflow: it does not imply metadata-only GET routes are paused, establish runtime reachability, or certify indirect callers. Candidate traces inherit unresolved fields from traceDefaults or the explicitly referenced family; source/line plus lexicalCalls and literalMutationTargets locate direct writers without claiming a complete transitive call graph. No row is active-covered.
 
 ## Internal address transfers, founding conversion and reviewed WNUSD
 
@@ -139,7 +139,7 @@ Scanned 976 production/source-tool files; retained 4905 candidate occurrences (n
 
 **Mandatory migration and release gate:** Recovery-only. Require exact authenticated provider identity/outcome, original one-shot reservation and immutable receipt inclusion. Never turn missing confirmation into retry/refund permission. All mandatory gates above apply.
 
-**Source fingerprints:** `server/verified-lightning.ts` (38ebd5249ed8371c0e42e5de6fb14e154c7bb6e3d7746135f1a7bc1b111322f4) · `server/verified-lightning-provider.ts` (b7e097e2a97134cb005ccb7492737477aec049008d28cdff0c7a24936ba99924) · `server/routes.ts` (f714d74512afa3b79567b3a71b0858f49703edd78b26c4b011e3ea92cdd129fa) · `server/monetary-policy.ts` (bad38f535781ea85fc1fe5ef5e7a4c99882f2999bfee28e878f452ed6fb711ab)
+**Source fingerprints:** `server/verified-lightning.ts` (38ebd5249ed8371c0e42e5de6fb14e154c7bb6e3d7746135f1a7bc1b111322f4) · `server/verified-lightning-provider.ts` (b7e097e2a97134cb005ccb7492737477aec049008d28cdff0c7a24936ba99924) · `server/routes.ts` (5d61b5969562344fc5efa26ba615a3ee530efded66c6075d9acc28de18f05d88) · `server/monetary-policy.ts` (bad38f535781ea85fc1fe5ef5e7a4c99882f2999bfee28e878f452ed6fb711ab)
 
 ## Legacy transfers, conversions and provider deposits
 
@@ -165,7 +165,7 @@ Scanned 976 production/source-tool files; retained 4905 candidate occurrences (n
 
 **Mandatory migration and release gate:** Trace every transfer, conversion, deposit, withdrawal, hidden fee and queue caller; replace only with reviewed exact planners and atomic public receipts after parity. Existing pauses remain. All mandatory gates above apply.
 
-**Source fingerprints:** `server/routes.ts` (f714d74512afa3b79567b3a71b0858f49703edd78b26c4b011e3ea92cdd129fa) · `server/storage.ts` (85978b8ecd1740b5d9a7c7dc45ecfb01577ff3687a2da961f64645785942d905) · `server/legacy-sats.ts` (9a558daaf37ef08511726a1e542a111aa047456575094883313c4d01f6c00372) · `server/legacy-invoice-settlement.ts` (b786c4b3b5cc4e875954f3889a9e9daf3e6c446f1709c0631ea22321144f8a55) · `server/legacy-lightning-payments.ts` (86afe89652aea831b6b1e9654a4a0649028025930448406635b944eb85e1d5fa) · `server/legacy-wallet-transaction.ts` (a68461eddb4067fa074075769507f8ff99319a85b598f888ccf253719a693cdc)
+**Source fingerprints:** `server/routes.ts` (5d61b5969562344fc5efa26ba615a3ee530efded66c6075d9acc28de18f05d88) · `server/storage.ts` (85978b8ecd1740b5d9a7c7dc45ecfb01577ff3687a2da961f64645785942d905) · `server/legacy-sats.ts` (9a558daaf37ef08511726a1e542a111aa047456575094883313c4d01f6c00372) · `server/legacy-invoice-settlement.ts` (b786c4b3b5cc4e875954f3889a9e9daf3e6c446f1709c0631ea22321144f8a55) · `server/legacy-lightning-payments.ts` (86afe89652aea831b6b1e9654a4a0649028025930448406635b944eb85e1d5fa) · `server/legacy-wallet-transaction.ts` (a68461eddb4067fa074075769507f8ff99319a85b598f888ccf253719a693cdc)
 
 ## Legacy staking, WNUSD, WSATS and liquidity
 
@@ -191,7 +191,7 @@ Scanned 976 production/source-tool files; retained 4905 candidate occurrences (n
 
 **Mandatory migration and release gate:** Trace staking, WNUSD/WSATS, liquidity and all recovery writers; migrate each ratio/reward kernel with full retained lineage and existing approvals. No automatic historical repair. All mandatory gates above apply.
 
-**Source fingerprints:** `server/routes.ts` (f714d74512afa3b79567b3a71b0858f49703edd78b26c4b011e3ea92cdd129fa) · `server/lp-pools.ts` (faba5a7a21e1693c5c330c5d3c6b95959015ef7b408910a84d3fec08556fe2b6) · `server/financial-background-policy.ts` (779366f6793c8def279043613e8a41b82d8ac34ad4fd907945ca61dca601e3c2)
+**Source fingerprints:** `server/routes.ts` (5d61b5969562344fc5efa26ba615a3ee530efded66c6075d9acc28de18f05d88) · `server/lp-pools.ts` (faba5a7a21e1693c5c330c5d3c6b95959015ef7b408910a84d3fec08556fe2b6) · `server/financial-background-policy.ts` (779366f6793c8def279043613e8a41b82d8ac34ad4fd907945ca61dca601e3c2)
 
 ## P2P purchases, tips, paid delivery and held orders
 
@@ -243,7 +243,7 @@ Scanned 976 production/source-tool files; retained 4905 candidate occurrences (n
 
 **Mandatory migration and release gate:** Trace upload, read, storage, workspace and API charges including read-triggered effects; migrate exact fee planners and destination effects with atomic evidence, private-file isolation and no silent bypass. All mandatory gates above apply.
 
-**Source fingerprints:** `server/routes.ts` (f714d74512afa3b79567b3a71b0858f49703edd78b26c4b011e3ea92cdd129fa) · `server/storage.ts` (85978b8ecd1740b5d9a7c7dc45ecfb01577ff3687a2da961f64645785942d905) · `server/monetary-policy.ts` (bad38f535781ea85fc1fe5ef5e7a4c99882f2999bfee28e878f452ed6fb711ab) · `server/service-fees.ts` (33788dfff5b9626023275f810b383cab795410ec2bca6bf21ba66cee4055cb42)
+**Source fingerprints:** `server/routes.ts` (5d61b5969562344fc5efa26ba615a3ee530efded66c6075d9acc28de18f05d88) · `server/storage.ts` (85978b8ecd1740b5d9a7c7dc45ecfb01577ff3687a2da961f64645785942d905) · `server/monetary-policy.ts` (bad38f535781ea85fc1fe5ef5e7a4c99882f2999bfee28e878f452ed6fb711ab) · `server/service-fees.ts` (33788dfff5b9626023275f810b383cab795410ec2bca6bf21ba66cee4055cb42)
 
 ## Rune, inscription, bridge and pipeline operations
 
@@ -269,7 +269,7 @@ Scanned 976 production/source-tool files; retained 4905 candidate occurrences (n
 
 **Mandatory migration and release gate:** Trace mint, swap, inscription, bridge and queue writers; require exact asset/network/UTXO plans, irreversible one-shot reservation and independent settlement evidence. No live funding or restart authorised. All mandatory gates above apply.
 
-**Source fingerprints:** `server/routes.ts` (f714d74512afa3b79567b3a71b0858f49703edd78b26c4b011e3ea92cdd129fa) · `server/btc-withdrawal-processor.ts` (42dc99441bb7992c603eb40dc90849a89abcbaf233fcdd541a77765365533034) · `server/financial-background-policy.ts` (779366f6793c8def279043613e8a41b82d8ac34ad4fd907945ca61dca601e3c2)
+**Source fingerprints:** `server/routes.ts` (5d61b5969562344fc5efa26ba615a3ee530efded66c6075d9acc28de18f05d88) · `server/btc-withdrawal-processor.ts` (42dc99441bb7992c603eb40dc90849a89abcbaf233fcdd541a77765365533034) · `server/financial-background-policy.ts` (779366f6793c8def279043613e8a41b82d8ac34ad4fd907945ca61dca601e3c2)
 
 ## Governance fees, community minting, donations and airdrops
 
@@ -295,7 +295,7 @@ Scanned 976 production/source-tool files; retained 4905 candidate occurrences (n
 
 **Mandatory migration and release gate:** Trace proposal fees, community mint, campaigns, airdrops and donations; migrate exact issuance/fee/destination kernels with caps, governance approvals and atomic receipts. No authority changes. All mandatory gates above apply.
 
-**Source fingerprints:** `server/routes.ts` (f714d74512afa3b79567b3a71b0858f49703edd78b26c4b011e3ea92cdd129fa) · `server/storage.ts` (85978b8ecd1740b5d9a7c7dc45ecfb01577ff3687a2da961f64645785942d905) · `server/monetary-policy.ts` (bad38f535781ea85fc1fe5ef5e7a4c99882f2999bfee28e878f452ed6fb711ab)
+**Source fingerprints:** `server/routes.ts` (5d61b5969562344fc5efa26ba615a3ee530efded66c6075d9acc28de18f05d88) · `server/storage.ts` (85978b8ecd1740b5d9a7c7dc45ecfb01577ff3687a2da961f64645785942d905) · `server/monetary-policy.ts` (bad38f535781ea85fc1fe5ef5e7a4c99882f2999bfee28e878f452ed6fb711ab)
 
 ## Contract funding, execution and VM-dispatched subcalls
 
@@ -321,7 +321,7 @@ Scanned 976 production/source-tool files; retained 4905 candidate occurrences (n
 
 **Mandatory migration and release gate:** Flatten every VM/contract child effect and indirect charge into a versioned exact plan before dispatch; deny unknown children; require owner authority and atomic journal/receipt parity. All mandatory gates above apply.
 
-**Source fingerprints:** `server/routes.ts` (f714d74512afa3b79567b3a71b0858f49703edd78b26c4b011e3ea92cdd129fa) · `server/contract-security.ts` (8d2a0c3a3be9deb00627882b8bf75fe39709bd8eda9c36d2315a5bf27b9a2b90) · `server/wnsp_vm.ts` (96c3b3a6bd23e7918b9a29e140898acc6e24e76a8671d467c517d34bc8f23293) · `shared/vm-security.ts` (46fdfbcc62f081409d667caff180c97b83d7d6dcc028c835d576e2c84d062b30)
+**Source fingerprints:** `server/routes.ts` (5d61b5969562344fc5efa26ba615a3ee530efded66c6075d9acc28de18f05d88) · `server/contract-security.ts` (8d2a0c3a3be9deb00627882b8bf75fe39709bd8eda9c36d2315a5bf27b9a2b90) · `server/wnsp_vm.ts` (96c3b3a6bd23e7918b9a29e140898acc6e24e76a8671d467c517d34bc8f23293) · `shared/vm-security.ts` (46fdfbcc62f081409d667caff180c97b83d7d6dcc028c835d576e2c84d062b30)
 
 ## Treasury, grants, genesis, admin, startup and scheduled writers
 
@@ -347,7 +347,7 @@ Scanned 976 production/source-tool files; retained 4905 candidate occurrences (n
 
 **Mandatory migration and release gate:** Trace raw database, treasury/grant/reward, admin, startup and timer writers individually; migrate bounded exact plans with existing authority, NXT treasury destinations and mandatory atomic public receipts. No administrative bypass. All mandatory gates above apply.
 
-**Source fingerprints:** `server/routes.ts` (f714d74512afa3b79567b3a71b0858f49703edd78b26c4b011e3ea92cdd129fa) · `server/genesis_user.ts` (608c214e021463adf2d81c2c395e6fb3a75474880707080255b50980e3a9da01) · `server/founding-owner-service.ts` (66c7d10165415734c0b887a86290bdcd9de8973415b07f2882b15c7d832679e2) · `server/kernel_agents.ts` (56649701d066553d3c6a03bd7ea30d9c9d451e78610da7590b72a2eba7472253) · `server/btc-wallet-sentinel.ts` (31bfcc957ceb42e91f1d674d548b584ab6be28310c309514c601ae429b103f74) · `server/wnsp-io-liquidity.ts` (5390df90f5b5f3b63b697bb56807fd01ecb8e0c6a3873f0d3a7f33fc8aeafe7b) · `server/financial-background-policy.ts` (779366f6793c8def279043613e8a41b82d8ac34ad4fd907945ca61dca601e3c2) · `server/monetary-policy.ts` (bad38f535781ea85fc1fe5ef5e7a4c99882f2999bfee28e878f452ed6fb711ab)
+**Source fingerprints:** `server/routes.ts` (5d61b5969562344fc5efa26ba615a3ee530efded66c6075d9acc28de18f05d88) · `server/genesis_user.ts` (608c214e021463adf2d81c2c395e6fb3a75474880707080255b50980e3a9da01) · `server/founding-owner-service.ts` (66c7d10165415734c0b887a86290bdcd9de8973415b07f2882b15c7d832679e2) · `server/kernel_agents.ts` (56649701d066553d3c6a03bd7ea30d9c9d451e78610da7590b72a2eba7472253) · `server/btc-wallet-sentinel.ts` (31bfcc957ceb42e91f1d674d548b584ab6be28310c309514c601ae429b103f74) · `server/wnsp-io-liquidity.ts` (5390df90f5b5f3b63b697bb56807fd01ecb8e0c6a3873f0d3a7f33fc8aeafe7b) · `server/financial-background-policy.ts` (779366f6793c8def279043613e8a41b82d8ac34ad4fd907945ca61dca601e3c2) · `server/monetary-policy.ts` (bad38f535781ea85fc1fe5ef5e7a4c99882f2999bfee28e878f452ed6fb711ab)
 
 ## Integration and convergence
 
