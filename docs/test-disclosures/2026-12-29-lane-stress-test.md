@@ -21,12 +21,18 @@ No wrong data was returned in any case.
 
 ## Speed (single process, 4 MB, 16 KB pieces, 3 repair symbols, second pass)
 
+Measured with the code bundled as it would ship, three runs.
+
 | File lane | Encoded size | Encode | Decode |
 |---|---|---|---|
-| Without lane hardening | 1.613x | 6.6 MB/s | 7.0 MB/s |
-| With lane hardening | 1.617x | **2.9 MB/s** | **2.9 MB/s** |
+| Without lane hardening | 1.613x | 14.3 to 15.8 MB/s | 17.6 to 19.1 MB/s |
+| With lane hardening | 1.617x | 10.2 to 10.6 MB/s | 11.3 to 11.8 MB/s |
 
-A short lane check took about 41 microseconds per 200-character message.
+A short lane check took about 8 microseconds per 200-character message.
+
+**Correction:** our first measurement ran the code through a development tool that slowed it down, and gave 2.9 MB/s with hardening, 6.6 to 7.0 MB/s without, and 41 microseconds per message. Those figures are wrong and are replaced by the ones above. The pass/fail results are not affected.
+
+A trial speed-up of the lane step gave identical output on 2.7 million symbols but was only a few percent faster, so it was not adopted.
 
 ## Limits
 
