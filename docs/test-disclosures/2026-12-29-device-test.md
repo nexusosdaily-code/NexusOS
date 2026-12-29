@@ -13,7 +13,7 @@ The live website was checked to be serving the lane-check code before testing. T
 |---|---|
 | Messages | Passed: new messages went both ways and a message from three days earlier still opened |
 | File sharing | Passed: pictures (2.1 and 4.8 MB) and videos (37.8 and 42.2 MB) arrived with their notes; downloaded files opened |
-| Wave Vault | **Partly failed**: files locked today (version 2) opened; older version 1 files from 8 December did not |
+| Wave Vault | Passed for files locked with the current key. Older files from 8 December, locked with an earlier key, cannot be opened on this device |
 | Private call | Passed for picture (phone on mobile data, iPad on Wi-Fi). The founder heard sound. Sound at the other end was not confirmed |
 | Private livestream | Passed for picture (tablet broadcasting, iPad watching). Sound was not confirmed |
 
@@ -27,7 +27,7 @@ Wave Vault batches of 3, 7 and 8 files were locked, uploaded and saved.
 
 ### Open problems
 
-1. **Older locked files fail to open.** Downloads of 8 December version 1 files showed "Failed". The cause is not known. The error message has not been captured. The original files are still stored.
+1. **Older locked files cannot be opened (cause now known).** The live page reports "Private vault envelope belongs to a different device key." The founder confirmed these were locked with an older key, from before the upgrades, which has been lost. This is not caused by the file type or the lane checks. The stored files remain.
 2. **Status labels cannot be read.** Small labels on buttons show as solid shapes. The live stylesheet gives them a background in the same colour as their text. Not yet fixed.
 3. **Viewer timer.** The livestream timer on watching devices showed 0:00 while the broadcaster's timer ran. Not investigated.
 4. **Rooms stay marked live.** When a broadcaster's connection drops without End broadcast being tapped, the room's record stays "live". Seen in two of today's private rooms, and older records show the same state. Not yet fixed. A record marked live does not by itself mean a camera is on.
