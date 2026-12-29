@@ -1,0 +1,48 @@
+# Device test of the lane checks, 29 December 2026
+
+## Where these results come from
+
+- **Part 1 is from the live website (wnsp.io)**, tested by hand by the founder and family on their own devices, using a Samsung tablet, a Samsung phone and an iPad. The findings come from screenshots, recordings and what the founder reported.
+- **Part 2 is from GitHub's test machines**, not the live website.
+
+The live website was checked to be serving the lane-check code before testing. The exact published build was not otherwise identified.
+
+## Part 1: live website
+
+| Step | Result |
+|---|---|
+| Messages | Passed: new messages went both ways and a message from three days earlier still opened |
+| File sharing | Passed: pictures (2.1 and 4.8 MB) and videos (37.8 and 42.2 MB) arrived with their notes; downloaded files opened |
+| Wave Vault | **Partly failed**: files locked today (version 2) opened; older version 1 files from 8 December did not |
+| Private call | Passed for picture (phone on mobile data, iPad on Wi-Fi). The founder heard sound. Sound at the other end was not confirmed |
+| Private livestream | Passed for picture (tablet broadcasting, iPad watching). Sound was not confirmed |
+
+Wave Vault batches of 3, 7 and 8 files uploaded and saved. Not every file in those batches was opened.
+
+### Open problems
+
+1. **Older locked files fail to open.** Downloads of 8 December version 1 files showed "Failed". The cause is not known. The error message has not been captured. The original files are still stored.
+2. **Status labels cannot be read.** Small labels on buttons show as solid shapes. The live stylesheet gives them a background in the same colour as their text. Not yet fixed.
+3. **Viewer timer.** The livestream timer on the watching device showed 0:00. Not investigated.
+
+### Not covered
+
+- The testers could not trigger wrong-lane data or damaged pieces by hand, so this run does not test those.
+- No load test was run.
+- Whether the call connected directly or through the backup relay was not established.
+- A session on the development copy during the same period is not counted here.
+
+## Part 2: GitHub test machines (catch-up pull request #119)
+
+Several runs were needed. All results below are from GitHub, not the live website.
+
+| Failure seen | Cause and outcome |
+|---|---|
+| Build and database checks failed on the first run | GitHub still had older check settings. Updated |
+| Three source inventory tests failed | One generated type file was missing from the public copy. Added |
+| Signed-in browser test failed (desktop and mobile) | The website was not built before the test. Build step added |
+| Private call sound stayed muted in 1 of 10 rounds (WebKit) | **Cause not known.** 10 of 10 passed on later runs |
+| Wave Vault encrypt switch did not appear in time once (WebKit), and that job then passed its 20 minute limit | **Cause not known.** Passed on later runs |
+| Workflow wiring tests failed | Caused by our temporary change of the time limit to 30 minutes. Reverted to 20 |
+
+On the final head `b4acc0a2` all five checks passed. That pull request was not merged at the time of writing.
