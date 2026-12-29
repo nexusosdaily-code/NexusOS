@@ -43,9 +43,10 @@ jobs:
           WNSP_P2P_BROWSER_TEST: "1"
           WNSP_P2P_BROWSER_MAX_TEST: "1"
         run: node_modules/.bin/node node_modules/vitest/vitest.mjs run --project server server/p2p-files.browser.test.ts
+      # The signed-in browser test serves the built website.
       - name: Signed-in browser session
         if: ${{ !cancelled() }}
-        run: npm run test:browser-session
+        run: node_modules/.bin/node node_modules/vite/bin/vite.js build && npm run test:browser-session
       - name: Largest binary files, approval probes and visitor records database
         if: ${{ !cancelled() }}
         env:
