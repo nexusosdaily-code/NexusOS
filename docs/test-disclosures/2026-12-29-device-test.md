@@ -17,9 +17,13 @@ The live website was checked to be serving the lane-check code before testing. T
 | Private call | Passed for picture (phone on mobile data, iPad on Wi-Fi). The founder heard sound. Sound at the other end was not confirmed |
 | Private livestream | Passed for picture (tablet broadcasting, iPad watching). Sound was not confirmed |
 
-Later the same day a private livestream with three devices (Samsung tablet broadcasting, Samsung phone and iPad watching) passed for picture, showed a viewer count of 2, and was ended with End broadcast (confirmed in the live records). Sound was not confirmed.
+### Extra tests, beyond the five planned steps
 
-Wave Vault batches of 3, 7 and 8 files uploaded and saved. Not every file in those batches was opened.
+Both passed: a livestream with three users, and locking several files at once, then unlocking, downloading and opening them (several on the tablet, not every file).
+
+A private livestream with three users on three devices (Samsung tablet broadcasting, Samsung phone and iPad watching) passed for picture, showed a viewer count of 2, and was ended with End broadcast (confirmed in the live records). Sound was not confirmed.
+
+Wave Vault batches of 3, 7 and 8 files were locked, uploaded and saved.
 
 ### Open problems
 
