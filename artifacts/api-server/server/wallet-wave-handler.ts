@@ -5,6 +5,7 @@ import { waveBroadcastSchema, waveConsentSchema, waveSendSchema, waveSubscriptio
 import { ElectionError, type Actor } from "./governance/community-election-service";
 import { acknowledgeWalletWave, broadcastWalletWave, receiveWaveCommission, sendWalletWave,
   setWaveConsent, setWaveSubscription, waveOverview } from "./wallet-wave-service";
+import { requireLockedMessage } from "./private-message-lock";
 
 export function registerWalletWaveRoutes(app: Express, pool: Pool, authenticate: RequestHandler,
   rateLimit?: (req: Request, res: import("express").Response) => Promise<boolean>) {
@@ -26,7 +27,11 @@ export function registerWalletWaveRoutes(app: Express, pool: Pool, authenticate:
     }
   };
   app.get(base, authenticate, handle(req => waveOverview(pool, actor(req))));
-  app.post(`${base}/send`, authenticate, handle(req => sendWalletWave(pool, actor(req), waveSendSchema.parse(req.body)), 201));
+  app.post(`${base}/send`, authenticate, handle(req => {
+    const input = waveSendSchema.parse(req.body);
+    return sendWalletWave(pool, actor(req), input,
+      (client, recipientId) => requireLockedMessage(client, actor(req).id, recipientId, input.content));
+  }, 201));
   app.post(`${base}/broadcast`, authenticate, handle(req => broadcastWalletWave(pool, actor(req), waveBroadcastSchema.parse(req.body)), 201));
   app.post(`${base}/consent`, authenticate, handle(req => {
     const input = waveConsentSchema.parse(req.body);

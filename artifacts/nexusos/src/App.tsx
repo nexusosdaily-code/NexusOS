@@ -4,6 +4,7 @@ import { lazy, Suspense, Component, type ReactNode, type ErrorInfo } from "react
 const GuideBot = lazy(() => import("@/components/GuideBot"));
 const FriendRequestNotifier = lazy(() => import("@/components/FriendRequestNotifier"));
 const IncomingPrivateCalls = lazy(() => import("@/components/IncomingPrivateCalls"));
+const AutoEncryptionKey = lazy(() => import("@/components/AutoEncryptionKey"));
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -556,6 +557,7 @@ function NexusApp() {
               </Suspense>
               <Suspense fallback={null}><WalletWorkflowNotice /></Suspense>
               <Suspense fallback={null}><FriendRequestNotifier /></Suspense>
+              <Suspense fallback={null}><AutoEncryptionKey /></Suspense>
               {/* AuthLoading is intentionally NOT wrapping Router here.
                   Public routes (constitution, docs, crowdfund, etc.) must
                   paint immediately without waiting for /api/auth/me.

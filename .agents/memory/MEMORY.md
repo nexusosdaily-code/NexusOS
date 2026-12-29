@@ -1,29 +1,154 @@
+- [Legacy app ports](legacy-app-ports.md) — verify parity against source as well as cached builds, and keep the legacy dependency and release boundaries.
+- [Shared React runtime](shared-react-runtime.md) — cross-package panels need the renderer’s React instance; isolated deduplicated fixtures do not verify the real build.
 - [Sats ecosystem architecture](sats-ecosystem.md) — bigint columns, atomicity rules, swap rate, display tiers, pool export
 - [Sats-first pricing model](sats-pricing-model.md) — sats = spending currency; NXT = hardware crowdfund token; all service fees in sats
 - [Lightning wallet tabs](lightning-wallet-tabs.md) — 6 tabs: receive/transmit/swap/send/stake/log; layout and balance display rules
-- [WNUSD auto-collateral system](wnusd-auto-collateral.md) — stake auto-mints WNUSD; unstake auto-redeems; stake_id FK; backfill pattern
+- [Historical staking approvals](wnusd-auto-collateral.md) — reviewed WNUSD reconciliation and explicit internal NXT rewards approved; no automatic payouts, cap increase or hold release.
 - [Staking system](staking-system.md) — 6 lock periods, yield rates, extend route, early-exit penalty, deposit cap 10B sats
-- [Accounts and auth](accounts-auth.md) — Nexus genesis account, password, registration locked, developer keys gate
+- [Founder access rule](accounts-auth.md) — founder-approved BTC-secret-only website access; never restore alternative login paths without approval
 - [Admin role check pattern](admin-role-check.md) — use role==="admin" only; isAdmin does NOT exist on the TypeScript user type
-- [NXT indestructibility](nxt-indestructibility.md) — NXT fees NEVER burned; always go to orbital_treasury
+- [NXT indestructibility](nxt-indestructibility.md) — NXT never burned; since 2026-12-01 fees go to the public reserve, never the founder-held Orbital Treasury wallet
 - [Domain setup](domain-setup.md) — wnsp.io is PRIMARY; wnsp.tech redirects to it. All canonicals/OG/sitemap/robots must use wnsp.io — never wnsp.tech
 - [Coinos JWT auth](coinos-jwt-auth.md) — NIP-98 blocked server-side; use COINOS_JWT Bearer token for all Coinos calls
-- [Goal hierarchy](goal-hierarchy.md) — NexusOS/NXT is the vehicle (medium-term); photonic hardware ~2032 is the destination (long-term)
+- [Goal hierarchy and bounded development](goal-hierarchy.md) — language/encoding/VM improvements authorised; other features, promotions, hardware and live-fund tests stay halted.
+- [Human life and AI succession](human-life-ai-succession.md) — global safeguards; all three independent reviews required for protected authority decisions; not enacted
+- [Governance review integrity](governance-review-integrity.md) — exact approval requires permanent-record readback equality, not only a valid input signature.
+- [Community reviewer elections](community-reviewer-elections.md) — one person/one vote, no organisational votes, 51% threshold, on-chain three-year terms; protected AI authority
+- [Governance identity platform](governance-identity-platform.md) — shared identity checks for governance, charity/trust and wallet-wave P2P; community-bound commission broadcasts
+- [Private trust boundaries](private-trust-boundaries.md) — private lineage and distinct legal purposes; registration is not enactment or authority to forward wallets.
 - [Blink Lightning integration](blink-lightning.md) — BTC wallet must be fetched via API (not connection string); invoice check uses lnInvoicePaymentStatus + balance sync for gap recovery
 - [Runes protocol Runestone encoding](runes-runestone-encoding.md) — correct tag numbers, transfer/mint integer sequences, CPFP mint chaining
 - [Rune short-name commitment](rune-short-name-commitment.md) — names <13 chars need commit/reveal (tapscript) with 6-block gap; single-TX etch silently fails, no Cenotaph
 - [Rune Guard — safe UTXO selection](rune-guard.md) — getSafeUTXOs() must be used in all tx builders; Mint Runestone burns unprotected Rune inputs
 - [Founders lineage](founders-lineage.md) — Maxwell → Planck → Einstein → Tesla → QM → Shannon; every NexusOS equation traces to one of these
+- [Research attribution](research-attribution.md) — own AI-generated formulations and corrections; distinguish founder direction from scientific validation.
+- [Licensing history](licensing-history.md) — original code was MIT; preserve provenance and notices when reconciling later AGPL declarations.
 - [Founder](founder.md) — Te Rata Pou, NZ Māori descent; name means "the healing post / the doctor"
-- [Contract execution runtime](contract-exec-runtime.md) — server/wnsp_vm.ts is canonical VM; side-effects fire after halt; routes at /api/app/:slug/run (public) and /api/contracts/:id/executions (auth)
+- [Contract execution runtime](contract-exec-runtime.md) — canonical VM/effect split; persistent execution needs owner authority and financial gates; public source is not execution permission.
+- [Public contract disclosure](public-contract-disclosure.md) — public source is not consent to expose runtime output, stored state or wallet balances through alternate readers.
 - [Sub-mm wave geometry & engine expansion](submm-wave-geometry.md) — 2025 THz research validates Ψ channels, WGM=Russell octaves, Berry phase→Λ extension, Fl-114=SYSTEM band; saved by founder for future builders
 - [Replit AI R&D account](replit-ai-account.md) — wnsp://Ψ(52,20,H)/test; role=ai_agent; designated by founder 2026-06-21; never reassign without founder approval
 - [WNSP Physics Sequence](wnsp-physics-sequence.md) — 14-act sequence; Act 14 = The Memory (/the-memory); T₂≤2T₁, DLCZ, AFC; Act 15 = The Entangler; ogType server vs client rule
-- [Traffic bot detection layering](traffic-bot-detection.md) — sync UA-pattern layer + async datacenter-IP reclassification layer; why one alone isn't airtight
+- [Traffic bot detection layering](traffic-bot-detection.md) — UA/IP classification; referrers do not verify identity, and HTTP 200 does not prove file exposure
+- [Abuse privacy cutover](abuse-privacy-cutover.md) — preserve legacy evidence without copying hits; coordinate reader versions; pseudonyms are not participant encryption.
+- [Routine UA minimisation](routine-ua-minimisation.md) — finite engine labels must remain compatible with older GeoIP readers; no browser-identity or historical-erasure claim.
 - [drizzle-kit push TTY workaround](drizzle-push-tty-workaround.md) — for safe additive columns, apply ALTER TABLE directly instead of fighting the interactive resolver
 - [Saved BTC address prefill pattern](btc-address-prefill.md) — dedicated defaultBtcAddress column, checksum validation, client-side-only prefill, never server-side auto-substitution
 - [noble-post-quantum ML-DSA API](noble-post-quantum-ml-dsa-api.md) — import needs .js ext; sign(msg,sk)/verify(sig,msg,pk) msg-first, opposite of most crypto APIs
-- [Telegram campaign](telegram-campaign.md) — always use numeric chat ID -1002572762871, NOT env @username; slot rotation now resumes from DB on restart
+- [Telegram campaign](telegram-campaign.md) — founder hold pending grounded specs and independent engineering evidence; no automatic restart or old-post replay
 - [Constitutional referrer block](constitutional-block.md) — 43 domains/14 orgs hard-blocked at HTTP layer; isBlockedReferrer returns object not boolean; must mirror genesis_user.ts
 - [SEO work](seo-work.md) — Tasks 117–118 done; wnsp.io is canonical; ogType valid in seo-meta.ts server only, not in usePageMeta hook
-- [Prior art claims](prior-art-claims.md) — Claims 1–25 in CHANGELOG.md, timestamped to GitHub; covers ghost nodes, ZPE, Λ=hf/c², CE/SE/URI, WLS, VM, WASCII, Berry phase, OAM, Fl-114
+- [Vite React 19 manualChunks](vite-react19-manual-chunks.md) — array form silently empties vendor-react; always use function(id) form
+- [Production build environments](production-build-environment.md) — parent NODE_ENV=test packages development React; separate build mode from isolated child tests.
+- [Development import boundaries](development-import-boundaries.md) — built pages can still fail private-file denies in development; verify native imports and single-server cache consistency.
+- [Bogoliubov R&D module](bogoliubov-module.md) — freeze lifted 8 Aug 2026; Λ_B=Λ₀·cosh(2r) disclosed on Act 20 page; campaign re-enabled via CAMPAIGN_ENABLED=true
+- [Prior art claims](prior-art-claims.md) — use the live numbered register, not an old claim-count summary; distinguish disclosure from experimental proof
+- [GitHub push path](github-push-path.md) — gitPush to main fails (BRANCH_ALREADY_EXISTS); push a feature branch + PR instead; stored PAT secret is invalid, needs rotation
+- [Focused GitHub exports](github-export-boundary.md) — newer workspace dependencies can hide clean-CI failures; use the proposed remote dependency files.
+- [Offline release subpaths](export-subpath-boundary.md) — owner-reviewed metadata and explicit condition profiles prove map access only, not target existence or source authenticity.
+- [npm direct overrides](npm-direct-overrides.md) — installation may save caret ranges; use direct-dependency references to avoid EOVERRIDE conflicts.
+- [WavelengthScript dependency boundaries](wls-dependency-boundaries.md) — compatibility versions, execution profiles and source authenticity are separate guarantees.
+- [Python dependency sync](python-dependency-sync.md) — disabled uv sync can leave vulnerable installed packages behind a patched lockfile
+- [Runtime security selection](runtime-security-selection.md) — managed runtime catalogues can lag security releases; verify the actual app executable, not just shell Node.
+- [SPA refresh after publish](spa-publish-refresh.md) — a successful VM publish does not replace JavaScript already running in an open browser tab; verify the live chunk before republishing
+- [Hardware milestone wording](hardware-milestone-wording.md) — describe Coiltek prototypes as electrically tested coils, not proof of photonic or ZERO-G operation
+- [Agreement-based wallet restrictions](agreement-wallet-restrictions.md) — restrictions pending an agreement require confirmed fulfilment, not automatic release on restart
+- [Protocol owner register](protocol-owner-register.md) — founder-approved gifts replace an existing seat, not a new founding allocation; public entries must not expose private emails
+- [Wallet wave authorisation](wallet-wave-authorisation.md) — exact voted broadcasts, consent-controlled private delivery, private receipts and fail-closed independent identity checks
+- [P2P and private filing scope](p2p-file-scope.md) — public/private uses, private whole-file filing, mute and buyer-accepted sats holds; audit shared-wallet writers before real-money release.
+- [Publish test isolation](publish-test-isolation.md) — database tests must not use publishing connections; concurrent import mocks can hide real database access
+- [Browser CSP verification](browser-csp-verification.md) — debugger evaluation can bypass CSP; use a normal asynchronous page task to test dynamic-code restrictions.
+- [Python comparison semantics](python-comparison-semantics.md) — chained comparisons must preserve short-circuiting and single evaluation, not become repeated binary comparisons.
+- [Concurrent merge verification](concurrent-merge-verification.md) — recheck task syncs and changed inputs; settle generated/public copies before long regression runs.
+- [Merge marker detection](merge-marker-detection.md) — decorative seven-equals comment separators can block merge completion; prefer dashes in conflicted files.
+- [Tool result memory](tool-result-memory.md) — summarise large audit inventories in local scopes; retained raw results can reset the 32 MiB notebook.
+- [Unicode catalogue boundaries](unicode-catalogue-boundaries.md) — documented assignments and reversible encoding only; scripts are not languages or decipherment.
+- [Local-only browser fixtures](local-browser-fixtures.md) — isolate the component from shell mount effects; block and assert against API calls.
+- [Channel lab privacy](channel-lab-privacy.md) — custom scenario drafts and traces stay in the browser; server comparison is for built-in scenarios only.
+- [Native reload prompt evidence](native-reload-prompt.md) — test cancel and confirm in separate documents; require native dialogs and committed reloads.
+- [Production telemetry evidence](production-telemetry-evidence.md) — deployment metadata and log availability can disagree; failed log retrieval does not prove absence of visits.
+- [Bitcoin signals scope](btc-signals-scope.md) — proposed separate CFTC signals research is BTC-only, with holdings and outcomes in BTC/sats.
+- [Withdrawal evidence contracts](withdrawal-evidence-contracts.md) — provider documentation can mislabel financial units; cross-check the typed contract before accepting evidence.
+- [Managed private storage](managed-private-storage.md) — Replit bucket-admin metadata can return 403 while permitted private object operations work; verify without widening IAM.
+- [Everyday feature access](site-usability.md) — make features easy to find through labelled, mobile-usable controls rather than typed URLs.
+- [Shared receiver verification](shared-receiver-verification.md) — account switching can hide stale incoming file lists; test an already-open, independent receiver session.
+- [Live media evidence](live-media-verification.md) — require resolved async probe results, decoded playback and physical-device evidence; signaling alone is not delivery.
+- [Live broadcast privacy](live-broadcast-privacy.md) — free-use direction; privacy claims must distinguish private access, encryption, recording and retained metadata.
+- [Operator privacy boundary](operator-privacy-boundary.md) — ACLs are not operator-inaccessible secrecy; encryption, recovery and trusted client distribution need founder approval.
+- [Performance verification](performance-review-boundaries.md) — isolate CPU benchmarks; preserve financial, privacy and receiver-freshness safeguards during optimisation.
+- [Version probe process controls](process-only-version-controls.md) — native disposable stand-ins preserve ownership checks; ignore fixture SIGPIPE when verifying output-limit kills.
+- [Native browser host libraries](native-browser-host-libraries.md) — preserve pinned NIX_CONFIG/NIX_PATH for host setup; isolate downloaded-browser libraries from native Nix browsers.
+- [Native media plugin controls](native-media-plugin-controls.md) — isolate discovery and registries; use encoded media and bracketing native positives, not path readiness.
+- [Local recording transcription](local-recording-transcription.md) — keep uploaded recordings local; a static Whisper CPU build avoids missing backends.
+- [CLI isolation checks](cli-isolation-checks.md) — strict no-network tests must avoid the TypeScript runner's own optional IPC attempts, not whitelist them.
+- [Vitest CLI checks](vitest-list-json.md) — put bare --json last to avoid overwrites; Vitest 4 does not support the basic reporter.
+- [Native service-worker evidence](service-worker-evidence.md) — blocked registration may resolve undefined; pair empty-state checks with native execution controls.
+- [Serialized browser callbacks](serialized-browser-callbacks.md) — tsx inferred-name helpers can break native page probes; exercise every serialized branch.
+- [Held worker result evidence](held-worker-result-evidence.md) — deliver the captured native event to the original callback; redispatch may not resume a stopped worker event.
+- [Worker network isolation](worker-network-isolation.md) — worker sockets bypass Playwright routes; require native CSP rejection and loopback sensitivity.
+- [Watchdog process evidence](watchdog-process-evidence.md) — inspect actual browser descendants across process groups; emergency cleanup and forced kills are not native timeout evidence.
+- [Native worker asset URLs](native-worker-asset-urls.md) — worker intent evidence must use the worker-aware emitted URL, not an ordinary raw-source asset reference.
+- [Worker shutdown evidence](worker-shutdown-evidence.md) — pre-context worker lists can retain terminated targets; context-close evidence does not prove earlier worker death.
+- [Fitted learning preprocessing](fitted-learning-preprocessing.md) — keep scales with the model; no held-out refitting; audit against independently normalized inputs.
+- [Binary hashing boundaries](binary-hashing-boundaries.md) — established hashes, truthful WLS labels, single-pass ownership and negotiated, backward-compatible transfers.
+- [Maximum file test sources](maximum-file-test-sources.md) — use disk-backed selected files; distinguish Blob backing pressure, integrity, readability and native-test deadlines.
+- [Audit evidence ownership](audit-evidence-ownership.md) — latest admitted local attempt stays authoritative; slower completion cannot promote superseded evidence.
+- [Storage initiation validation](storage-initiation-validation.md) — enforce missing-ID rejection in the installed SDK, not a test-only parser or helper replacement.
+- [Storage resume workaround](storage-resume-workaround.md) — retire the install-time SDK fix only when pristine upstream code passes both native resumed-upload checks.
+- [Shared-workspace audit scope](shared-workspace-scope.md) — audit collaboration, learning, creator tools and diagnostics at their integration boundaries.
+- [Lazy evidence boundaries](lazy-evidence-boundaries.md) — keep long disclosure records out of eagerly loaded metadata; accessing one object property can retain the whole record.
+- [Collateral evidence](collateral-evidence.md) — sat-equivalent valuations are not custody; unproven historical collateral needs separate review, not automatic payment or repair.
+- [Receipt index boundaries](receipt-index-boundaries.md) — non-unique access paths preserve historical authority; fixed-action partial indexes need generic-plan proof.
+- [Native HTTP confirmation loss](native-http-confirmation-loss.md) — a pre-header disconnect can trigger a transparent Chromium POST retry; truncate a started response to exercise recovery.
+- [Native RTC isolation evidence](native-rtc-isolation.md) — isolated SDP exchange is not delivery; require a working native ICE baseline without widening network access.
+- [Cohesive ecosystem direction](cohesive-ecosystem-direction.md) — every transaction, financial or not, must share one integrated workflow; pursue whole-project WLS and practical trust reduction.
+- [User build launch boundary](user-build-launch.md) — launching a reviewed VM build is not a file request or public app deployment; opt-in inclusion remains separate.
+- [Manual social publishing](manual-social-publishing.md) — separate approval from P2P, require provider readback, and never replay an uncertain write.
+- [Portable WLS verifier trust](portable-wls-verifier-trust.md) — offline replay is independent of the API, not of pinned issuer trust or the verifier’s distribution origin.
+- [Portable source versioning](portable-source-versioning.md) — opt-in source lowering can emit retained IR; never broaden historical import interpretation.
+- [Offline BLE pilot boundaries](offline-ble-pilot.md) — further Bluetooth ambition stopped by founder; preserve code/evidence and keep offline verification separate.
+- [Development soak supervision](development-soak-supervision.md) — managed hosts may omit task children files; discover owned descendants from PPID and start-time identity.
+- [Affordable device access](affordable-device-access.md) — include older affordable Android devices; distinguish broad access goals from tested, secure feature support.
+- [Financial ledger transparency](financial-ledger-transparency.md) — future public financial records link wallet addresses only; exclude names, wave addresses and identities.
+- [Financial request finality](financial-request-finality.md) — errors are not proof of non-payment; a terminal refusal must prevent delayed execution.
+- [Public reserve wallet](public-reserve-wallet.md) — public, not founder-owned; live funding comes from the test account via normal Transfers; reserve starts with 0 sats.
+- [Financial WLS proof workflow](finance-wls-proof.md) — every chain receipt uses signed .wlsproof + block link; Lightning linkage is issuer-signed (opening withheld).
+- [Monetary snapshot reads](monetary-snapshot-reads.md) — snapshot-scoped raw read reuse; interruptions surface as status-less (503) errors, not verdicts.
+- [Stage 0 route refresh](stage0-route-refresh.md) — new or edited route files drift the founder-accepted inventory; ask approval, then run the recapture chain.
+- [Development watcher scope](dev-watcher-scope.md) — dev Vite watcher must not crawl workspace-root caches; inotify jump to thousands = OOM preview stall.
+- [Routing learning privacy](routing-learning-privacy.md) — traffic learning must exclude identities and wave addresses; wallet addresses only; needs explicit go-ahead.
+- [Development registration under monetary hold](dev-registration-monetary-hold.md) — dev registration 500s on wallet creation and leaves an orphan user; do not lift the hold to fix it.
+- [Lattice signing secret](lattice-signing-secret.md) — setting/rotating the secret re-keys all stored account keys (founder decision); rotation needs approval and a backup.
+- [Stage 2/3 direction](stage2-stage3-direction.md) — founder ties Stage 2 to the live independent verifier; record it as scoped acceptance; Stage 3 starts after republish.
+- [Verifier static hosting](verifier-static-hosting.md) — wls-verify.live is strictly independent of NexusOS (Static, zero cookies); every release needs a download card + separate-Repl prompt.
+- [Verifier hosting direction](verifier-hosting-direction.md) — founder wants public/community operation like BTC; domains are only mirrors; same-account hosting must be disclosed
+- [Spectral video uploads](spectral-video-uploads.md) — content-only uploads (no NXT credit), App Storage, public-default with private share lists; P2P re-send rule
+- [Publish build test gate](publish-build-tests.md) — founder requires running `npm run build:publish` locally BEFORE suggesting Publish; never offer to skip the hosted test gate.
+- [Photonic Ledger proofs](photonic-ledger-proofs.md) — shared build workflow only; Preview pilot key; WLS-CORE-TEXT/1 windowed reads cover 4,096-char entries.
+- [Legacy block provenance](legacy-block-provenance.md) — blocks 0–13 copied into code Jun 2026, date backdated; Hub and Genesis-Block repos hold no evidence for them.
+- [WNSP v10 recovered sources](wnsp-v10-recovered-sources.md) — 'encrypted' v10 files were bytecode caches; sources recovered from the pre-rewrite git ref.
+- [Ledger history checks](ledger-history-checks.md) — Stage 4 step 1: separate checker, consistent ≠ authoritative, disposable checkpoint keys only.
+- [Page-helper extraction tests](page-helper-extraction-tests.md) — tests that eval page functions in isolation need new imports added; run the publish suite before suggesting publish.
+- [Exact source character map](source-character-map.md) — founder wants reversible per-character wavelengths on every program-building page; never alter averaged legacy labels.
+- [Coordinator agent work boundary](agent-work-boundary.md) — founder rule: agents only conduct work; no decisions, approvals, signing, money, publishing.
+- [Coordinator job system](coordinator-job-system.md) — all agent work via persistent Ψ-channel queue; references-only jobs; people resume awaiting_person jobs.
+- [Wave Agreement anchor](wave-agreement-anchor.md) — anchor is a character mean; reordered text shares it, so proofs must check the SHA-256 fingerprint host-side.
+- [Plain-language encryption wording](encryption-plain-language.md) — say "encryption key"/"locked file"; tech names secondary; backup step is a browser-local hint only.
+- [Easy encryption setup](encryption-easy-setup.md) — auto-publish key once; second device copies the same key via code + matching words; recovery participant-held only.
+- [Wave Vault browser fixture](wave-vault-unstyled-fixture.md) — no Tailwind at 390px (inline overflow-x); multi-device tests need distinct sessions and a BASE_URL define.
+- [Early replies to unread bodies](early-reply-proxy-5xx.md) — replying before reading a POST body shows as edge 5xx; redirect GET/HEAD only, drain others.
+- [PQ envelope vectors](pq-envelope-vectors.md) — v1 vectors freeze the wire format; behaviour-changing gaps deferred to v2 by founder; erasure-only fixes OK.
+- [PQ envelope version 2](pq-envelope-v2.md) — X-Wing key derived from device key; new owner-only files seal v2, v1 never rewritten; payment memos v2 need TX/2 intents.
+- [P2P same-Wi-Fi failure & relay](p2p-same-wifi-failure.md) — same home Wi-Fi failed direct; founder approved Cloudflare TURN fallback for P2P files only; disclose relay metadata.
+- [No new applications rule](no-new-apps-rule.md) — founder: builds only advance messaging, video calling, livestream and P2P sharing; never add another app.
+- [P2P content channels](p2p-content-channels.md) — layer lives inside envelope plaintext; fixed per-session secret; recipient-side downgrade detection; reuse needs approval.
+- [Wave Vault native upload evidence](wave-vault-native-upload-evidence.md) — pace progress via server backpressure; gate already fails on two env-gated skips.
+- [WavelengthScript WLS-only boundary](wls-no-foreign-languages.md) — founder rule: no foreign languages (especially Python or others) inside WavelengthScript or as dependencies.
+- [WLS-first build preference](wls-first-builds.md) — founder preference (2026-12-20): build features in WLS first, using TypeScript/host layers only where necessary outside WLS.
+- [Test disclosure standard](test-disclosure-standard.md) — founder rule: every test run is disclosed on GitHub via PR; verify public counts on a fresh clone.
+- [Built-in ML-DSA signing](native-ml-dsa-signing.md) — fast native signing needs the key seed; keep the JavaScript fallback.
+- [Test-only scan findings](test-only-scan-findings.md) — founder: findings confined to the pretend test browser are not publish red flags; confirm test-only first
+- [Linux WebKit live-video crash](webkit-video-crash.md) — test-browser crash, not app code; founder verified real Safari live; never skip or override for it.
+- [Publish image size limit](publish-image-size.md) — build can pass yet fail the 8 GiB image cap; exclude, don't delete.
+- [Archived information pages](archived-information-pages.md) — project-only archive; never push `archive/` to GitHub or restore pages without the founder.
+- [Private message encryption](private-message-encryption.md) — every writer must refuse readable private messages; default queryFn ignores ids in query keys

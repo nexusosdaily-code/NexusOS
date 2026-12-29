@@ -14,6 +14,12 @@ vi.mock("@/hooks/use-wallet-wave", () => ({
   useWalletWave: () => ({ data: state.data, isSuccess: true, isLoading: false, isError: false, refetch: vi.fn() }),
   useWalletWaveAction: () => ({ mutate: state.mutate, reset: state.reset, isPending: false, error: state.error }),
 }));
+// Real locking is covered by private-message.test.tsx; here the composer must only post its result.
+vi.mock("@/lib/private-messages", () => ({
+  lookupMessageKey: async () => null,
+  lockForContact: async (text: string) => `locked(${text.length})`,
+  myMessageIdentity: async () => null,
+}));
 beforeEach(() => {
   cleanup();
   state.user = { id: "synthetic-user" };
@@ -35,13 +41,15 @@ describe("wallet wave account, consent and verified receipt UI", () => {
     expect(screen.getByText(/Commission delivery and public broadcasts are locked/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Publish authorised text" })).not.toBeInTheDocument();
   });
-  it("keeps the same private-send payload and retry key after an unknown outcome", () => {
+  it("keeps the same private-send payload and retry key after an unknown outcome", async () => {
     const view = render(<WalletWaveCommunications />);
     fireEvent.change(screen.getByLabelText("Recipient wave address"), { target: { value: "wallet-recipient" } });
     fireEvent.change(screen.getByLabelText("Message"), { target: { value: "Private synthetic message" } });
     fireEvent.click(screen.getByRole("button", { name: "Send privately" }));
+    await vi.waitFor(() => expect(state.mutate).toHaveBeenCalled());
     const initial = state.mutate.mock.calls[0][0];
     expect(initial.path).toBe("/send");
+    expect(initial.data.content).toBe("locked(25)");
     expect(initial.data.idempotencyKey).toMatch(/^[a-f0-9-]{36}$/);
     state.error = new Error("Unknown network outcome");
     view.rerender(<WalletWaveCommunications />);
@@ -55,7 +63,7 @@ describe("wallet wave account, consent and verified receipt UI", () => {
       path: "/subscription", data: { topic: "technical-security", subscribed: false },
     });
   });
-  it("grants first-time consent from an empty list, then lets the nonfriend sender compose through the real send endpoint", () => {
+  it("grants first-time consent from an empty list, then lets the nonfriend sender compose through the real send endpoint", async () => {
     const recipientAddress = state.data!.address!;
     const senderAddress = "wnsp://Ψ(6,2,V)/nonfriend-sender";
     const recipientOverview = structuredClone(state.data!);
@@ -87,8 +95,9 @@ describe("wallet wave account, consent and verified receipt UI", () => {
     fireEvent.change(screen.getByLabelText("Recipient wave address"), { target: { value: recipientAddress } });
     fireEvent.change(screen.getByLabelText("Message"), { target: { value: "A consented nonfriend message" } });
     fireEvent.click(screen.getByRole("button", { name: "Send privately" }));
+    await vi.waitFor(() => expect(state.mutate).toHaveBeenCalledTimes(2));
     expect(state.mutate.mock.calls[1][0]).toMatchObject({
-      path: "/send", data: { recipientAddress, content: "A consented nonfriend message" },
+      path: "/send", data: { recipientAddress, content: "locked(29)" },
     });
     expect(state.mutate.mock.calls[1][0].data.idempotencyKey).toMatch(/^[a-f0-9-]{36}$/);
   });

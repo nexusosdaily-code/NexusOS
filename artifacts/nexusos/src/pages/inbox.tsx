@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { LANE_TAG_LANES, passesLane } from "@shared/wls-lane-hardening";
+import { MAX_PRIVATE_MESSAGE_CHARS } from "@shared/locked-private-message";
+import { PrivateMessageNotice, PrivateMessageText } from "@/components/private-message";
+import { lockForContact, type MessageKeys } from "@/lib/private-messages";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,7 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 import { formatDistanceToNow } from "date-fns";
 import {
   Send, Check, X, Waves, Lock, Unlock, Radio,
-  MessageSquare, Users, ChevronLeft, Zap, Search, ShieldCheck, Video, Link2,
+  MessageSquare, Users, ChevronLeft, Search, ShieldCheck, Video, Link2,
 } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
@@ -396,7 +398,7 @@ function ThreadPanel({
   const bottomRef = useRef<HTMLDivElement>(null);
   const threadKey = ["/api/messages/thread", contact.userId];
 
-  const { data, isLoading, error } = useQuery<{ messages: ThreadMsg[]; contact: { id: string; username: string } }>({
+  const { data, isLoading, error } = useQuery<{ messages: ThreadMsg[]; contact: { id: string; username: string }; keys?: MessageKeys }>({
     queryKey: threadKey,
     queryFn: async () => {
       const res = await authFetch(`/api/messages/thread/${contact.userId}`);
@@ -421,18 +423,25 @@ function ThreadPanel({
       });
   }, [data?.messages, myUserId]);
 
-  const sendRetry = useRef<{ recipientId: string; content: string; key: string } | null>(null);
+  const sendRetry = useRef<{ recipientId: string; content: string; key: string; locked: string } | null>(null);
   const sendMut = useMutation({
     mutationFn: async (content: string) => {
       const recipientId = contact.userId;
-      if (sendRetry.current?.recipientId !== recipientId || sendRetry.current.content !== content)
-        sendRetry.current = { recipientId, content, key: crypto.randomUUID() };
+      // A retry must resend the same locked bytes under the same key.
+      if (sendRetry.current?.recipientId !== recipientId || sendRetry.current.content !== content) {
+        const fresh = await authFetch(`/api/messages/thread/${recipientId}`);
+        if (!fresh.ok) throw new Error("Could not check encryption keys. Nothing was sent.");
+        const locked = await lockForContact(content, (await fresh.json()).keys, contact.username);
+        sendRetry.current = { recipientId, content, key: crypto.randomUUID(), locked };
+      }
       const res = await authFetch("/api/messages/send", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ recipientId, content, idempotencyKey: sendRetry.current.key }),
+        body: JSON.stringify({ recipientId, content: sendRetry.current.locked, idempotencyKey: sendRetry.current.key }),
       });
       const d = await res.json();
+      // A definite refusal stored nothing, so lock again next time with fresh keys.
+      if (res.status === 409) sendRetry.current = null;
       if (!res.ok) throw new Error(d.error || "Send failed");
       return d;
     },
@@ -492,7 +501,7 @@ function ThreadPanel({
         </Button>
         <Badge variant="outline" className="border-purple-700/50 text-purple-400 text-xs hidden sm:flex">
           <Radio className="w-3 h-3 mr-1" />
-          Λ encoded
+          Locked on device
         </Badge>
       </div>
 
@@ -531,8 +540,8 @@ function ThreadPanel({
                       <span className="text-xs italic">Spectral message — tap to decode</span>
                     </div>
                   ) : (
-                    <span className="whitespace-pre-wrap break-words">{passesLane(LANE_TAG_LANES.MESSAGING, "message", msg.content ?? "", msg.laneTag)
-                      ? msg.content : "This message failed its lane check and is not shown."}</span>
+                    <PrivateMessageText content={msg.content ?? ""} laneTag={msg.laneTag}
+                      expectedFrom={(isMe ? data.keys?.mine : data.keys?.contact)?.address} />
                   )}
                 </div>
 
@@ -572,6 +581,7 @@ function ThreadPanel({
             value={text}
             onChange={e => setText(e.target.value)}
             placeholder={`Message ${contact.username}…`}
+            maxLength={MAX_PRIVATE_MESSAGE_CHARS}
             className="flex-1 bg-slate-800 border-slate-600 text-slate-200 text-sm min-h-[40px] max-h-32 resize-none"
             rows={1}
             data-testid="input-message"
@@ -586,10 +596,12 @@ function ThreadPanel({
             {sendMut.isPending ? <Waves className="w-4 h-4 animate-pulse" /> : <Send className="w-4 h-4" />}
           </Button>
         </div>
-        <p className="text-xs text-slate-600 mt-1.5 flex items-center gap-1">
-          <Zap className="w-3 h-3" />
-          Messages encoded via Λ=hf/c² before transmission · Enter to send
-        </p>
+        {data && !data.keys?.contact && (
+          <p role="status" className="text-xs text-amber-300 mt-1.5">
+            {contact.username} has no up-to-date encryption key yet, so messages cannot be sent. Ask them to open Wave Vault and publish their key.
+          </p>
+        )}
+        <PrivateMessageNotice className="text-xs text-slate-400 mt-1.5" />
       </div>
     </div>
   );

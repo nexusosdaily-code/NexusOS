@@ -357,7 +357,7 @@ function DeveloperKeysInner() {
                   { method: "GET",  path: "/api/dev/status",          fee: "free",      desc: "Platform health check" },
                   { method: "GET",  path: "/api/dev/wallet",          fee: "free",      desc: "Your balance & transactions" },
                   { method: "GET",  path: "/api/dev/physics/:user",   fee: "free",      desc: "Spectral channel + fees for any user" },
-                  { method: "POST", path: "/api/dev/message",         fee: "Free",      desc: "Send a message" },
+                  { method: "POST", path: "/api/dev/message",         fee: "Free",      desc: "Send locked text; readable text is refused" },
                 ].map(e => (
                   <div key={e.path} className="rounded-lg bg-slate-800/50 px-3 py-2">
                     <div className="flex items-center gap-2 mb-0.5">
@@ -480,11 +480,12 @@ function DeveloperKeysInner() {
   -H "Authorization: Bearer nxt_YOUR_KEY"`}</pre>
             </div>
             <div>
-              <p className="text-[10px] text-slate-500 mb-1.5 font-mono">Send a message</p>
+              <p className="text-[10px] text-slate-500 mb-1.5 font-mono">Send a message (locked text only)</p>
               <pre className="bg-slate-950 rounded-lg p-3 text-[10px] font-mono text-slate-300 overflow-x-auto">{`curl -X POST .../api/dev/message \\
   -H "Authorization: Bearer nxt_YOUR_KEY" \\
   -H "Content-Type: application/json" \\
-  -d '{"recipientUsername":"alice","content":"hi"}'`}</pre>
+  -d '{"recipientUsername":"alice","content":"WLS_LOCKED_MESSAGE/1:…"}'`}</pre>
+              <p className="text-[10px] text-slate-500 mt-1.5">Readable text is refused. Lock the message to both published keys on your own device first.</p>
             </div>
             <div>
               <p className="text-[10px] text-slate-500 mb-1.5 font-mono">Get spectral channel for any user</p>

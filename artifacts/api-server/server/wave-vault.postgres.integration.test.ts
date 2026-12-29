@@ -806,7 +806,8 @@ describe("private wave filing with real isolated PostgreSQL",()=>{
     await vault.upload(ids.owner,chunkedFile.id,Readable.from([Buffer.from(chunked.subarray(0,5)),Buffer.from(chunked.subarray(5))]),signal());
     expect((await (await request()).json()).files.find((f:any)=>f.id===chunkedFile.id).encryptionVersion).toBe(2);
   });
-  for(const engine of [chromium,firefox,webkit]){
+  // Founder decision, 30 December 2026: the full audit does not run Linux WebKit.
+  for(const engine of [chromium,firefox,...(process.env.WNSP_NO_LINUX_WEBKIT_TEST==="1"?[]:[webkit])]){
   it(`${engine.name()}: refreshes an already-open independent receiver after grant and restored-page revoke`,async(test)=>{
     const browser=await launchNativeEngine(engine,test,"lifecycle");
     try {

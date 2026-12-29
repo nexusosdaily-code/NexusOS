@@ -212,6 +212,8 @@ Preferred communication style: Simple, everyday language. Always refer to the pr
 
 **No skipped tests in audits (founder, 2026-12-23):** "No more skipping test during audit." An audit or pre-publish check may not skip tests; every test must run and pass before anything goes live. A skipped or unrunnable test counts as not passed: say so, say why, and do not suggest publishing. Never satisfy this by deleting, weakening or excluding a test.
 
+**Linux Safari messenger tests removed from the audit (founder, 2026-12-30):** "Remove only messager test of safari browser." `npm run test:no-skips` sets `WNSP_NO_LINUX_WEBKIT_TEST=1`, so the Linux WebKit call, livestream and Wave Vault cases are not part of the audit (the app-build launch WebKit case still runs) and are not counted as skips. Every other test must still pass. Check real Safari by hand before republishing and keep it as evidence; say plainly that the audit did not test Safari. GitHub's own checks were not changed. This replaces the 2026-12-29 video-only rule.
+
 # PROTECTED FEATURES — DO NOT REMOVE OR OVERWRITE
 
 The following pages and routes are core to the NexusOS mission. Any agent or developer working on this project MUST preserve them. Never delete, rename, or overwrite these files without explicit user approval.

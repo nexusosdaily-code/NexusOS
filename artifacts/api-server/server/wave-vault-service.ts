@@ -11,6 +11,17 @@ import { privateVaultKeyWrapVersion, type AnyPrivateVaultRecipientKeyWrap } from
 import type { VaultBlobStore } from "./wave-vault-storage";
 import { VaultByteStream, VaultError } from "./wave-vault-streams";
 
+export type Queryable = { query: (sql: string, values: unknown[]) => Promise<{ rows: any[] }> };
+
+/** A person's published version 2 public key for private messages, or null if they have none. */
+export async function publishedMessageKey(db: Queryable, userId: string): Promise<PqV2DevicePublicBundle | null> {
+  const row = (await db.query(
+    `SELECT b.bundle_v2_json FROM wave_vault_pq_bundles b JOIN users u ON u.id=b.user_id
+      WHERE b.user_id=$1 AND u.is_active=true`, [userId],
+  )).rows[0];
+  return row?.bundle_v2_json ? JSON.parse(row.bundle_v2_json) : null;
+}
+
 function parseStoredKeyWrap(raw: unknown): AnyPrivateVaultRecipientKeyWrap | null {
   if (typeof raw !== "string" || !raw) return null;
   try {

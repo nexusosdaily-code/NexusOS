@@ -29,5 +29,5 @@ for (const name of broken) console.log(`FAILED FILE ${name}`);
 for (const name of failed) console.log(`FAILED ${name}`);
 for (const name of neverRan) console.log(`NEVER RAN ${name}`);
 console.log(`${reports.length} reports, ${tests.size} tests, ${failed.length} failed, ${neverRan.length} never ran`);
-// Five reports: two split projects, the main run, the browser files and the WebKit pass.
-if (reports.length < 5 || !tests.size || broken.length || failed.length || neverRan.length) process.exit(1);
+// Four reports: two split projects, the main run and the browser files.
+if (reports.length < 4 || !tests.size || broken.length || failed.length || neverRan.length) process.exit(1);

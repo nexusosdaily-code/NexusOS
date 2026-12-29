@@ -1,11 +1,13 @@
 import { useState, useRef, useEffect } from "react";
-import { LANE_TAG_LANES, passesLane } from "@shared/wls-lane-hardening";
+import { MAX_PRIVATE_MESSAGE_CHARS } from "@shared/locked-private-message";
+import { PrivateMessageNotice, PrivateMessageText } from "@/components/private-message";
+import { lockForContact, type MessageKeys } from "@/lib/private-messages";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { ChannelConnect } from "@/components/channel-connect";
 import {
   ArrowLeft, Send, Radio, Phone, Video, Paperclip, UserPlus,
-  MessageSquare, Zap, Atom, Search, ChevronRight, Wifi
+  MessageSquare, Zap, Atom, Search, ChevronRight
 } from "lucide-react";
 import { getAuthHeaders } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/use-auth";
@@ -129,8 +131,14 @@ export default function CommunicationPage() {
   });
 
   // Thread — WebSocket is primary delivery; poll every 30s as fallback
-  const { data: threadData, isLoading: threadLoading } = useQuery<{ messages: Message[]; contact: { id: string; username: string } }>({
+  const { data: threadData, isLoading: threadLoading } = useQuery<{ messages: Message[]; contact: { id: string; username: string }; keys?: MessageKeys }>({
     queryKey: ["/api/messages/thread", selectedContact?.id],
+    // The shared default only requests queryKey[0]; a thread also needs the contact.
+    queryFn: async () => {
+      const res = await fetch(`/api/messages/thread/${selectedContact!.id}`, { credentials: "include", headers: getAuthHeaders() });
+      if (!res.ok) throw new Error("Failed to load conversation");
+      return res.json();
+    },
     enabled: !!selectedContact,
     refetchInterval: 30_000,
   });
@@ -153,18 +161,25 @@ export default function CommunicationPage() {
   }, {});
 
   // Send message mutation
-  const sendRetry = useRef<{ recipientId: string; content: string; key: string } | null>(null);
+  const sendRetry = useRef<{ recipientId: string; content: string; key: string; locked: string } | null>(null);
   const sendMutation = useMutation({
     mutationFn: async (content: string) => {
       const recipientId = selectedContact!.id;
-      if (sendRetry.current?.recipientId !== recipientId || sendRetry.current.content !== content)
-        sendRetry.current = { recipientId, content, key: crypto.randomUUID() };
+      // A retry must resend the same locked bytes under the same key.
+      if (sendRetry.current?.recipientId !== recipientId || sendRetry.current.content !== content) {
+        const fresh = await fetch(`/api/messages/thread/${recipientId}`, { credentials: "include", headers: getAuthHeaders() });
+        if (!fresh.ok) throw new Error("Could not check encryption keys. Nothing was sent.");
+        const locked = await lockForContact(content, (await fresh.json()).keys, selectedContact!.username);
+        sendRetry.current = { recipientId, content, key: crypto.randomUUID(), locked };
+      }
       const res = await fetch("/api/messages/send", {
         method: "POST",
         headers: { "Content-Type": "application/json", ...getAuthHeaders() },
-        body: JSON.stringify({ recipientId, content, idempotencyKey: sendRetry.current.key }),
+        body: JSON.stringify({ recipientId, content: sendRetry.current.locked, idempotencyKey: sendRetry.current.key }),
       });
-      if (!res.ok) throw new Error(await res.text());
+      // A definite refusal stored nothing, so lock again next time with fresh keys.
+      if (res.status === 409) sendRetry.current = null;
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || "Send failed");
       return res.json();
     },
     onSuccess: () => {
@@ -438,7 +453,7 @@ export default function CommunicationPage() {
                 {!threadLoading && messages.length === 0 && (
                   <div className="text-white/15 text-[11px] text-center py-12 leading-relaxed">
                     No messages yet.<br />
-                    Send the first message — it will be encoded into the electromagnetic spectrum.
+                    Send the first message — it is locked on your device before it is sent.
                   </div>
                 )}
                 {messages.map(msg => {
@@ -469,8 +484,8 @@ export default function CommunicationPage() {
                             borderColor: isMine ? col + "30" : "rgba(255,255,255,0.07)",
                             color: isMine ? "rgba(255,255,255,0.85)" : "rgba(255,255,255,0.70)"
                           }}>
-                          {passesLane(LANE_TAG_LANES.MESSAGING, "message", msg.content ?? "", msg.laneTag)
-                      ? msg.content : "This message failed its lane check and is not shown."}
+                          <PrivateMessageText content={msg.content ?? ""} laneTag={msg.laneTag}
+                            expectedFrom={(isMine ? threadData?.keys?.mine : threadData?.keys?.contact)?.address} />
                         </div>
                         {/* Meta */}
                         <div className="flex items-center gap-2 text-[8px] text-white/20">
@@ -503,7 +518,8 @@ export default function CommunicationPage() {
                   <div className="flex-1 border border-white/10 rounded-xl px-4 py-2.5" style={{ background: "rgba(255,255,255,0.03)" }}>
                     <textarea
                       className="w-full bg-transparent text-[11px] text-white outline-none resize-none placeholder-white/20 leading-relaxed"
-                      placeholder="Type a message… each character maps to a wavelength"
+                      placeholder="Type a message…"
+                      maxLength={MAX_PRIVATE_MESSAGE_CHARS}
                       rows={2}
                       value={compose}
                       onChange={e => setCompose(e.target.value)}
@@ -530,12 +546,15 @@ export default function CommunicationPage() {
                   </button>
                 </div>
                 <div className="flex items-center justify-between mt-1.5">
-                  <span className="text-white/15 text-[9px]">Enter to send · Shift+Enter for new line · CE→SE encoded on send</span>
-                  <div className="flex items-center gap-1">
-                    <Wifi size={9} className="text-white/20" />
-                    <span className="text-white/15 text-[9px]">P2P</span>
-                  </div>
+                  <span className="text-white/15 text-[9px]">Enter to send · Shift+Enter for new line</span>
                 </div>
+                {sendMutation.error && <p role="alert" className="mt-1 text-[10px] text-amber-300">{sendMutation.error.message}</p>}
+                {threadData && !threadData.keys?.contact && !sendMutation.error && (
+                  <p role="status" className="mt-1 text-[10px] text-amber-300">
+                    {selectedContact.username} has no up-to-date encryption key yet, so messages cannot be sent. Ask them to open Wave Vault and publish their key.
+                  </p>
+                )}
+                <PrivateMessageNotice className="mt-1 text-[10px] leading-relaxed text-white/50" />
               </div>
             </>
           )}
@@ -550,8 +569,8 @@ export default function CommunicationPage() {
                 <Atom size={8} /> Layer 0 Substrate
               </div>
               <div className="text-white/40 text-[9px] leading-relaxed">
-                Every character you send maps to a physical wavelength via CE→SE encoding.
-                Communication IS the spectrum in use.
+                The live preview shows how characters map to wavelengths on this device.
+                Sent messages are locked before they leave it.
               </div>
             </div>
 
@@ -586,7 +605,7 @@ export default function CommunicationPage() {
             <div className="space-y-2">
               <div className="text-white/20 text-[9px] uppercase tracking-widest">Channels</div>
               {[
-                { icon: MessageSquare, label: "Text",   sub: "CE→SE encoded",      color: "#06b6d4", href: null },
+                { icon: MessageSquare, label: "Text",   sub: "Locked on device",   color: "#06b6d4", href: null },
                 { icon: Paperclip,    label: "Media",   sub: "Spectral DB → Ψ",    color: "#8b5cf6", href: "/transmission" },
                 { icon: Video,        label: "Stream",  sub: "Live Ψ broadcast",   color: "#a855f7", href: "/streaming" },
                 { icon: Zap,          label: "Wallet",  sub: "NXT energy cost",    color: "#f59e0b", href: "/wallet" },

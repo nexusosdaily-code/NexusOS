@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from "react";
+import { PrivateMessageNotice, PrivateMessageText } from "@/components/private-message";
+import { lockForContact, lookupMessageKey } from "@/lib/private-messages";
 import {
   ArrowDownLeft, ArrowUpRight, Check, CircleAlert, Clock3, Eye, Fingerprint,
   Inbox, LockKeyhole, Mail, RefreshCw, Send, ShieldCheck, Users, Waves,
@@ -95,7 +97,9 @@ function ItemCard({
           {item.receipt ? "Receipt recorded" : item.status === "acknowledged" ? "Acknowledged" : "Available"}
         </span>
       </div>
-      <p className="mt-4 whitespace-pre-wrap break-words text-sm leading-6 text-[#4e5e51]">{item.content}</p>
+      <p className="mt-4 whitespace-pre-wrap break-words text-sm leading-6 text-[#4e5e51]">
+        {item.kind === "private" ? <PrivateMessageText content={item.content} /> : item.content}
+      </p>
       <Commitment item={item} />
       {direction === "inbox" && !item.receipt && (
         <button type="button" disabled={disabled} onClick={() => onReceipt(item)} className="mt-3 inline-flex items-center gap-2 rounded-lg border border-[#d5dfd2] bg-[#f6f8f2] px-3 py-2 text-xs font-semibold text-[#4e694f] transition hover:bg-[#edf3e9] disabled:opacity-45">
@@ -203,6 +207,11 @@ export function WalletWaveCommunications() {
   const working = action.isPending || !!pendingRequest;
   const hasError = !!action.error;
 
+  // A 409 refusal stored nothing; drop those locked bytes so the next send locks afresh.
+  const releaseRefusedSend = (path: string) => (error: Error) => {
+    if (path === "/send" && error.message.startsWith("409:")) setPendingRequest(null);
+  };
+
   const submit = (request: PendingRequest, needsKey = false) => {
     if (action.isPending) return;
     action.reset();
@@ -219,6 +228,7 @@ export function WalletWaveCommunications() {
         }
         if (payload.path === "/consent") setConsentAddress("");
       },
+      onError: releaseRefusedSend(payload.path),
     });
   };
 
@@ -235,15 +245,30 @@ export function WalletWaveCommunications() {
         }
         if (pendingRequest.path === "/consent") setConsentAddress("");
       },
+      onError: releaseRefusedSend(pendingRequest.path),
     });
   };
 
-  const sendPrivate = (event: FormEvent) => {
+  const [locking, setLocking] = useState(false);
+  const [lockProblem, setLockProblem] = useState("");
+  const sendPrivate = async (event: FormEvent) => {
     event.preventDefault();
     const address = recipientAddress.trim();
     const content = privateContent.trim();
-    if (!address || !content || content.length > 4000) return;
-    submit({ path: "/send", data: { recipientAddress: address, content }, label: "Private message" }, true);
+    if (!address || !content || content.length > 4000 || locking) return;
+    setLocking(true);
+    setLockProblem("");
+    try {
+      const [mine, contact] = await Promise.all([
+        data?.address ? lookupMessageKey(data.address) : null, lookupMessageKey(address),
+      ]);
+      const locked = await lockForContact(content, { mine, contact }, "The recipient");
+      submit({ path: "/send", data: { recipientAddress: address, content: locked }, label: "Private message" }, true);
+    } catch (error) {
+      setLockProblem(errorText(error));
+    } finally {
+      setLocking(false);
+    }
   };
 
   const setConsent = (senderAddress: string, allowed: boolean) => {
@@ -320,7 +345,9 @@ export function WalletWaveCommunications() {
                   <textarea aria-label="Message" className={`${fieldClass} min-h-28 resize-y`} maxLength={4000} required value={privateContent} onChange={event => setPrivateContent(event.target.value)} placeholder="Write a private message…" />
                   <span className="block text-right text-[10px] text-[#899386]">{privateContent.length}/4000</span>
                 </label>
-                <button className={`${buttonClass} mt-3`} disabled={working || !recipientAddress.trim() || !privateContent.trim()}><Send className="h-4 w-4" />Send privately</button>
+                <button className={`${buttonClass} mt-3`} disabled={working || locking || !recipientAddress.trim() || !privateContent.trim()}><Send className="h-4 w-4" />Send privately</button>
+                {lockProblem && <p role="alert" className="mt-3 text-xs text-[#79584c]">{lockProblem}</p>}
+                <PrivateMessageNotice className="mt-3 text-[11px] leading-relaxed text-[#778274]" />
               </form>
 
               <section className="rounded-[1.3rem] border border-[#dce1d6] bg-[#fbfcf7] p-5">

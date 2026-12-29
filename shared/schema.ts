@@ -455,7 +455,8 @@ export type LambdaMessage = typeof lambdaMessages.$inferSelect;
 
 export const sendMessageSchema = z.object({
   recipientId: z.string().min(1),
-  content: z.string().min(1).max(10000),
+  /** Text locked on the sender's device (see locked-private-message.ts). */
+  content: z.string().min(1).max(120_000),
   intensity: z.number().min(1).max(100).optional(),
   cycles: z.number().min(1).max(10).optional(),
   idempotencyKey: z.string().uuid().optional(),

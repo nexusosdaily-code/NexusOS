@@ -725,6 +725,13 @@
       "evidence": "Workspace source fingerprint; not a deployed release, independent review or physical-device observation."
     },
     {
+      "path": "artifacts/api-server/server/private-message-lock.ts",
+      "sha256": "f751a79a4c6c7c8df2a3321b1629830b1ced607c236f827dcc044bcb6e402e48",
+      "authoredLanguage": "TypeScript",
+      "executionDomain": "API/server host",
+      "evidence": "Workspace source fingerprint; not a deployed release, independent review or physical-device observation."
+    },
+    {
       "path": "artifacts/api-server/server/private-trust-boundary.ts",
       "sha256": "76d65ed89624ae1e40d4d3fca311d4da1b141f9a53bed7a7d1435a8940bedf04",
       "authoredLanguage": "TypeScript",
@@ -782,7 +789,7 @@
     },
     {
       "path": "artifacts/api-server/server/routes.ts",
-      "sha256": "5d61b5969562344fc5efa26ba615a3ee530efded66c6075d9acc28de18f05d88",
+      "sha256": "470d97699c49be985e9a80af43df9e3420216a4cd866edefcf12bfa25909634b",
       "authoredLanguage": "TypeScript",
       "executionDomain": "API/server host",
       "evidence": "Workspace source fingerprint; not a deployed release, independent review or physical-device observation."
@@ -1132,14 +1139,14 @@
     },
     {
       "path": "artifacts/api-server/server/wallet-wave-handler.ts",
-      "sha256": "3c206549b4e04132b05ead446cefb5e8a3680ed2230c26748c7ee851890373f3",
+      "sha256": "dcb1cade723ca9ebe632ccdc19742e32cb4576cb68b0f5691dce41e66b06bb99",
       "authoredLanguage": "TypeScript",
       "executionDomain": "API/server host",
       "evidence": "Workspace source fingerprint; not a deployed release, independent review or physical-device observation."
     },
     {
       "path": "artifacts/api-server/server/wallet-wave-service.ts",
-      "sha256": "5888a16a056db7793a93c4c2d1c72e115f3c056a687b5b089b9972e005cc8b9a",
+      "sha256": "f6b1fade6c51604a5eaccbbb1bb8c5e79aed0ca31d7fab1479ca4c5767c86235",
       "authoredLanguage": "TypeScript",
       "executionDomain": "API/server host",
       "evidence": "Workspace source fingerprint; not a deployed release, independent review or physical-device observation."
@@ -1181,7 +1188,7 @@
     },
     {
       "path": "artifacts/api-server/server/wave-vault-service.ts",
-      "sha256": "38aca7dc6dafa2423cb7f514c1d7a23bbc2bd3ea0c5f98f0b6f1f2521b068a6a",
+      "sha256": "61eb51f88501f8cd518dcb9ce38f70e74d4418f2ecf240e9df359187ba152125",
       "authoredLanguage": "TypeScript",
       "executionDomain": "API/server host",
       "evidence": "Workspace source fingerprint; not a deployed release, independent review or physical-device observation."
@@ -2070,7 +2077,14 @@
     },
     {
       "path": "artifacts/nexusos/src/App.tsx",
-      "sha256": "7022ac4b11258c40d1580e9500b478ee0d6ddd7924322830d0a5115351c02a3b",
+      "sha256": "07aa0c8234deb1286fb3b97426b40a1aeec7d7a25a0353d35bc655442f5c2f13",
+      "authoredLanguage": "TypeScript/React",
+      "executionDomain": "Website/browser or ingress host",
+      "evidence": "Workspace source fingerprint; not a deployed release, independent review or physical-device observation."
+    },
+    {
+      "path": "artifacts/nexusos/src/components/AutoEncryptionKey.tsx",
+      "sha256": "fe53f8d2e43b8bb071ff85eee6277afe687242350a45b3dbf4c3caca448f241a",
       "authoredLanguage": "TypeScript/React",
       "executionDomain": "Website/browser or ingress host",
       "evidence": "Workspace source fingerprint; not a deployed release, independent review or physical-device observation."
@@ -2540,6 +2554,13 @@
     {
       "path": "artifacts/nexusos/src/components/photonic-ledger-proof-panel.tsx",
       "sha256": "292f2ed99b93af54d2f831ff10f4a97ce9e68d35f7fdba79931aabff5d83b45b",
+      "authoredLanguage": "TypeScript/React",
+      "executionDomain": "Website/browser or ingress host",
+      "evidence": "Workspace source fingerprint; not a deployed release, independent review or physical-device observation."
+    },
+    {
+      "path": "artifacts/nexusos/src/components/private-message.tsx",
+      "sha256": "7154d7c96e608b3694d8923e58badbe93fd5eb43a10cb667505b21085929020c",
       "authoredLanguage": "TypeScript/React",
       "executionDomain": "Website/browser or ingress host",
       "evidence": "Workspace source fingerprint; not a deployed release, independent review or physical-device observation."
@@ -3141,7 +3162,7 @@
     },
     {
       "path": "artifacts/nexusos/src/components/wallet-wave-communications.tsx",
-      "sha256": "ce4173bb9d97ed0206f8ae538ac6066fbb714cf95ca5b5a8b0b15a62c5323d65",
+      "sha256": "6cbbc824f81a370977c7e22a30062fedd14f45ca614d081197abaa8a33fddefd",
       "authoredLanguage": "TypeScript/React",
       "executionDomain": "Website/browser or ingress host",
       "evidence": "Workspace source fingerprint; not a deployed release, independent review or physical-device observation."
@@ -3504,6 +3525,13 @@
       "evidence": "Workspace source fingerprint; not a deployed release, independent review or physical-device observation."
     },
     {
+      "path": "artifacts/nexusos/src/lib/private-messages.ts",
+      "sha256": "f910543b3285568f9ac1f344403aac81dcbc01bc302246462381f5bf78db95df",
+      "authoredLanguage": "TypeScript",
+      "executionDomain": "Website/browser or ingress host",
+      "evidence": "Workspace source fingerprint; not a deployed release, independent review or physical-device observation."
+    },
+    {
       "path": "artifacts/nexusos/src/lib/private-vault-crypto.ts",
       "sha256": "bcb6e31f87e94c1e1c731f26ef125017d5a402ae44387262d672df79150abc07",
       "authoredLanguage": "TypeScript",
@@ -3820,7 +3848,7 @@
     },
     {
       "path": "artifacts/nexusos/src/pages/communication.tsx",
-      "sha256": "fe3a39add25c18627fc5ce90dcee9c254413db74bfeede5492e416c153bd742d",
+      "sha256": "5858eadf4c5983219522553d4affd1cf7d5677c3e46134284f50b68786443b7b",
       "authoredLanguage": "TypeScript/React",
       "executionDomain": "Website/browser or ingress host",
       "evidence": "Workspace source fingerprint; not a deployed release, independent review or physical-device observation."
@@ -3897,7 +3925,7 @@
     },
     {
       "path": "artifacts/nexusos/src/pages/developer-keys.tsx",
-      "sha256": "ca5281bb1c2ba8745d2daf9500f7ae51f3f00916a74665fd54b5e7dc135a7981",
+      "sha256": "2896eec97d57e5bb89149d652c61ece2b0b2acf14894d551d0f7324d99650000",
       "authoredLanguage": "TypeScript/React",
       "executionDomain": "Website/browser or ingress host",
       "evidence": "Workspace source fingerprint; not a deployed release, independent review or physical-device observation."
@@ -3911,7 +3939,7 @@
     },
     {
       "path": "artifacts/nexusos/src/pages/developer.tsx",
-      "sha256": "7e9de02eb5016071ed1afe7fe7efc35c8208fca6b3b5229ddbd603713f4dc60b",
+      "sha256": "8947da7988362617757371645f0a313f63b2193273cda6c1bc30df6d3ecd66f7",
       "authoredLanguage": "TypeScript/React",
       "executionDomain": "Website/browser or ingress host",
       "evidence": "Workspace source fingerprint; not a deployed release, independent review or physical-device observation."
@@ -3932,7 +3960,7 @@
     },
     {
       "path": "artifacts/nexusos/src/pages/domain-landings.tsx",
-      "sha256": "2446584015b2eca964d2810537f300ee42057e347721254fabfa4a438911cd94",
+      "sha256": "d260dd4273fba10efb6d2c5ca3af03d0bb16a7fa8c5c628aca4a96b563e26c5d",
       "authoredLanguage": "TypeScript/React",
       "executionDomain": "Website/browser or ingress host",
       "evidence": "Workspace source fingerprint; not a deployed release, independent review or physical-device observation."
@@ -4030,7 +4058,7 @@
     },
     {
       "path": "artifacts/nexusos/src/pages/inbox.tsx",
-      "sha256": "441ed3374d854920d8e1cd9cdcbaf198267b64f8df058d7322a68c6ca5642bb8",
+      "sha256": "52ecf4c8bb8ca2778a827345d9648c5a102fceab551851bedab269129542343c",
       "authoredLanguage": "TypeScript/React",
       "executionDomain": "Website/browser or ingress host",
       "evidence": "Workspace source fingerprint; not a deployed release, independent review or physical-device observation."
@@ -5773,7 +5801,7 @@
     },
     {
       "path": "scripts/check-no-skips.mjs",
-      "sha256": "3a61d3ad6738baf5bbeaec3c6bcbda4071a4466159e024ae39a453b2a8a90ee2",
+      "sha256": "627e86c181d4f4c70076701144ecd9c520a17e04fe95fd32ff54bccb1add2a7a",
       "authoredLanguage": "JavaScript",
       "executionDomain": "Maintenance/build/database host",
       "evidence": "Workspace source fingerprint; not a deployed release, independent review or physical-device observation."
@@ -6857,6 +6885,13 @@
       "evidence": "Workspace source fingerprint; not a deployed release, independent review or physical-device observation."
     },
     {
+      "path": "shared/locked-private-message.ts",
+      "sha256": "386d91dd495ef53d234e4826ee17e4d66a0d2be35c41c045ae60588788c6c340",
+      "authoredLanguage": "TypeScript",
+      "executionDomain": "Shared library/runtime",
+      "evidence": "Workspace source fingerprint; not a deployed release, independent review or physical-device observation."
+    },
+    {
       "path": "shared/manual-social-db-schema.ts",
       "sha256": "27f2bdb241dedab606c477753e0be844d6ff137f43e3b977068ddc51add19733",
       "authoredLanguage": "TypeScript",
@@ -6998,7 +7033,7 @@
     },
     {
       "path": "shared/schema.ts",
-      "sha256": "2096da6c06a43d3f2d6d9f0b0ea560b7f20527ff7c65019f556381dcc7572393",
+      "sha256": "f95f5c2305dbca4acf9fd4176bc14b51a4e26a67fb825fd8865b14edd58fa1c4",
       "authoredLanguage": "TypeScript",
       "executionDomain": "Shared library/runtime",
       "evidence": "Workspace source fingerprint; not a deployed release, independent review or physical-device observation."
@@ -7089,7 +7124,7 @@
     },
     {
       "path": "shared/wallet-wave-communications.ts",
-      "sha256": "59e7175dfbfa6a985f05632a3bdd7001120c34a512695af4cf24cf00acb96b4f",
+      "sha256": "05e510767db5dff591f2e5fbc6d0f3f10f6604476a8ede4f64cf44255e7dec48",
       "authoredLanguage": "TypeScript",
       "executionDomain": "Shared library/runtime",
       "evidence": "Workspace source fingerprint; not a deployed release, independent review or physical-device observation."
@@ -8776,7 +8811,7 @@
     },
     {
       "path": "shared/wls-spectral-gap-v2.ts",
-      "sha256": "f908b666623acc2de79c825b28aee134943201688874e7275e14731816e0ba1c",
+      "sha256": "6a0ca6ee27e5d43b13e168664bc6d8a207cf5bf67031fb17b9c71b9bfd3272a4",
       "authoredLanguage": "TypeScript",
       "executionDomain": "Shared library/runtime",
       "evidence": "Workspace source fingerprint; not a deployed release, independent review or physical-device observation."

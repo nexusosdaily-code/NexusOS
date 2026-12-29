@@ -209,11 +209,12 @@ const result = ceEncode("hello");
   -H "Authorization: Bearer nxt_YOUR_KEY"`} />
               </div>
               <div>
-                <p className="text-[11px] text-slate-400 mb-1.5 font-mono">4. Send a message (costs NXT)</p>
+                <p className="text-[11px] text-slate-400 mb-1.5 font-mono">4. Send a message (locked text only)</p>
                 <CodeBlock code={`curl -X POST ${BASE}/api/dev/message \\
   -H "Authorization: Bearer nxt_YOUR_KEY" \\
   -H "Content-Type: application/json" \\
-  -d '{"recipientUsername":"alice","content":"hi from the physics web"}'`} />
+  -d '{"recipientUsername":"alice","content":"WLS_LOCKED_MESSAGE/1:…"}'`} />
+                <p className="text-[11px] text-slate-500 mt-1.5">Readable text is refused. Lock the message to both published keys on your own device first.</p>
               </div>
             </div>
           </div>
@@ -239,7 +240,7 @@ const result = ceEncode("hello");
               <EndpointRow method="GET" path="/api/dev/physics/:username" desc="Spectral channel (Ψ, nm, band) + fee schedule for any user" free />
               <EndpointRow method="GET" path="/api/dev/ce-encode?text=…" desc="CE-encode any UTF-8 text → spectral fingerprint (λ, Ψ, energy)" free />
               <EndpointRow method="GET" path="/api/dev/rune" desc="Live WNSP•BTC and NEXUS•WAVELENGTH rune metadata" free />
-              <EndpointRow method="POST" path="/api/dev/message" desc="Send a WNSP message to any registered user" fee="E=hf NXT" />
+              <EndpointRow method="POST" path="/api/dev/message" desc="Send a message already locked on your device; readable text is refused" fee="E=hf NXT" />
             </div>
           </div>
 

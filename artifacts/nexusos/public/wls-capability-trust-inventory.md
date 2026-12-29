@@ -4,7 +4,7 @@ Inventory revision 1.8 — 28 November 2026. **Complete.**
 
 Source capability/trust inventory across every discovered registration and all 12 capability classes, with authored-language/host provenance and explicit evidence gaps. Every financial and non-financial operation is in the target unified workflow; this Stage 0 source review does not implement migration or certify runtime, physical-device or independent behavior.
 
-Source base commit: `5521aacc789c698a404cc1df997794ea957cbcaf`. Source fingerprints are in [the census](../shared/wls-capability-census.json).
+Source base commit: `b60eaf0eebe153f12da150584dd9cdfebb6f1ced`. Source fingerprints are in [the census](../shared/wls-capability-census.json).
 
 The companion census pins a workspace base commit and SHA-256 fingerprints of reviewed source files and discovered route-registration files. It is not a production fingerprint or proof that this revision is on GitHub. Changed source requires explicit recapture and review; a passing drift check does not approve the new behavior.
 

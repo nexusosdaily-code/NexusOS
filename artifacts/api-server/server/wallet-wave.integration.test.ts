@@ -8,6 +8,10 @@ import {
   sendWalletWave, setWaveConsent, setWaveSubscription, waveOverview, waveCommitment,
 } from "./wallet-wave-service";
 import { resolveWalletWave } from "./wnsp-address-resolution";
+import express from "express";
+import { registerWalletWaveRoutes } from "./wallet-wave-handler";
+import { lockPrivateMessage, openPrivateMessage } from "@shared/locked-private-message";
+import { generatePqV2DeviceIdentity, toPqV2PublicBundle, type PqV2DeviceIdentity } from "@shared/wls-pq-envelope-v2";
 import {
   verifyCommunityPerson, nominateCommunityReviewer, createCommunityElection,
   castCommunityBallot, finaliseCommunityElection, ElectionError,
@@ -320,5 +324,66 @@ describe.sequential("exact community instructions and future-wallet subscription
     const receiptRow = (await pool.query("SELECT * FROM wave_receipts WHERE communication_id=$1", [privateId])).rows[0];
     await pool.query("UPDATE blockchain_blocks SET content='tampered receipt' WHERE block_number=$1", [receiptRow.block_number]);
     await expect(waveOverview(pool, holder)).rejects.toThrow("Receipt permanent-record verification failed");
+  });
+});
+
+describe("locked private messages between two made-up accounts", () => {
+  const alice = { id: randomUUID(), role: "user" }, bob = { id: randomUUID(), role: "user" };
+  const secret = "Meet at the blue door at nine. Synthetic secret 7f3a.";
+  let aliceKey: PqV2DeviceIdentity, bobKey: PqV2DeviceIdentity, outsider: PqV2DeviceIdentity;
+  let base: string, server: ReturnType<ReturnType<typeof express>["listen"]>, signedIn = alice;
+  const publish = (id: string, key: PqV2DeviceIdentity) => pool.query(
+    "INSERT INTO wave_vault_pq_bundles(user_id,bundle_v2_json) VALUES($1,$2)", [id, JSON.stringify(toPqV2PublicBundle(key))]);
+  const send = async (content: string) => {
+    const response = await fetch(`${base}/send`, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ recipientAddress: uri(bob), content, idempotencyKey: randomUUID() }) });
+    return { status: response.status, body: await response.json() };
+  };
+  /** Everything the server saved, as one string. */
+  const stored = async () => JSON.stringify(await Promise.all(["lambda_messages", "wave_communications", "blockchain_blocks"]
+    .map(async table => (await pool.query(`SELECT * FROM ${table}`)).rows)));
+  beforeAll(async () => {
+    await pool.query("CREATE TABLE wave_vault_pq_bundles(user_id varchar(36) PRIMARY KEY,bundle_v2_json text)");
+    await register(alice); await register(bob);
+    await pool.query("INSERT INTO friendships(requester_id,addressee_id,status) VALUES($1,$2,'accepted')", [alice.id, bob.id]);
+    [aliceKey, bobKey, outsider] = await Promise.all([
+      generatePqV2DeviceIdentity(), generatePqV2DeviceIdentity(), generatePqV2DeviceIdentity()]);
+    const app = express();
+    app.use(express.json({ limit: "10mb" }));
+    registerWalletWaveRoutes(app, pool, (req, _res, next) => { req.user = signedIn as any; next(); });
+    server = app.listen(0, "127.0.0.1");
+    await new Promise(resolve => server.on("listening", resolve));
+    base = `http://127.0.0.1:${(server.address() as { port: number }).port}/api/messages/wave`;
+  });
+  afterAll(() => new Promise(resolve => server.close(resolve)));
+
+  it("sends nothing while either person has no key, and never accepts readable text", async () => {
+    const locked = await lockPrivateMessage(secret, aliceKey, toPqV2PublicBundle(bobKey));
+    const before = await count("lambda_messages");
+    expect((await send(secret)).body.error).toContain("must be locked");
+    expect((await send(locked)).body.error).toContain("Publish your encryption key");
+    await publish(alice.id, aliceKey);
+    expect((await send(locked)).body.error).toContain("recipient has no encryption key");
+    await publish(bob.id, bobKey);
+    // Locked to somebody else's key, or damaged, is refused too.
+    expect((await send(await lockPrivateMessage(secret, aliceKey, toPqV2PublicBundle(outsider)))).status).toBe(409);
+    expect((await send(locked.replace(/"ciphertext":"(.)/, (_m, c) => `"ciphertext":"${c === "A" ? "B" : "A"}`))).status).toBe(409);
+    expect(await count("lambda_messages")).toBe(before);
+    expect(await stored()).not.toContain(secret);
+  });
+
+  it("stores only locked text that both people, and nobody else, can open", async () => {
+    const locked = await lockPrivateMessage(secret, aliceKey, toPqV2PublicBundle(bobKey));
+    const sent = await send(locked);
+    expect(sent.status).toBe(201);
+    const everything = await stored();
+    for (const readable of [secret, "blue door", Buffer.from(secret).toString("base64"), aliceKey.secretKey, bobKey.kemSecretKey]) {
+      expect(everything).not.toContain(readable);
+    }
+    const row = (await pool.query("SELECT content,encoded_frames,spectral_hash FROM lambda_messages WHERE sender_id=$1", [alice.id])).rows[0];
+    expect(row).toEqual({ content: locked, encoded_frames: null, spectral_hash: null });
+    expect((await openPrivateMessage(row.content, bobKey)).text).toBe(secret);
+    expect((await openPrivateMessage(row.content, aliceKey)).text).toBe(secret);
+    await expect(openPrivateMessage(row.content, outsider)).rejects.toThrow("different key");
   });
 });

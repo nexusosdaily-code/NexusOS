@@ -718,7 +718,7 @@ agent PhysicsCalc at Ψ(211,35,H) {
             {[
               { endpoint: "GET /api/dev/physics/:user", desc: "Spectral channel + fee schedule" },
               { endpoint: "GET /api/dev/wallet",        desc: "Balance + recent transactions" },
-              { endpoint: "POST /api/dev/message",      desc: "Send via Ψ channel (free)" },
+              { endpoint: "POST /api/dev/message",      desc: "Send locked text (free)" },
               { endpoint: "POST /api/spectral/ce",      desc: "CE-encode any string → λ" },
             ].map(({ endpoint, desc }) => (
               <div key={endpoint} className="rounded-lg bg-white/4 border border-white/6 p-3">

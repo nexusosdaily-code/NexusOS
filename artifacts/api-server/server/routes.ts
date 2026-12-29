@@ -42,6 +42,9 @@ import { DirectoryCallInvitations } from "./directory-call-invitations"; // rout
 import { resolveWalletWave } from "./wnsp-address-resolution"; // routes:not-a-handler
 import { registerCommunityElectionRoutes } from "./community-election-handler"; // routes:not-a-handler — registers its own authenticated routes
 import { registerWalletWaveRoutes } from "./wallet-wave-handler"; // routes:not-a-handler — registers authenticated communications before /api/messages/:id
+import { requireLockedMessage } from "./private-message-lock"; // routes:not-a-handler
+import { publishedMessageKey } from "./wave-vault-service"; // routes:not-a-handler
+import { isLockedMessage } from "@shared/locked-private-message"; // routes:not-a-handler
 import { sendWalletWave, acknowledgeWalletWave } from "./wallet-wave-service"; // routes:not-a-handler
 import { resolveWnspRegistry, walletWaveForUser } from "./wnsp-address-resolution"; // routes:not-a-handler
 import { blockFounderPasswordAccess, founderBtcLoginHandler, developmentFounderPasswordLogin } from "./founder-access";
@@ -2649,12 +2652,9 @@ export async function registerRoutes(
       if (!recipientUsername || !content) {
         return res.status(400).json({ error: "recipientUsername and content are required" });
       }
-      if (content.length > 2000) {
-        return res.status(400).json({ error: "content exceeds 2000 characters" });
-      }
-
       const recipient = await storage.getUserByUsername(recipientUsername);
       if (!recipient) return res.status(404).json({ error: "Recipient not found" });
+      await requireLockedMessage(wavePool, req.user!.id, recipient.id, String(content));
 
       const senderWdm    = req.user!.spectralWdm ?? 200;
       const msgFee       = calcFee("message_send", senderWdm);
@@ -2673,7 +2673,7 @@ export async function registerRoutes(
         fee:       { sats: 0, band: msgFee.band, nm: msgFee.wavelengthNm },
       });
     } catch (err: any) {
-      res.status(500).json({ error: err.message });
+      res.status(typeof err.status === "number" ? err.status : 500).json({ error: err.message });
     }
   });
 
@@ -3183,27 +3183,11 @@ export async function registerRoutes(
 
       const { recipientId, content, idempotencyKey, intensity = 32, cycles = 1 } = req.body;
       const recipientAddress = await walletWaveForUser(wavePool, recipientId);
-      // Retain legacy spectral presentation without publishing the encoding or an unsalted hash.
-      let encoding: import("./wallet-wave-service").WaveEncoding | undefined;
-      try {
-        const encoded = await spectralFetch(`/api/spectral/encode`, {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: content, options: {} }), signal: AbortSignal.timeout(5000),
-        });
-        if (encoded.ok) {
-          const data = await encoded.json();
-          encoding = {
-            encodedFrames: data.frames ?? data.encoded_frames, spectralHash: data.spectral_hash,
-            totalLambdaMass: data.total_lambda_mass?.toString(),
-            wavelengthMin: data.wavelength_range?.[0]?.toString(),
-            wavelengthMax: data.wavelength_range?.[1]?.toString(),
-          };
-        }
-      } catch { /* Raw text delivery remains available; the response accurately reports hasEncoding. */ }
+      // Only text locked on the sender's device is accepted, so none is encoded or readable here.
       const delivery = await sendWalletWave(wavePool, req.user!, {
         recipientAddress, content, idempotencyKey: idempotencyKey ?? crypto.randomUUID(),
-        encoding, intensity, cycles,
-      });
+        intensity, cycles,
+      }, (client, id) => requireLockedMessage(client, req.user!.id, id, content));
       const linked = (await wavePool.query("SELECT message_id FROM wave_communications WHERE id=$1", [delivery.id])).rows[0];
       const message = await storage.getLambdaMessage(linked.message_id);
       if (!message) throw new Error("Committed message projection unavailable");
@@ -3333,6 +3317,10 @@ export async function registerRoutes(
           createdAt: m.createdAt,
         })),
         contact: { id: otherUser.id, username: otherUser.username },
+        keys: {
+          mine: await publishedMessageKey(wavePool, req.user!.id),
+          contact: await publishedMessageKey(wavePool, userId),
+        },
       });
     } catch (error: any) {
       console.error("Get thread error:", error);
@@ -7856,7 +7844,7 @@ export async function registerRoutes(
             id: `msg-${message.id}`,
             type: "message",
             title: `Message from ${sender.username}`,
-            preview: message.content ? message.content.substring(0, 120) : "[spectral encoded]",
+            preview: isLockedMessage(message.content) ? "Locked message" : message.content.substring(0, 120) || "[spectral encoded]",
             meta: {
               senderId: sender.id,
               senderUsername: sender.username,

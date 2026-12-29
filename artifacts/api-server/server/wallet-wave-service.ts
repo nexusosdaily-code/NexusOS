@@ -97,7 +97,7 @@ async function store(client: PoolClient, actor: Actor, input: {
 
 export async function sendWalletWave(pool: Pool, actor: Actor, input: z.infer<typeof waveSendSchema> & {
   encoding?: WaveEncoding; intensity?: number; cycles?: number;
-}) {
+}, check?: (client: PoolClient, recipientId: string) => Promise<void>) {
   return transaction(pool, async client => {
     await walletWaveForUser(client, actor.id);
     const recipient = await resolveWalletWave(client, input.recipientAddress);
@@ -108,6 +108,7 @@ export async function sendWalletWave(pool: Pool, actor: Actor, input: z.infer<ty
     if (previous) return item(client, previous, actor.id);
     if (!await privatePermission(client, actor.id, recipient.userId))
       throw new ElectionError(403, "Recipient must be an accepted friend or explicitly consent; a refusal always wins");
+    await check?.(client, recipient.userId);
     return item(client, await store(client, actor, {
       kind: "private", recipientId: recipient.userId, content: input.content,
       idempotencyKey: input.idempotencyKey, request,

@@ -309,6 +309,8 @@ describe.skipIf(process.env.WNSP_LIVE_VIDEO_BROWSER_TEST !== "1")("isolated nati
     });
   }
 
+  // Founder decision, 30 December 2026: the full audit does not run Linux WebKit.
+  if (process.env.WNSP_NO_LINUX_WEBKIT_TEST !== "1") {
   const broadcastPreferences = [
     { preference: "enabled", mutedBeforeCall: false },
     { preference: "muted", mutedBeforeCall: true },
@@ -477,6 +479,7 @@ describe.skipIf(process.env.WNSP_LIVE_VIDEO_BROWSER_TEST !== "1")("isolated nati
       expect(await audience.getByTestId("private-call-remote").count()).toBe(0);
       expect(streams.get("private").status).toBe("live");
     }, 90_000);
+  }
 
   it("alerts a directory recipient outside the room while an existing viewer keeps decoding the stream", async () => {
     acl.guests.add("private:guest-two");
