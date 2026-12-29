@@ -7,17 +7,43 @@
  * include patterns, and setup files.  Edit here; both configs stay in sync.
  */
 import react from "@vitejs/plugin-react";
+import fs from "fs";
+import { createRequire } from "module";
 import path from "path";
 
 export const alias = {
-  "@workspace/api-client-react": path.resolve(__dirname, "lib", "api-client-react", "src"),
   "@shared": path.resolve(__dirname, "shared"),
   "@": path.resolve(__dirname, "client", "src"),
 };
 
+// Pin React and React DOM for client tests to the copy the NexusOS artifact
+// itself depends on. The publishing install runs npm at the workspace root,
+// which can leave physical root copies of react/react-dom while the artifact
+// and its pnpm-linked libraries (wouter, Testing Library, React Query) keep the
+// pnpm copy. Files under shared/ would otherwise resolve the root copy and fail
+// at their first hook. Vite's dedupe resolves from the root, so it would pick
+// the wrong copy; test dependencies are also externalised to Node.
+const requireFromArtifact = createRequire(path.join(__dirname, "artifacts", "nexusos", "package.json"));
+const reactDomDir = fs.realpathSync(path.dirname(requireFromArtifact.resolve("react-dom/package.json")));
+const reactDir = fs.realpathSync(
+  path.dirname(createRequire(path.join(reactDomDir, "package.json")).resolve("react/package.json")),
+);
+
+export const clientResolve = {
+  alias: [
+    { find: /^react-dom(\/.*)?$/, replacement: `${reactDomDir}$1` },
+    { find: /^react(\/.*)?$/, replacement: `${reactDir}$1` },
+    ...Object.entries(alias).map(([find, replacement]) => ({ find, replacement })),
+  ],
+};
+
 export const clientProjectConfig = {
   plugins: [react()],
-  resolve: { alias },
+  // Client assertions do not generate Tailwind utilities. Parse imported shared
+  // CSS without loading the legacy root PostCSS/Tailwind-v3 configuration;
+  // actual artifact CSS/CSP behavior is exercised by native browser checks.
+  css: { postcss: { plugins: [] } },
+  resolve: clientResolve,
   test: {
     name: "client",
     globals: true,

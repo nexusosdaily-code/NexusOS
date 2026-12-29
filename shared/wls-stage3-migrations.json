@@ -1,0 +1,953 @@
+{
+  "schema": "WLS_STAGE3_MIGRATIONS/1",
+  "stage3StartedOn": "2 December 2026",
+  "stage2Acceptance": {
+    "scope": "scoped",
+    "demonstrated": "Independent verifier separately hosted at wls-verify.live and byte-identical to the pinned release.",
+    "open": [
+      "two independently controlled clean builders",
+      "independently maintained checker",
+      "disposable key-compromise, retirement, expiry and recovery rehearsal",
+      "independent release and security reviewers"
+    ]
+  },
+  "wholeProjectWls": false,
+  "migrations": [
+    {
+      "id": "band-name-colour",
+      "approvedOn": "2 December 2026",
+      "profile": "WLS-CORE/1",
+      "wlsAuthored": "Wavelength-to-display-band thresholds, names, colours and branching (field band(nm)).",
+      "hostAdapter": "Compile once, invoke, shape check, 512-entry cache; non-finite input stays on the previous rule.",
+      "hostRuntime": "TypeScript WLS-CORE/1 parser, compiler and bounded VM on browser and Node.js JavaScript engines.",
+      "source": "shared/wls-band-rule.ts",
+      "previousImplementation": "legacyBand in shared/wls-band-rule.ts (moved unchanged from client/src/utils/lambda-state.ts)",
+      "routingSwitch": "BAND_RULE_IMPLEMENTATION",
+      "consumers": [
+        "/photonic-ledger",
+        "/p2p-sync-simulator"
+      ],
+      "capabilities": [],
+      "excluded": [
+        "server authority bands",
+        "fees",
+        "identity",
+        "wallets",
+        "stored records",
+        "proofs"
+      ],
+      "evidence": {
+        "tests": "server/wls-band-rule.test.ts",
+        "parityPoints": 60001,
+        "parityMismatches": 0,
+        "maxCycles": 30,
+        "testedBrowsers": [
+          "headless desktop Chromium 155 (Linux)"
+        ],
+        "untested": [
+          "Firefox",
+          "WebKit/Safari",
+          "Android browsers",
+          "older affordable phones"
+        ],
+        "note": "maxCycles as first published; the rule now reads the migration 2 table (see band-reference-table)."
+      }
+    },
+    {
+      "id": "band-reference-table",
+      "approvedOn": "2 December 2026",
+      "profile": "WLS-CORE/1",
+      "wlsAuthored": "Seven-band reference table (name, range, colour, WDM index label) as data, returned by field table(); the band rule reads its cut-offs from the same data.",
+      "hostAdapter": "Invoke table() once, check row shapes, freeze for display.",
+      "hostRuntime": "TypeScript WLS-CORE/1 parser, compiler and bounded VM on browser and Node.js JavaScript engines.",
+      "source": "shared/wls-band-rule.ts",
+      "previousImplementation": "LEGACY_BAND_TABLE in shared/wls-band-rule.ts (moved unchanged from the Hardware Spec page)",
+      "routingSwitch": "BAND_RULE_IMPLEMENTATION",
+      "consumers": [
+        "/hardware-spec"
+      ],
+      "capabilities": [],
+      "excluded": [
+        "WDM index recomputation",
+        "server authority bands",
+        "fees",
+        "identity",
+        "wallets",
+        "stored records",
+        "proofs"
+      ],
+      "evidence": {
+        "tests": "server/wls-band-rule.test.ts",
+        "tableRowsMatched": 7,
+        "parityPoints": 60001,
+        "parityMismatches": 0,
+        "maxCycles": 94,
+        "testedBrowsers": [
+          "headless desktop Chromium 155 (Linux)"
+        ],
+        "untested": [
+          "Firefox",
+          "WebKit/Safari",
+          "Android browsers",
+          "older affordable phones"
+        ]
+      }
+    },
+    {
+      "id": "wls-files-status",
+      "approvedOn": "2 December 2026",
+      "profile": "WLS-CORE/1",
+      "wlsAuthored": "WLS Files request status and sender advice: every decision, precedence and wording (fields activity(f) and sender(f)).",
+      "hostAdapter": "Reduce a request to nine status facts, invoke, shape check; non-text or over-4096-character state/status stays on the previous rule.",
+      "hostRuntime": "TypeScript WLS-CORE/1 parser, compiler and bounded VM on browser and Node.js JavaScript engines.",
+      "source": "shared/wls-file-status-rule.ts",
+      "previousImplementation": "legacyFileActivity and legacySenderRequestStatus in shared/wls-file-status-rule.ts (moved unchanged from client/src/lib/wls-file-activity.ts)",
+      "routingSwitch": "FILE_STATUS_RULE_IMPLEMENTATION",
+      "consumers": [
+        "WLS Files"
+      ],
+      "capabilities": [],
+      "programInputs": [
+        "state",
+        "acceptedAt (present)",
+        "verifiedAt (present)",
+        "acknowledgedAt (present)",
+        "status",
+        "failed",
+        "verified",
+        "verifying",
+        "reconnecting"
+      ],
+      "excluded": [
+        "file names",
+        "file contents",
+        "digests",
+        "wave addresses",
+        "account and receipt identifiers",
+        "wallet details",
+        "sending",
+        "verification",
+        "acknowledgement",
+        "receipts"
+      ],
+      "evidence": {
+        "tests": "server/wls-file-status-rule.test.ts",
+        "parityCases": 105192,
+        "parityMismatches": 0,
+        "maxCycles": 110,
+        "testedBrowsers": [
+          "headless desktop Chromium 155 (Linux)"
+        ],
+        "untested": [
+          "Firefox",
+          "WebKit/Safari",
+          "Android browsers",
+          "older affordable phones",
+          "signed-in end-to-end transfer"
+        ]
+      }
+    },
+    {
+      "id": "photonic-ledger-oam",
+      "approvedOn": "2 December 2026",
+      "profile": "WLS-CORE/2",
+      "wlsAuthored": "OAM number of the simulated Ψ(wdm,oam,H) label: per-character first-UTF-16-unit sum modulo 50 (field oam(t)).",
+      "hostAdapter": "Text of at most 256 characters, invoke, check whole number 0-49; longer text stays on the previous rule. WDM number and label formatting remain TypeScript.",
+      "hostRuntime": "TypeScript WLS-CORE/1 parser, compiler and bounded VM plus WLS-CORE/2 character functions on browser and Node.js JavaScript engines.",
+      "source": "shared/wls-oam-rule.ts",
+      "previousImplementation": "legacyOam in shared/wls-oam-rule.ts (moved unchanged from client/src/utils/lambda-state.ts)",
+      "routingSwitch": "OAM_RULE_IMPLEMENTATION",
+      "consumers": [
+        "/photonic-ledger",
+        "/p2p-sync-simulator"
+      ],
+      "capabilities": [],
+      "excluded": [
+        "WDM number",
+        "label formatting",
+        "transaction IDs",
+        "block fingerprints",
+        "accounts",
+        "fees",
+        "stored records",
+        "proofs"
+      ],
+      "evidence": {
+        "tests": "server/wls-oam-rule.test.ts",
+        "singleCodePoints": 1114112,
+        "browserCasesPerEngine": 77375,
+        "parityMismatches": 0,
+        "maxCycles": 1803,
+        "testedBrowsers": [
+          "Chromium 155",
+          "Firefox 157",
+          "WebKit 27.2"
+        ],
+        "untested": [
+          "physical Android and iOS devices",
+          "older affordable phones",
+          "signed-in page visual check"
+        ]
+      }
+    },
+    {
+      "id": "photonic-ledger-coherence",
+      "approvedOn": "2 December 2026",
+      "profile": "WLS-CORE/1",
+      "wlsAuthored": "±2.0 nm coherence rule: tolerance, absolute difference and at-most comparison (fields check(a, b) and toleranceNm()).",
+      "hostAdapter": "Finite inputs within ±1e9 nm, invoke, shape check; other inputs stay on the previous rule. Status messages, anchor averaging and the 380-780 nm reading check remain TypeScript.",
+      "hostRuntime": "TypeScript WLS-CORE/1 parser, compiler and bounded VM on browser and Node.js JavaScript engines.",
+      "source": "shared/wls-coherence-rule.ts",
+      "previousImplementation": "legacyCoherence in shared/wls-coherence-rule.ts (rule moved unchanged from client/src/utils/lambda-state.ts)",
+      "routingSwitch": "COHERENCE_RULE_IMPLEMENTATION",
+      "consumers": [
+        "/photonic-ledger",
+        "/p2p-sync-simulator"
+      ],
+      "capabilities": [],
+      "excluded": [
+        "status messages",
+        "anchor averaging",
+        "reading range check",
+        "fees",
+        "accounts",
+        "stored records",
+        "proofs",
+        "real approval or authority"
+      ],
+      "evidence": {
+        "tests": "server/wls-coherence-rule.test.ts",
+        "browserCasesPerEngine": 246242,
+        "parityMismatches": 0,
+        "maxCycles": 23,
+        "testedBrowsers": [
+          "Chromium 155",
+          "Firefox 157",
+          "WebKit 27.2"
+        ],
+        "untested": [
+          "physical Android and iOS devices",
+          "older affordable phones",
+          "signed-in page visual check"
+        ]
+      }
+    },
+    {
+      "id": "photonic-ledger-wdm",
+      "approvedOn": "2 December 2026",
+      "profile": "WLS-CORE/1",
+      "wlsAuthored": "Ledger WDM rule: 380 nm origin, 3.125 nm step, both clamps (0 and 255) and rounding down via x - x % 1 (field wdm(nm)).",
+      "hostAdapter": "Finite input within ±1e9 nm, invoke, whole number 0-255 check; other input stays on the previous rule. Label text format and mean wavelength remain TypeScript.",
+      "hostRuntime": "TypeScript WLS-CORE/1 parser, compiler and bounded VM on browser and Node.js JavaScript engines.",
+      "source": "shared/wls-wdm-rule.ts",
+      "previousImplementation": "ledgerWdm in shared/wnsp-model.ts (unchanged; retained as legacyWdm and still used by its other callers)",
+      "routingSwitch": "WDM_RULE_IMPLEMENTATION",
+      "consumers": [
+        "/photonic-ledger",
+        "/p2p-sync-simulator"
+      ],
+      "capabilities": [],
+      "excluded": [
+        "shared ledgerWdm mapping for other callers",
+        "label text format",
+        "mean wavelength",
+        "transaction IDs",
+        "block fingerprints",
+        "fees",
+        "accounts",
+        "stored records",
+        "proofs"
+      ],
+      "evidence": {
+        "tests": "server/wls-wdm-rule.test.ts",
+        "nodeCases": "820,001 grid values + boundary neighbours + 100,000 random",
+        "browserCasesPerEngine": 275168,
+        "parityMismatches": 0,
+        "maxCycles": 28,
+        "testedBrowsers": [
+          "Chromium 155",
+          "Firefox 157",
+          "WebKit 27.2"
+        ],
+        "untested": [
+          "physical Android and iOS devices",
+          "older affordable phones",
+          "signed-in page visual check"
+        ]
+      }
+    },
+    {
+      "id": "photonic-ledger-anchor",
+      "approvedOn": "2 December 2026",
+      "profile": "WLS-CORE/1",
+      "wlsAuthored": "Block wavelength anchor: in-order sum of transaction mean wavelengths divided by their count (field anchor(values)).",
+      "hostAdapter": "1-200 finite values within ±1e9 nm, invoke, finite-number check; other input stays on the previous rule. 3-decimal rounding and the block fingerprint remain TypeScript.",
+      "hostRuntime": "TypeScript WLS-CORE/1 parser, compiler and bounded VM on browser and Node.js JavaScript engines.",
+      "source": "shared/wls-anchor-rule.ts",
+      "previousImplementation": "inline average in LambdaStateMachine.commitBlock (retained as legacyAnchor)",
+      "routingSwitch": "ANCHOR_RULE_IMPLEMENTATION",
+      "consumers": [
+        "/photonic-ledger",
+        "/p2p-sync-simulator"
+      ],
+      "capabilities": [],
+      "excluded": [
+        "3-decimal rounding",
+        "transaction IDs",
+        "block fingerprints",
+        "fees",
+        "accounts",
+        "stored records"
+      ],
+      "evidence": {
+        "tests": "server/wls-anchor-rule.test.ts",
+        "nodeCases": "400,001 single-value anchors + 3,001 random blocks (1-200 values) + 20,000 random multi-scale blocks",
+        "browserCasesPerEngine": 136345,
+        "parityMismatches": 0,
+        "maxCycles": 1812,
+        "testedBrowsers": [
+          "Chromium 155",
+          "Firefox 157",
+          "WebKit 27.2"
+        ],
+        "untested": [
+          "physical Android and iOS devices",
+          "older affordable phones",
+          "signed-in page visual check"
+        ]
+      }
+    },
+    {
+      "id": "photonic-ledger-reading-range",
+      "approvedOn": "2 December 2026",
+      "profile": "WLS-CORE/1",
+      "wlsAuthored": "Reading-range check: 380 nm and 780 nm limits, inclusive (field inRange(nm)).",
+      "hostAdapter": "Finite number within ±1e9 nm, invoke, boolean check; NaN, infinity, non-numbers and larger values stay on the previous rule.",
+      "hostRuntime": "TypeScript WLS-CORE/1 parser, compiler and bounded VM on browser and Node.js JavaScript engines.",
+      "source": "shared/wls-reading-range-rule.ts",
+      "previousImplementation": "inline check in LambdaStateMachine.verifyHardwareAnchor (retained as legacyReadingInRange)",
+      "routingSwitch": "READING_RANGE_RULE_IMPLEMENTATION",
+      "consumers": [
+        "/photonic-ledger"
+      ],
+      "capabilities": [],
+      "excluded": [
+        "hardware certification",
+        "fees",
+        "accounts",
+        "stored records"
+      ],
+      "evidence": {
+        "tests": "server/wls-reading-range-rule.test.ts",
+        "nodeCases": "420,001 grid values + limit neighbours + 100,000 random",
+        "browserCasesPerEngine": 240044,
+        "parityMismatches": 0,
+        "maxCycles": 14,
+        "testedBrowsers": [
+          "Chromium 155",
+          "Firefox 157",
+          "WebKit 27.2"
+        ],
+        "untested": [
+          "physical Android and iOS devices",
+          "older affordable phones",
+          "signed-in page visual check"
+        ]
+      }
+    },
+    {
+      "id": "compression-explorer-labels",
+      "approvedOn": "3 December 2026",
+      "profile": "WLS-CORE/1",
+      "wlsAuthored": "Compression Explorer spectrum colour (nine ranges) and band name (seven Explorer bands: SYSTEM, AUTH, STREAM, LOGIC, INTERFACE, EVENT, STORAGE) as fields color(nm) and band(nm).",
+      "hostAdapter": "Finite number within ±1e9 nm, invoke, non-empty text check (at most 16 characters), 1,024-entry cache; NaN, infinity, non-numbers and larger values stay on the previous rules.",
+      "hostRuntime": "TypeScript WLS-CORE/1 parser, compiler and bounded VM on browser and Node.js JavaScript engines.",
+      "source": "shared/wls-explorer-label-rule.ts",
+      "previousImplementation": "visNmToColor and nmToBand on the Compression Explorer page (retained unchanged as legacyExplorerColor and legacyExplorerBand)",
+      "routingSwitch": "EXPLORER_LABEL_RULE_IMPLEMENTATION",
+      "consumers": [
+        "/compression-explorer"
+      ],
+      "capabilities": [],
+      "excluded": [
+        "Λ mass and energy calculation",
+        "Boltzmann entropy (needs a logarithm, not in WLS-CORE/1)",
+        "the page's band range table",
+        "Photonic Ledger band names (kept separate, not merged)",
+        "fees",
+        "authority",
+        "accounts",
+        "stored records"
+      ],
+      "evidence": {
+        "tests": "server/wls-explorer-label-rule.test.ts",
+        "nodeCases": "60,001 grid values + cut-off neighbours + 50,009 random and extreme",
+        "browserCasesPerEngine": 60142,
+        "parityMismatches": 0,
+        "maxCycles": 37,
+        "testedBrowsers": [
+          "Chromium 155",
+          "Firefox 157",
+          "WebKit 27.2"
+        ],
+        "untested": [
+          "physical Android and iOS devices",
+          "older affordable phones"
+        ]
+      }
+    },
+    {
+      "id": "contract-app-labels",
+      "approvedOn": "3 December 2026",
+      "profile": "WLS-CORE/1",
+      "wlsAuthored": "Contract App band label reuses the migration 9 band(nm) field (same seven names and cut-offs, one shared source); the page's own seven-range register colour palette as field color(nm).",
+      "hostAdapter": "Finite number within ±1e9 nm, invoke, colour shape check (#rrggbb), 1,024-entry cache; NaN (including unparsable text), infinity and larger values stay on the previous rules.",
+      "hostRuntime": "TypeScript WLS-CORE/1 parser, compiler and bounded VM on browser and Node.js JavaScript engines.",
+      "source": "shared/wls-contract-app-label-rule.ts",
+      "previousImplementation": "nmToBand and nmToColor on the Contract App page (retained unchanged as legacyContractAppBand and legacyContractAppColor)",
+      "routingSwitch": "CONTRACT_APP_LABEL_RULE_IMPLEMENTATION",
+      "consumers": [
+        "/app/:slug (Contract App)"
+      ],
+      "capabilities": [],
+      "excluded": [
+        "contract parsing",
+        "the page's simulated VM and contract execution",
+        "legacy WNSP-SIG format check (separate signature-related copy, left unchanged)",
+        "Compression Explorer colours (kept separate, not merged)",
+        "fees",
+        "authority",
+        "accounts",
+        "stored records"
+      ],
+      "evidence": {
+        "tests": "server/wls-contract-app-label-rule.test.ts",
+        "nodeCases": "60,001 grid values + cut-off neighbours + 50,009 random and extreme",
+        "browserCasesPerEngine": 60142,
+        "parityMismatches": 0,
+        "maxCycles": 29,
+        "testedBrowsers": [
+          "Chromium 155",
+          "Firefox 157",
+          "WebKit 27.2"
+        ],
+        "untested": [
+          "physical Android and iOS devices",
+          "older affordable phones",
+          "page with a deployed public contract (none in development)"
+        ]
+      }
+    },
+    {
+      "id": "encoding-lab-description",
+      "approvedOn": "3 December 2026",
+      "profile": "WLS-CORE/1",
+      "wlsAuthored": "Encoding Lab wavelength description: own cut-offs (450, 490, 520, 565, 590, 625 nm), band names, colours, plain-language meanings and display authority words, as a record from field describe(nm).",
+      "hostAdapter": "Finite number within ±1e9 nm, invoke, record shape check (exactly band, colour, meaning, authority; non-empty text up to 128 characters; #rrggbb colour), 1,024-entry cache returning fresh copies; NaN, infinity, non-numbers and larger values stay on the previous rule.",
+      "hostRuntime": "TypeScript WLS-CORE/1 parser, compiler and bounded VM on browser and Node.js JavaScript engines.",
+      "source": "shared/wls-encoding-lab-description-rule.ts",
+      "previousImplementation": "describeWavelength on the Encoding Lab page (retained unchanged as legacyDescribeWavelength)",
+      "routingSwitch": "ENCODING_LAB_DESCRIPTION_RULE_IMPLEMENTATION",
+      "consumers": [
+        "/encoding-lab"
+      ],
+      "capabilities": [],
+      "excluded": [
+        "server authority bands, permissions and fees (the authority words are display text only)",
+        "the page's visible-spectrum gradient colour",
+        "encoding requests",
+        "other band rules (490 nm cut-off kept separate, not merged)",
+        "accounts",
+        "stored records"
+      ],
+      "evidence": {
+        "tests": "server/wls-encoding-lab-description-rule.test.ts",
+        "nodeCases": "60,001 grid values + cut-off neighbours + 50,008 random and extreme",
+        "browserCasesPerEngine": 60108,
+        "parityMismatches": 0,
+        "maxCycles": 32,
+        "testedBrowsers": [
+          "Chromium 155",
+          "Firefox 157",
+          "WebKit 27.2"
+        ],
+        "untested": [
+          "physical Android and iOS devices",
+          "older affordable phones",
+          "signed-in page visual check"
+        ]
+      }
+    },
+    {
+      "id": "element-catalogue-wavelength-and-colour",
+      "approvedOn": "3 December 2026",
+      "profile": "WLS-CORE/1",
+      "wlsAuthored": "Element Catalogue WDM-to-wavelength formula (380 + (wdm / 255) * 400) in field wdmToNm(wdm) and six-range smooth RGB spectrum colour (cut-offs 380, 440, 490, 510, 580, 645 nm, 0–200 channel scale) in field colorRgb(nm).",
+      "hostAdapter": "Finite number within ±1e9, invoke, validate finite number or { r, g, b } record in 0–200, format rgb(r,g,b) with Math.round, 1,024-entry cache per function; NaN, infinity, non-numbers and larger values stay on the previous rules.",
+      "hostRuntime": "TypeScript WLS-CORE/1 parser, compiler and bounded VM on browser and Node.js JavaScript engines.",
+      "source": "shared/wls-element-catalogue-rule.ts",
+      "previousImplementation": "wdmToNm and nmToColor on the Element Catalogue page (retained unchanged as legacyElementWdmToNm and legacyElementColor)",
+      "routingSwitch": "ELEMENT_CATALOGUE_RULE_IMPLEMENTATION",
+      "consumers": [
+        "/element-catalogue"
+      ],
+      "capabilities": [],
+      "excluded": [
+        "atomic masses",
+        "octave logarithms",
+        "energy deltas",
+        "accounts",
+        "routes",
+        "proofs",
+        "stored records"
+      ],
+      "evidence": {
+        "tests": "server/wls-element-catalogue-rule.test.ts",
+        "nodeCases": "256 integer WDM channels + 50,010 random/extreme WDM + 60,001 colour grid values + 6 cut-off neighbour sweeps + 50,008 random/extreme colour values",
+        "parityMismatches": 0,
+        "maxCycles": 38,
+        "untested": [
+          "physical Android and iOS devices",
+          "older affordable phones"
+        ]
+      }
+    },
+    {
+      "id": "hardware-lab-rgb-band-and-gpio",
+      "approvedOn": "3 December 2026",
+      "profile": "WLS-CORE/1",
+      "wlsAuthored": "Hardware Lab UV/visible/near-IR RGB colour in field rgb(nm), nine-range spectrum band label and swatch colour in field band(nm), and 3-LED RGB laser PWM duty-cycle channels (0–255) in field gpio(nm).",
+      "hostAdapter": "Finite number within ±1e9, invoke, validate { r, g, b } in 0–255 or { label, color } record, round/format for CSS or GPIO, 1,024-entry cache per function handing out fresh copies for object results; NaN, infinity, non-numbers and larger values stay on the previous rules.",
+      "hostRuntime": "TypeScript WLS-CORE/1 parser, compiler and bounded VM on browser and Node.js JavaScript engines.",
+      "source": "shared/wls-hardware-lab-rule.ts",
+      "previousImplementation": "wlToRgb, bandOf and wlToGPIO on /hardware-lab (retained unchanged as legacyHardwareLabRgb, legacyHardwareLabBand and legacyHardwareLabGpio)",
+      "routingSwitch": "HARDWARE_LAB_RULE_IMPLEMENTATION",
+      "consumers": [
+        "/hardware-lab"
+      ],
+      "capabilities": [],
+      "excluded": [
+        "calibration requests",
+        "spectrometer inputs",
+        "Pi script generation",
+        "accounts",
+        "routes",
+        "proofs",
+        "stored records"
+      ],
+      "evidence": {
+        "tests": "server/wls-hardware-lab-rule.test.ts",
+        "nodeCases": "60,001 grid values × 3 fields + 13 cut-off neighbour sweeps × 3 fields + 50,008 random/extreme values × 3 fields",
+        "parityMismatches": 0,
+        "maxCycles": 43,
+        "untested": [
+          "physical Android and iOS devices",
+          "older affordable phones"
+        ]
+      }
+    },
+    {
+      "id": "ce-code-writer-rgb-band-and-acoustic-bridge",
+      "approvedOn": "3 December 2026",
+      "profile": "WLS-CORE/1",
+      "wlsAuthored": "CE Code Writer visible-spectrum RGB colour (380–780 nm) in field rgb(nm), seven-range code-domain name/emoji/colour/description in field band(nm), and 40-octave optical-to-acoustic frequency conversion in field acousticHz(nm).",
+      "hostAdapter": "Finite number within ±1e9 (and |nm| >= 40 for acousticHz so intermediate c/λ stays inside WLS's exact safe integer range), invoke, validate { r, g, b } in 0–255, { name, emoji, color, desc } or finite number, format rgb(r,g,b) with Math.round, 1,024-entry cache per function handing out fresh copies for object results; out-of-range inputs stay on the previous rules.",
+      "hostRuntime": "TypeScript WLS-CORE/1 parser, compiler and bounded VM on browser and Node.js JavaScript engines.",
+      "source": "shared/wls-ce-code-writer-rule.ts",
+      "previousImplementation": "wlToRgb, getBand and nmToAcousticHz on /ce-code-writer (retained unchanged as legacyCeCodeWriterRgb, legacyCeCodeWriterBand and legacyCeCodeWriterAcousticHz)",
+      "routingSwitch": "CE_CODE_WRITER_RULE_IMPLEMENTATION",
+      "consumers": [
+        "/ce-code-writer"
+      ],
+      "capabilities": [],
+      "excluded": [
+        "CE table encoding",
+        "source character maps",
+        "Web Audio synthesis",
+        "accounts",
+        "routes",
+        "proofs",
+        "stored records"
+      ],
+      "evidence": {
+        "tests": "server/wls-ce-code-writer-rule.test.ts",
+        "nodeCases": "60,001 grid values × 3 fields + 12 cut-off neighbour sweeps × 3 fields + 50,008 random/extreme values",
+        "parityMismatches": 0,
+        "maxCycles": 39,
+        "untested": [
+          "physical Android and iOS devices",
+          "older affordable phones"
+        ]
+      }
+    },
+    {
+      "id": "shared-seven-band-label-and-colour-consumers",
+      "approvedOn": "3 December 2026",
+      "profile": "WLS-CORE/1",
+      "wlsAuthored": "Reuses Migration 9 band(nm) (seven Explorer bands: SYSTEM, AUTH, STREAM, LOGIC, INTERFACE, EVENT, STORAGE) and Migration 10 color(nm) (seven hex colours) with no duplicate WLS copy.",
+      "hostAdapter": "Reuses contractAppBand and contractAppColor (finite ±1e9 check, output validation, 1,024-entry cache; out-of-range inputs stay on the retained previous rules).",
+      "hostRuntime": "TypeScript WLS-CORE/1 parser, compiler and bounded VM on browser and Node.js JavaScript engines.",
+      "source": "shared/wls-contract-app-label-rule.ts",
+      "previousImplementation": "Inline nmToBand and nmToColor helpers on /wavelength-lang, /mobile-sdk and /divergence-test (identical to retained legacyContractAppBand and legacyContractAppColor)",
+      "routingSwitch": "CONTRACT_APP_LABEL_RULE_IMPLEMENTATION",
+      "consumers": [
+        "/wavelength-lang",
+        "/mobile-sdk",
+        "/divergence-test"
+      ],
+      "capabilities": [],
+      "excluded": [
+        "transpiler and compiler logic",
+        "native SDK templates",
+        "dynamical-system simulation",
+        "accounts",
+        "routes",
+        "proofs",
+        "stored records"
+      ],
+      "evidence": {
+        "tests": "server/wls-contract-app-label-rule.test.ts",
+        "nodeCases": "60,001 grid values + 6 cut-off neighbour sweeps + 50,009 random/extreme values + 3 consumer wiring checks",
+        "parityMismatches": 0,
+        "maxCycles": 40,
+        "untested": [
+          "physical Android and iOS devices",
+          "older affordable phones"
+        ]
+      }
+    },
+    {
+      "id": "shared-seven-band-label-and-colour-core-consumers",
+      "approvedOn": "3 December 2026",
+      "profile": "WLS-CORE/1",
+      "wlsAuthored": "Reuses Migration 9 band(nm) (seven Explorer bands: SYSTEM, AUTH, STREAM, LOGIC, INTERFACE, EVENT, STORAGE) and Migration 10 color(nm) (seven hex colours) with no duplicate WLS copy.",
+      "hostAdapter": "Reuses contractAppBand and contractAppColor (finite ±1e9 check, output validation, 1,024-entry cache; out-of-range inputs stay on the retained previous rules).",
+      "hostRuntime": "TypeScript WLS-CORE/1 parser, compiler and bounded VM on browser and Node.js JavaScript engines.",
+      "source": "shared/wls-contract-app-label-rule.ts",
+      "previousImplementation": "Inline nmToBand and nmToColor helpers on /ce-se-pipeline, /wnsp-vm and /spectral-ide (identical to retained legacyContractAppBand and legacyContractAppColor)",
+      "routingSwitch": "CONTRACT_APP_LABEL_RULE_IMPLEMENTATION",
+      "consumers": [
+        "/ce-se-pipeline",
+        "/wnsp-vm",
+        "/spectral-ide"
+      ],
+      "capabilities": [],
+      "excluded": [
+        "CE-SE pipeline transpilation",
+        "WNSP VM bytecode execution",
+        "IDE project persistence",
+        "accounts",
+        "routes",
+        "proofs",
+        "stored records"
+      ],
+      "evidence": {
+        "tests": "server/wls-contract-app-label-rule.test.ts",
+        "nodeCases": "60,001 grid values + 6 cut-off neighbour sweeps + 50,009 random/extreme values + 6 consumer wiring checks (Migrations 15 and 16)",
+        "parityMismatches": 0,
+        "maxCycles": 40,
+        "untested": [
+          "physical Android and iOS devices",
+          "older affordable phones"
+        ]
+      }
+    },
+    {
+      "id": "shared-visible-rgb-consumers",
+      "approvedOn": "3 December 2026",
+      "profile": "WLS-CORE/1",
+      "wlsAuthored": "Reuses Migration 14 rgb(nm) (visible-spectrum RGB colour across 380–780 nm, cut-offs at 380, 440, 490, 510, 580, 645 and 780 nm) with no duplicate WLS copy.",
+      "hostAdapter": "Reuses ceCodeWriterRgb (finite ±1e9 check, { r, g, b } validation, Math.round formatting, 1,024-entry cache; out-of-range inputs stay on legacyCeCodeWriterRgb).",
+      "hostRuntime": "TypeScript WLS-CORE/1 parser, compiler and bounded VM on browser and Node.js JavaScript engines.",
+      "source": "shared/wls-ce-code-writer-rule.ts",
+      "previousImplementation": "Inline wlToRgb helpers on /nexus-command and /encoding-lab (identical to retained legacyCeCodeWriterRgb)",
+      "routingSwitch": "CE_CODE_WRITER_RULE_IMPLEMENTATION",
+      "consumers": [
+        "/nexus-command",
+        "/encoding-lab"
+      ],
+      "capabilities": [],
+      "excluded": [
+        "constitution status polling",
+        "command controls",
+        "encoding lab encoding tools",
+        "accounts",
+        "routes",
+        "proofs",
+        "stored records"
+      ],
+      "evidence": {
+        "tests": "server/wls-ce-code-writer-rule.test.ts",
+        "nodeCases": "60,001 grid values + 12 cut-off neighbour sweeps + 50,008 random/extreme values + 2 consumer wiring checks",
+        "parityMismatches": 0,
+        "maxCycles": 39,
+        "untested": [
+          "physical Android and iOS devices",
+          "older affordable phones"
+        ]
+      }
+    },
+    {
+      "id": "shared-seven-band-label-only-consumers",
+      "approvedOn": "3 December 2026",
+      "profile": "WLS-CORE/1",
+      "wlsAuthored": "Reuses Migration 9 band(nm) (seven Explorer bands: SYSTEM, AUTH, STREAM, LOGIC, INTERFACE, EVENT, STORAGE) with no duplicate WLS copy.",
+      "hostAdapter": "Reuses contractAppBand (finite ±1e9 check, output validation, 1,024-entry cache; out-of-range inputs stay on legacyContractAppBand).",
+      "hostRuntime": "TypeScript WLS-CORE/1 parser, compiler and bounded VM on browser and Node.js JavaScript engines.",
+      "source": "shared/wls-contract-app-label-rule.ts",
+      "previousImplementation": "Inline nmToBand helpers on /spectral-router, /spectral-search and /sop (identical to retained legacyContractAppBand)",
+      "routingSwitch": "CONTRACT_APP_LABEL_RULE_IMPLEMENTATION",
+      "consumers": [
+        "/spectral-router",
+        "/spectral-search",
+        "/sop"
+      ],
+      "capabilities": [],
+      "excluded": [
+        "page-specific nmToColor palettes",
+        "packet routing simulation",
+        "search ranking",
+        "SOP negotiation API calls",
+        "accounts",
+        "routes",
+        "proofs",
+        "stored records"
+      ],
+      "evidence": {
+        "tests": "server/wls-contract-app-label-rule.test.ts",
+        "nodeCases": "60,001 grid values + 6 cut-off neighbour sweeps + 50,009 random/extreme values + 3 band-only consumer wiring checks",
+        "parityMismatches": 0,
+        "maxCycles": 40,
+        "untested": [
+          "physical Android and iOS devices",
+          "older affordable phones"
+        ]
+      }
+    },
+    {
+      "id": "spectral-visuals-rgb-rule",
+      "approvedOn": "4 December 2026",
+      "profile": "WLS-CORE/1",
+      "wlsAuthored": "Every cut-off (0, 380, 440, 490, 510, 580, 645, 780 nm), neutral swatch rgb(40,44,52), 0.85 boost and 10% ambient lift in rgb(nm).",
+      "hostAdapter": "Validates finite ±1e9 input, invokes rgb(nm), validates { r, g, b } channels, formats with Math.round and caches up to 1,024 entries; out-of-range inputs stay on legacySpectralVisualsRgb.",
+      "hostRuntime": "TypeScript WLS-CORE/1 parser, compiler and bounded VM on browser and Node.js JavaScript engines.",
+      "source": "shared/wls-spectral-visuals-rule.ts",
+      "previousImplementation": "legacySpectralVisualsRgb (unchanged copy of nmToRgb from client/src/components/spectral-visuals.tsx)",
+      "routingSwitch": "SPECTRAL_VISUALS_RGB_RULE_IMPLEMENTATION",
+      "consumers": [
+        "client/src/components/spectral-visuals.tsx",
+        "/encoding-lab",
+        "/wnsp-vm",
+        "/ce-code-writer",
+        "/spectral-workspace"
+      ],
+      "capabilities": [],
+      "excluded": [
+        "CE table lookup",
+        "scientific-notation formatting",
+        "React rendering",
+        "accounts",
+        "routes",
+        "proofs",
+        "stored records"
+      ],
+      "evidence": {
+        "tests": "server/wls-spectral-visuals-rule.test.ts",
+        "nodeCases": "60,001 grid values + 8 cut-off neighbour sweeps + 50,009 random/extreme values + fallback, cache, real execution and wiring checks",
+        "parityMismatches": 0,
+        "maxCycles": 70,
+        "untested": [
+          "physical Android and iOS devices",
+          "older affordable phones"
+        ]
+      }
+    },
+    {
+      "id": "dimmed-spectrum-rgb-rule",
+      "approvedOn": "4 December 2026",
+      "profile": "WLS-CORE/1",
+      "wlsAuthored": "Every cut-off (380, 420, 440, 490, 510, 580, 645, 700, 780 nm), channel formula and 0.6 edge dimming factor below 420 nm and above 700 nm in rgb(nm).",
+      "hostAdapter": "Validates finite ±1e9 input, invokes rgb(nm), validates { r, g, b } channels, formats with Math.round and caches up to 1,024 entries; out-of-range inputs stay on legacyDimmedSpectrumRgb.",
+      "hostRuntime": "TypeScript WLS-CORE/1 parser, compiler and bounded VM on browser and Node.js JavaScript engines.",
+      "source": "shared/wls-dimmed-spectrum-rgb-rule.ts",
+      "previousImplementation": "legacyDimmedSpectrumRgb (unchanged copy of nmToRgb from client/src/pages/start.tsx and wlToRgb from client/src/pages/protocol.tsx)",
+      "routingSwitch": "DIMMED_SPECTRUM_RGB_RULE_IMPLEMENTATION",
+      "consumers": [
+        "/start",
+        "/protocol"
+      ],
+      "capabilities": [],
+      "excluded": [
+        "CE table lookup",
+        "physics frequency/energy/mass calculations",
+        "React rendering",
+        "accounts",
+        "routes",
+        "proofs",
+        "stored records"
+      ],
+      "evidence": {
+        "tests": "server/wls-dimmed-spectrum-rgb-rule.test.ts",
+        "nodeCases": "60,001 grid values + 9 cut-off neighbour sweeps + 50,009 random/extreme values + fallback, cache, real execution and consumer wiring checks",
+        "parityMismatches": 0,
+        "maxCycles": 70,
+        "untested": [
+          "physical Android and iOS devices",
+          "older affordable phones"
+        ]
+      }
+    }
+  ],
+  "languageSupport": [
+    {
+      "id": "wls-core2-characters",
+      "approvedOn": "2 December 2026",
+      "profile": "WLS-CORE/2",
+      "adds": [
+        "char_count",
+        "char_at",
+        "chars",
+        "slice",
+        "code",
+        "utf16_unit"
+      ],
+      "unchanged": "WLS-CORE/1 semantics, pinned Stage 1 sources and historical proofs",
+      "scope": "local execution only; build launch, proofs, portable replay and the independent verifier refuse WLS-CORE/2",
+      "spec": "docs/wls-core2.md",
+      "tests": "server/wls-core2.test.ts",
+      "evidence": {
+        "vectors": 48,
+        "accepted": 28,
+        "refused": 20,
+        "testedBrowsers": [
+          "Chromium 155",
+          "Firefox 157",
+          "WebKit 27.2"
+        ],
+        "untested": [
+          "physical Android and iOS devices",
+          "older affordable phones"
+        ]
+      }
+    }
+  ],
+  "workflowIntegrations": [
+    {
+      "id": "photonic-ledger-block-proof",
+      "addedOn": "2 December 2026",
+      "kind": "shared build proof export (not a rule migration)",
+      "source": "client/src/lib/photonic-ledger-proof.ts",
+      "consumers": [
+        "/photonic-ledger"
+      ],
+      "profile": "WLS-CORE/1",
+      "signing": "Preview pilot key only",
+      "proves": "This payload, under these WLS rules, gives exactly this demonstration block.",
+      "notProven": [
+        "network acceptance",
+        "real time (device clock)",
+        "previous anchor (given)",
+        "text-to-character-code conversion",
+        "3-decimal rounding",
+        "transaction ID",
+        "block fingerprint"
+      ],
+      "publicBlock": false,
+      "money": false,
+      "evidence": {
+        "tests": [
+          "client/src/lib/photonic-ledger-proof.test.ts",
+          "server/wls-build-launch.postgres.integration.test.ts"
+        ],
+        "untested": [
+          "signed-in page visual check",
+          "wls-verify.live acceptance (not signed by the live key)"
+        ]
+      }
+    }
+  ],
+  "stage4": {
+    "status": "step 1, scoped",
+    "startedOn": "2 December 2026",
+    "approvedBy": "founder, 2 December 2026 (start with Photonic Ledger demonstration blocks)",
+    "stage3Concluded": false,
+    "steps": [
+      {
+        "id": "photonic-ledger-history-check",
+        "format": "PHOTONIC-LEDGER-HISTORY/1",
+        "checkpointFormat": "PHOTONIC-LEDGER-CHECKPOINT/1",
+        "domain": "nexusos.photonic-ledger.demonstration/1",
+        "genesisSha256": "8e2457063ed3a6dac0d76d64e6562f691b609a877290b8fe9bddc98359c899d5",
+        "spec": "docs/photonic-ledger-history.md",
+        "exporter": "client/src/lib/photonic-ledger-history.ts",
+        "checker": "artifacts/wls-verifier/src/history-check.ts",
+        "checkerSeparation": "own canonical encoding and pinned genesis; imports no NexusOS code",
+        "consumers": [
+          "/photonic-ledger (Export history)",
+          "WLS Verifier Preview (Check history)",
+          "wls-verify.live (Check history, release 38c4b9cc1be4e7acb9ac745c86c6b21398fd81fac775668d8cd4c443f99f57cb)"
+        ],
+        "checkpointSigning": "disposable P-256 key per export; private key never stored or exported; not trusted by the verifier",
+        "rejects": [
+          "deletion",
+          "reordering",
+          "mutation",
+          "domain substitution",
+          "genesis substitution",
+          "truncation presented as complete",
+          "fork against a supplied checkpoint",
+          "edited or key-swapped checkpoint",
+          "unknown version",
+          "non-canonical encoding"
+        ],
+        "consistentForks": "two consistent same-genesis histories both pass; neither is automatically authoritative; the checker never chooses",
+        "notProven": [
+          "who may write history",
+          "finality or consensus",
+          "real time (device clock)",
+          "network acceptance",
+          "Bitcoin settlement"
+        ],
+        "undecided": [
+          "history writers",
+          "checkpoint witnesses",
+          "quorum",
+          "fork choice",
+          "finality"
+        ],
+        "money": false,
+        "serverRecord": false,
+        "liveIssuerKey": false,
+        "liveVerifierRelease": "published 3 December 2026: release 38c4b9cc1be4e7acb9ac745c86c6b21398fd81fac775668d8cd4c443f99f57cb serves wls-verify.live; live byte and header check passed; exported histories checked in headless Chromium, desktop Chrome and an Android phone",
+        "evidence": {
+          "vectors": "tests/fixtures/photonic-ledger-history-vectors.json",
+          "vectorCount": 29,
+          "passVectors": 6,
+          "failVectors": 23,
+          "pairs": 2,
+          "tests": [
+            "scripts/photonic-ledger-history.test.ts",
+            "client/src/components/photonic-ledger-history-export.test.tsx"
+          ],
+          "browserScript": "scripts/test-browser-photonic-ledger-history.mjs",
+          "testedBrowsers": [
+            "Chromium 155",
+            "Firefox 157",
+            "WebKit 27.2"
+          ],
+          "untested": [
+            "physical Android and iOS devices",
+            "older affordable phones",
+            "signed-in page visual check"
+          ],
+          "notClaimed": [
+            "independently maintained checker",
+            "independent review",
+            "finality",
+            "consensus"
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,83 @@
+/* Bound discovery to this app instead of scanning the whole workspace. */
+@import "tailwindcss" source("../");
+@source "../../../shared";
+@source "../../../lib";
+@import "tw-animate-css";
+@import "./components/ui/activity-feedback.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+
+  /* ── Dark-first theme — NexusOS is exclusively dark ───────────────── */
+  --color-background: hsl(222 47% 5%);
+  --color-foreground: hsl(210 40% 95%);
+
+  --color-card: hsl(222 47% 8%);
+  --color-card-foreground: hsl(210 40% 95%);
+
+  --color-popover: hsl(222 47% 8%);
+  --color-popover-foreground: hsl(210 40% 95%);
+
+  --color-primary: hsl(210 40% 95%);
+  --color-primary-foreground: hsl(222 47% 5%);
+
+  --color-secondary: hsl(217 33% 14%);
+  --color-secondary-foreground: hsl(210 40% 90%);
+
+  --color-muted: hsl(217 33% 14%);
+  --color-muted-foreground: hsl(215 20% 60%);
+
+  --color-accent: hsl(217 33% 14%);
+  --color-accent-foreground: hsl(210 40% 90%);
+
+  --color-destructive: hsl(0 72% 51%);
+  --color-destructive-foreground: hsl(0 0% 98%);
+
+  --color-border: hsl(217 33% 18%);
+  --color-input: hsl(217 33% 14%);
+  --color-ring: hsl(212 100% 47%);
+
+  --font-sans: "Inter", sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", "Source Code Pro", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  body {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+  }
+  pre {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* Mobile viewport guardrails: clip root horizontal overflow without breaking
+   position: sticky, and keep code blocks and wide tables scrolling inside cards. */
+@media (max-width: 640px) {
+  html,
+  body,
+  #root {
+    overflow-x: clip;
+    max-width: 100%;
+  }
+
+  table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}

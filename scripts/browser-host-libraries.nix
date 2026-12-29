@@ -1,5 +1,8 @@
 # Test-only libraries from the workspace's pinned Nix channel. These are passed
 # to downloaded browser children, never to PostgreSQL or application processes.
+# Evaluation may return unrealised outputs. The launcher checks paths only;
+# actual native page/media checks remain mandatory. Explicit setup, if wanted:
+#   nix-build scripts/browser-host-libraries-setup.nix --no-out-link
 with import <nixpkgs> {};
 {
   libraryPath = lib.makeLibraryPath [
@@ -16,4 +19,12 @@ with import <nixpkgs> {};
   ];
   eglVendor = "${mesa}/share/glvnd/egl_vendor.d/50_mesa.json";
   drivers = "${mesa}/lib/dri";
+  tlsModules = "${glib-networking}/lib/gio/modules";
+  # WebRTC needs GStreamer elements, not only their link-time libraries.
+  # Keep discovery and its scanner in this same pinned closure.
+  gstreamerPlugins = lib.makeSearchPath "lib/gstreamer-1.0" [
+    (lib.getLib gst_all_1.gstreamer) gst_all_1.gst-plugins-base gst_all_1.gst-plugins-good
+    gst_all_1.gst-plugins-bad gst_all_1.gst-libav (lib.getLib libnice)
+  ];
+  gstreamerScanner = "${lib.getLib gst_all_1.gstreamer}/libexec/gstreamer-1.0/gst-plugin-scanner";
 }

@@ -1,9 +1,64 @@
 # WNSP Language Transpiler — Specification v1.0
-**Status:** Ratified  
+**Status:** Ratified historical v1.0 specification; execution claims superseded by the current safety boundary below
+
 **Scope:** `server/lang-transpiler.ts` · `POST /api/dev/transpile` · `POST /api/ide/transpile`  
 **License:** AGPL-3.0 — NexusOS
 
 ---
+
+## Current execution boundary — 2026-11-02
+
+The generic converter is a **pattern-based encoding preview**, not a semantics-preserving compiler for the ten listed source languages. Its previous deploy-and-execute claims below are retained as historical specification text, not current capability claims.
+
+For inputs other than Python and JavaScript, both conversion APIs return `execution_mode: "encoding_preview"`, `executable: false`, explanatory diagnostics and source marked `// WLS-ENCODING-PREVIEW/1`. Python uses the real bounded WLS-PY/1 compiler. JavaScript now uses the real WLS-JS/1 compiler and native string-Map bridge, documented in [the JavaScript subset contract](wavelength-javascript-subset.md). The developer API returns `vm_instructions: null` rather than advertising contract deployment for any computation profile. The IDE distinguishes pure computation from previews. Generic contract execution rejects these profiles; rejected execution returns HTTP 400, not a successful execution record.
+
+Recognized historical converter headers (`// JAVASCRIPT → WLS`, and the corresponding other source-language headers) are also fenced, even without the new marker. This is a compatibility safeguard, not cryptographic source provenance: removing or rewriting a header does not prove source safety or authorize a payment.
+
+Generic `send`, `pay`, `transfer` or similar text—including text inside strings—does **not** generate a financial instruction. No destination or default amount is invented. Unknown contract instructions and direct logging-only `EXEC` bytecode are rejected instead of reporting execution success.
+
+The bounded **WLS-PY/1** Python translator/compiler/VM remains the supported Python computation path. Its bytecode cannot be run by a generic contract compiler. The native collection engines remain separate supported profiles. Ordinary comments or literal strings mentioning a profile name are not native bytecode. Learn's other-language mode remains a labelled, non-executable encoding walkthrough.
+
+### Real Python conversion and explicit execution
+
+Both authenticated conversion endpoints accept:
+
+```json
+{"source_language":"python","source_code":"print(1 + 2)","execute":true}
+```
+
+Python returns `execution_mode: "python_subset"`, `execution_profile: "WLS-PY/1"`,
+`executable: true`, real versioned `wavelength_script`, `opcode_count` and
+subset diagnostics. `executable` means **only in that dedicated pure engine**.
+It does not mean deployable, financially authorized or full-Python compatible.
+Python `manifest` and `spectral_address` are null: no contract address is invented.
+
+`execute` defaults to false, returning `execution: null`. Only explicit boolean
+true runs the program and returns e.g. `execution: {"output":["3"],"cycles":...}`.
+No globals, instruction trace or partial output are returned in execution errors.
+Unsupported syntax, runtime errors and documented resource limits return HTTP 400.
+JavaScript has the analogous explicit WLS-JS/1 execution path, including actual
+native Map calls. Requests to execute the other eight source languages return
+HTTP 400; their compile-only requests retain the non-executable preview contract.
+
+The existing authentication and rate limits are unchanged. Source input is limited
+to 20,000 characters. The engine retains 65,536-character bytecode/output bounds,
+2,048 instructions/cycles, and its existing expression, block and call-depth limits.
+`execution_limits` reports the input/bytecode/instruction/cycle limits for Python.
+No host Python, `eval`, network, storage, wallet operations or module installation
+are available to submitted Python. This does not replace the website's broader
+privacy or security review.
+
+In Spectral IDE → Import, Python now has separate **Compile Python → WLS** and
+**Run Python subset** controls. Printed output is actual computation. Loading
+bytecode into the contract editor is inspection-only; contract execution still
+rejects that profile.
+
+JavaScript in the same Import panel now exposes **Compile subset → WLS** and
+**Run JavaScript subset**. Python's compile action also uses the general
+**Compile subset → WLS** label. Learn's JavaScript tab remains a labelled
+encoding walkthrough; use the IDE/API for WLS-JS/1 execution.
+
+JavaScript arithmetic through the generic converter, Python computation through the older conversion API, and automatic source-language Map lowering remain **unsupported**. These safety changes do not implement those capabilities. Existing native source bytes, dependency release identities, locks and execution budgets are unchanged.
 
 ## 1. Purpose
 

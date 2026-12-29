@@ -4,9 +4,7 @@ const OWNER = 'nexusosdaily-code';
 const REPO = 'WNSP-P2P-Hub';
 
 const FILES_TO_CHECK = [
-  'client/src/pages/wavefield.tsx',
   'client/src/App.tsx',
-  'client/src/pages/nexus-v10.tsx',
   'docs/CHANGELOG.md',
   'replit.md'
 ];

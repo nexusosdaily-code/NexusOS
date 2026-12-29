@@ -24,11 +24,12 @@ function metadataOnlyClaim(number: number, indented = false) {
 }
 function remoteFixture(text = register) {
   const blobs: Record<string, any> = {};
-  const tree = [text, catalogue].map((source, i) => {
+  const paths = ["PRIOR_ART.md", "server/prior-art-campaign.ts", "package.json", "package-lock.json", "scripts/example.ts"];
+  const tree = [text, catalogue, "{}", '{"lockfileVersion":3,"packages":{"":{}}}', "export {};"].map((source, i) => {
     const bytes = Buffer.from(source);
     const sha = createHash("sha1").update(`blob ${bytes.length}\0`).update(bytes).digest("hex");
     blobs[`git/blobs/${sha}`] = { sha, size: bytes.length, encoding: "base64", content: bytes.toString("base64") };
-    return { path: ["PRIOR_ART.md", "server/prior-art-campaign.ts"][i], mode: "100644", type: "blob", sha };
+    return { path: paths[i], mode: "100644", type: "blob", sha };
   });
   const listing = { sha: treeSha, truncated: false, tree };
   return { listing, blobs, request: vi.fn(async (path: string) =>
@@ -136,10 +137,17 @@ describe("isolated pre-PR disclosure export", () => {
     await expect(beforeDisclosurePR(treeSha, remoteFixture(truncated).request, createPR))
       .rejects.toThrow(/full claims: expected 1–39/);
     expect(createPR).not.toHaveBeenCalled();
-    const result = await beforeDisclosurePR(treeSha, remoteFixture().request, createPR);
+    const result = await beforeDisclosurePR(treeSha, remoteFixture().request, createPR,
+      { baseTree: treeSha, paths: ["scripts/example.ts"] });
     expect(result.tree).toBe(treeSha);
     expect(result.claims).toBe(39);
     expect(createPR).toHaveBeenCalledTimes(1);
+  });
+
+  it("never permits a release callback without an explicit import selection", async () => {
+    const createPR = vi.fn();
+    await expect(beforeDisclosurePR(treeSha, remoteFixture().request, createPR)).rejects.toThrow(/Select/);
+    expect(createPR).not.toHaveBeenCalled();
   });
 
   it.each(["truncated", "wrong tree", "missing", "symlink", "corrupt", "unavailable"])(

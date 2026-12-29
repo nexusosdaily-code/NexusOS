@@ -1,10 +1,5 @@
 # 256 MiB transfer test with built-in ML-DSA-65 signing (2026-12-24)
 
-> **Test machine, not the live website.** The test results in this report came
-> from our test machines or GitHub's test runners, not from the live website or
-> users' devices. A failed or skipped test here is not a report that the live
-> site failed, and a pass does not prove how the live site behaves.
-
 Source: Replit workspace, not a fresh GitHub copy. Website not published.
 
 ## Change

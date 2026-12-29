@@ -1,0 +1,24 @@
+kind = "web"
+previewPath = "/wls-verifier/"
+title = "WLS Verifier"
+description = "A standalone local-first verifier for WavelengthScript builds and NexusOS file acknowledgements."
+version = "1.0.0"
+id = "artifacts/wls-verifier"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/wls-verifier/" ]
+localPort = 19549
+
+[services.development]
+run = "pnpm --filter @workspace/wls-verifier run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/wls-verifier", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/wls-verifier/dist/notice"
+
+[services.env]
+PORT = "19549"
+BASE_PATH = "/wls-verifier/"

@@ -1,0 +1,16 @@
+0 baseline                               spies 750 rebuilt 8% asks/file 139
+0 baseline                               spies 1500 rebuilt 0% asks/file 155
+1 spread copies to separate addresses    spies 750 rebuilt 100% asks/file 130
+1 spread copies to separate addresses    spies 1500 rebuilt 99% asks/file 217
+2 more pieces (any 6 of 20)              spies 750 rebuilt 86% asks/file 190
+2 more pieces (any 6 of 20)              spies 1500 rebuilt 59% asks/file 239
+3 blurred requests (ask the area)        spies 750 rebuilt 44% asks/file 115
+3 blurred requests (ask the area)        spies 1500 rebuilt 33% asks/file 121
+4 addresses fakes cannot choose          spies 750 rebuilt 100% asks/file 42
+4 addresses fakes cannot choose          spies 1500 rebuilt 100% asks/file 50
+5 retry through 3 different helpers      spies 750 rebuilt 46% asks/file 291
+5 retry through 3 different helpers      spies 1500 rebuilt 14% asks/file 381
+6 friends already hold 30% of pieces     spies 750 rebuilt 52% asks/file 83
+6 friends already hold 30% of pieces     spies 1500 rebuilt 28% asks/file 95
+7 spread + 20 pieces + blurred           spies 750 rebuilt 100% asks/file 161
+7 spread + 20 pieces + blurred           spies 1500 rebuilt 100% asks/file 231

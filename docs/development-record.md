@@ -10,7 +10,7 @@ The founder authorised the scoped WLS disclosure and roadmap on 27 November 2026
 
 ## Current financial boundary
 
-In this source version, NXT-only bundles, verified Blink BOLT11 payments and individually approved, funded sats staking operations have dedicated adapters. Other monetary actions and financial automation remain held. These prepared controls do not establish which code an older deployment is running. New sats stakes issue no WNUSD. Existing balances, disputed positions and old confirmations are not repaired or retrospectively certified.
+Address-public internal NXT/sats transfers, founding-rate conversions, exact founder-reviewed matured historical claims and optional original-ratio WNUSD lots and reversals use atomic ledger/receipt inclusion and owner-bound recovery. Reward reviews explicitly select funded-wallet transfer or exact new internal NXT issuance. Issuance checks positive wallet balances plus locks against the unchanged 21 billion NXT ceiling under the posting lock; this wallet-circulation measure is not an independent whole-ecosystem supply audit. NXT-only bundles and funded new staking also require separate prospective public-address receipts; old private receipts are not republished. Segregated prospective Bitcoin entitlements and public receipts exist for isolated verification without a live incoming-owner adapter. New external reservations remain closed; existing reserved Blink obligations retain their exact recovery profile. New reviewed stakes issue no WNUSD automatically; standalone issuance is a separate owner-confirmed operation. Mandatory WLS-authored financial execution and independent authentication/history remain pending. Unreviewed history, unsupported legacy writers and automatic repairs remain held. WNUSD has no guaranteed external USD settlement. Code readiness does not establish publication or approve a particular live adjustment. The unified source-pinned transaction register supplies the current cross-project coverage assessment.
 
 ## Development index
 
@@ -25,6 +25,16 @@ This consolidated index covers the major development areas and links their detai
 **Limits:** This is a verified IEEE-754 software representation running on conventional computers, not physical 2^-43 nm laser resolution or demonstrated photonic hardware. None of the spectral-gap layers are encryption ciphers; confidentiality and authentication remain 100% delegated to X-Wing (ML-KEM-768 + X25519), AES-256-GCM, ML-DSA-65, and SHA-256. Software-supplied (T, P, v, t) parameters do not prove physical location or environment without trusted hardware sensors. The Zenodo preprint is not externally peer-reviewed, and the six roadmap tracks are proposed directions rather than completed deliverables.
 
 **Evidence:** [docs/wls-spectral-gap-comparative-paper.md](../docs/wls-spectral-gap-comparative-paper.md) · [docs/wls-spectral-gap-v1-paper.md](../docs/wls-spectral-gap-v1-paper.md) · [docs/wls-spectral-gap-tuples-spec.md](../docs/wls-spectral-gap-tuples-spec.md) · [shared/wls-spectral-gap.ts](../shared/wls-spectral-gap.ts) · [shared/wls-spectral-gap-clean-verifier.ts](../shared/wls-spectral-gap-clean-verifier.ts) · [shared/wls-spectral-channel.ts](../shared/wls-spectral-channel.ts)
+
+### WLS Verifier hosted separately at wls-verify.live
+
+**Period:** 30 November – 1 December 2026. **Status:** Live as a disclosed same-account Replit Static mirror; not independently operated.
+
+**Improvement:** wls-verify.live no longer serves the NexusOS website. It serves only the reviewed WLS Verifier release archive. Current release, checked 24 December 2026: built from revision 1f22014f, SHA-256 7ef7df175fdefb1d574bd5f356a79190767b56d906e49b72d944292297b5a189; two builds were byte-identical and the hosted files matched it. That revision is not yet all on the public repository, so outside reviewers cannot yet rebuild this release. Earlier release (1 December 2026, history): revision 5f2a9a57, SHA-256 2dd6f96f45424423aa5db7a21edc1b81e7f7debafaada8e7a00312876d494a9b. The phone test below used an earlier release, not the current one. The release audit (check.mjs) confirms the hosted bytes, required headers and absence of cookies. On a Samsung phone with Wi-Fi and mobile data off, the open verifier page checked a real NexusOS contract-signature proof (ML-DSA-65 signature and integrity verified) and matched its block link to Explorer block #28. A mirror kit lets anyone host their own copy; the founder's direction is that the public, not a few individuals, should ultimately operate the verifier.
+
+**Limits:** This mirror is run from the NexusOS founder's Replit account and is not independent. Privacy takes priority over offline reload: Replit Static hosting sets no cookie but can only apply the strict page security policy to every file, so "Prepare offline" shows Unavailable and proofs verify offline only while the page stays open. Replit Autoscale made offline preparation work but every response carried a hosting-layer GAESA cookie that cannot be removed, and Reserved VM hosting runs on the same infrastructure, so both were rejected to keep the no-cookie promise. Full offline reload without a host cookie requires a Caddy mirror run outside Replit. The archive is not signed; its authenticity rests on independent reproduction. Verified proofs show what NexusOS signed with an operator-held key, not legal enforceability or independent consensus.
+
+**Evidence:** `docs/wls-verifier-mirrors.md` (workspace reference) · [docs/wls-verifier-independent-release.md](../docs/wls-verifier-independent-release.md)
 
 ### Native WavelengthScript builds and Explorer receipts
 
@@ -251,3 +261,9 @@ This consolidated index covers the major development areas and links their detai
 See the [release coverage review](release-coverage-20261119.md) for the public scope, evidence and limits. Historical counts in linked reports are not fresh clearance for this combined build.
 
 For the later pilot, see [NexusOS enhancements and the WLS Verifier](nexusos-wls-verifier-disclosure.md).
+
+## Unified transaction foundation
+
+New internal-finance, NXT-only bundle and reviewed funded-staking actions require atomic address-public receipts. Prospective Bitcoin entitlement segregation exists without a live incoming-owner adapter; new external reservations remain closed. Other discovered paths are paused or explicitly unreviewed, not verified.
+
+See [source-pinned coverage](transaction-coverage-register.md) and [the versioned integration contract](transaction-integration-contract.md). No whole-project WLS execution or independent financial authentication is claimed.

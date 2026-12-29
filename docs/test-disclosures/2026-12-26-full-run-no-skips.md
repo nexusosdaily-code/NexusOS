@@ -1,14 +1,5 @@
 # Full run with no skipped tests, and a channel sample fix (2026-12-26)
 
-> **Test machine, not the live website.** The test results in this report came
-> from our test machines or GitHub's test runners, not from the live website or
-> users' devices. A failed or skipped test here is not a report that the live
-> site failed, and a pass does not prove how the live site behaves.
->
-> **One item does affect the live website.** The channel sample fault described
-> under "Fix" was seen on wnsp.io on 27 December 2026 (wavelength channels above
-> 255). The fix is not published yet.
-
 Source: Replit workspace, and a fresh GitHub copy, reported separately.
 Website not published. The workspace also holds a maintenance fix that is not
 yet on the live site; its details are withheld until it is live.

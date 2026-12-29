@@ -1,0 +1,31 @@
+# Copy to `.replit` in a NEW, separate project that contains only this mirror kit.
+# Static deployment: no server process. Only site/ is published.
+# Headers reproduce the policy in the release's packaged Caddyfile.
+[deployment]
+deploymentTarget = "static"
+publicDir = "site"
+
+[[deployment.responseHeaders]]
+path = "/*"
+name = "Cache-Control"
+value = "no-cache"
+
+[[deployment.responseHeaders]]
+path = "/*"
+name = "Referrer-Policy"
+value = "no-referrer"
+
+[[deployment.responseHeaders]]
+path = "/*"
+name = "X-Content-Type-Options"
+value = "nosniff"
+
+# Replit Static publishing applied only a path = "/*" CSP rule in practice: separate "/" and
+# "/index.html" rules produced no CSP, and an "/offline-sw.js" override was ignored. The wildcard
+# therefore also gives offline-sw.js connect-src 'none', so "Prepare offline" cannot complete on a
+# fresh browser. Verification still works offline while the page stays open. Hosts that can scope
+# headers (the packaged Caddyfile via start.sh) do not have this limit.
+[[deployment.responseHeaders]]
+path = "/*"
+name = "Content-Security-Policy"
+value = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"

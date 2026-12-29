@@ -6,7 +6,7 @@
 **Date:** 17 December 2026  
 **Project:** NexusOS / WavelengthScript (`https://wnsp.io`)  
 **Related Preprints:** Zenodo DOI [10.5281/zenodo.25299578](https://doi.org/10.5281/zenodo.25299578) (`docs/wls-spectral-gap-comparative-paper.md`) & Follow-Up Zenodo DOI [10.5281/zenodo.25362862](https://doi.org/10.5281/zenodo.25362862) (`docs/wls-spectral-gap-followup-paper.md`)  
-**Governance & Evidence Alignment:** Consistent with `docs/RESEARCH_STATUS.md`, `docs/WAVELENGTHSCRIPT_POSITIONING.md`, `docs/p2p-file-exchange.md`, and **[`docs/prior-art-q51-engineering-bridge.md`](docs/prior-art-q51-engineering-bridge.md)** (21 reinstituted Q51 software-engineering prior arts).
+**Governance & Evidence Alignment:** Consistent with `docs/RESEARCH_STATUS.md`, `docs/WAVELENGTHSCRIPT_POSITIONING.md`, and `docs/p2p-file-exchange.md`.
 
 ---
 
@@ -101,12 +101,6 @@ Building transparently on the credited foundations above, our three-step enginee
 ### Step 4 — WLS-Native Spectral-Gap Self-Verifier (`WLS_SPECTRAL_GAP_SELF_VERIFIER/1`)
 - **Software modules:** `shared/wls-spectral-gap-self-verifier.ts`, `shared/wls-spectral-gap-runtime.ts`, `server/wls-spectral-gap-self-verifier.test.ts`.
 - **What we innovated:** Authored a canonical self-verifying program written natively in WavelengthScript (`WLS-CORE-GAP/1`) and executed under strict compile-time lane checking (`WLS_SPECTRAL_LANE_CHECK/1`). Directly inside WavelengthScript — with **zero** Python, Rust, WebAssembly, or other foreign-language runtimes or dependencies — the self-verifier validates 51-bit IEEE-754 grid packing across all 256 bin boundaries, all 7 transitions across the `512 nm` ULP exponent boundary (`e=8 → e=9`), all 38 Hilbert-tuple wavelengths, all 4 `WLSHT001` frame wavelengths, deterministic SHA-256 frame anchors and multi-frame Merkle roots, compile-time and runtime lane isolation, and fail-closed rejection of every negative off-grid, guard-band, out-of-range, and non-finite IEEE-754 vector in 100% agreement with the zero-import clean-room verifier.
-
----
-
-### Reinstituted Future Work — All 21 Previously Theoretical Prior Arts on `Q51`
-- **Public Engineering Bridge:** [`docs/prior-art-q51-engineering-bridge.md`](docs/prior-art-q51-engineering-bridge.md)
-- **What is disclosed:** With our deterministic `Q51` hypercube (`WLS-CORE-GAP/1`, `WLS_SPECTRAL_PHYSICS/1`, `WLS_SPECTRAL_LANE_CHECK/1`, `GF(2^41)` Reed-Solomon, and `WLS_KEY_TRANSPARENCY/1`) now built and verified, all 21 prior-art claims previously classified as theoretical-only (`#2, #3, #9, #11, #12, #14, #18, #26–#39`) have been cross-referenced into concrete, pure-WLS/TypeScript classical software algorithms (zero foreign languages, frozen assets untouched, and audited cryptography 100% intact).
 
 ---
 

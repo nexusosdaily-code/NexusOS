@@ -1,10 +1,5 @@
 # Python service replaced with WavelengthScript (2026-12-26)
 
-> **Test machine, not the live website.** The test results in this report came
-> from our test machines or GitHub's test runners, not from the live website or
-> users' devices. A failed or skipped test here is not a report that the live
-> site failed, and a pass does not prove how the live site behaves.
-
 Source: Replit workspace (base `09b13c15` plus uncommitted changes), not a fresh
 GitHub copy. Website not published. The source was added to GitHub afterwards (see the last
 section). The results below are from the workspace, not from this repository.
@@ -87,3 +82,5 @@ Fresh clone of `main` with the change applied, Node 22.23.4, `npm ci`.
 - Security triage check: passed.
 
 GitHub's own check results are on the pull request.
+
+- Merged: https://github.com/nexusosdaily-code/NexusOS/pull/83 (all three GitHub checks passed).

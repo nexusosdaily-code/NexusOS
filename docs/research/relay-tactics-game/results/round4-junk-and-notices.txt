@@ -1,0 +1,30 @@
+repair | check none              spies 5% budget 1000 rounds 0 0 0 0 0 0 0 0 0 0 posts/round 0
+repair | check none              spies 15% budget 1000 rounds 0 0 0 0 0 0 0 0 0 0 posts/round 0
+repair | check none              spies 30% budget 1000 rounds 0 0 0 0 0 0 0 0 0 0 posts/round 0
+repair | check file              spies 5% budget 1000 rounds 20 5 0 5 5 0 0 0 0 0 posts/round 4
+repair | check file              spies 15% budget 1000 rounds 0 0 0 0 0 0 0 0 0 0 posts/round 0
+repair | check file              spies 30% budget 1000 rounds 0 0 0 0 0 0 0 0 0 0 posts/round 0
+repair | check piece             spies 5% budget 1000 rounds 100 100 100 100 100 100 95 100 100 100 posts/round 26
+repair | check piece             spies 15% budget 1000 rounds 100 95 90 85 80 90 95 100 90 95 posts/round 52
+repair | check piece             spies 30% budget 1000 rounds 100 65 45 60 65 60 55 60 75 75 posts/round 54
+repair | piece + notices replace spies 5% budget 1000 rounds 100 0 0 0 0 0 0 0 0 0 posts/round 0
+repair | piece + notices replace spies 15% budget 1000 rounds 100 0 0 0 0 0 0 0 0 0 posts/round 2
+repair | piece + notices replace spies 30% budget 1000 rounds 100 0 0 0 0 0 0 0 0 0 posts/round 5
+repair | piece + notices keep    spies 5% budget 1000 rounds 100 100 100 100 95 100 100 100 100 100 posts/round 27
+repair | piece + notices keep    spies 15% budget 1000 rounds 100 95 95 90 95 95 100 90 85 80 posts/round 58
+repair | piece + notices keep    spies 30% budget 1000 rounds 100 65 65 75 65 50 50 60 55 70 posts/round 54
+move | check none                spies 5% budget 1000 rounds 0 0 0 0 0 0 0 0 0 0 posts/round 0
+move | check none                spies 15% budget 1000 rounds 0 0 0 0 0 0 0 0 0 0 posts/round 0
+move | check none                spies 30% budget 1000 rounds 0 0 0 0 0 0 0 0 0 0 posts/round 0
+move | check file                spies 5% budget 1000 rounds 20 10 5 5 5 0 0 5 0 0 posts/round 15
+move | check file                spies 15% budget 1000 rounds 0 0 0 0 0 0 0 0 0 0 posts/round 0
+move | check file                spies 30% budget 1000 rounds 0 0 0 0 0 0 0 0 0 0 posts/round 0
+move | check piece               spies 5% budget 1000 rounds 100 100 100 100 100 100 100 100 100 100 posts/round 300
+move | check piece               spies 15% budget 1000 rounds 100 100 100 100 100 100 100 100 100 100 posts/round 300
+move | check piece               spies 30% budget 1000 rounds 100 100 100 95 80 85 90 90 90 95 posts/round 278
+move | piece + notices replace   spies 5% budget 1000 rounds 100 0 0 0 0 0 0 0 0 0 posts/round 30
+move | piece + notices replace   spies 15% budget 1000 rounds 100 0 0 0 0 0 0 0 0 0 posts/round 30
+move | piece + notices replace   spies 30% budget 1000 rounds 100 0 0 0 0 0 0 0 0 0 posts/round 30
+move | piece + notices keep      spies 5% budget 1000 rounds 100 100 100 100 100 100 100 100 100 100 posts/round 300
+move | piece + notices keep      spies 15% budget 1000 rounds 100 100 100 100 100 100 100 100 100 100 posts/round 300
+move | piece + notices keep      spies 30% budget 1000 rounds 100 85 90 80 85 90 95 95 95 90 posts/round 272

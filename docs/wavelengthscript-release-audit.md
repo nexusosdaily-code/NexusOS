@@ -63,7 +63,8 @@ they do not inherit a standard-library API merely by resembling its source.
 - Source-only interpreter distributions must include the new
   `wls-library-inputs.ts` module and its
   `wls-library-sources.generated.ts` dependency alongside the existing local
-  dependencies, including `wls-library-compiler.ts`. Relocated-source fixtures
+  dependencies, including `wls-library-compiler.ts` and its compiler-only
+  `wls-binary-compiler.ts` dependency. Relocated-source fixtures
   were updated to exercise this.
   ESM/CommonJS bundles include these dependencies; they do not fetch them.
 - Compiler validation and its shared error/limit definitions are separated

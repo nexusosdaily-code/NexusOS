@@ -2,6 +2,28 @@
 
 This document provides a comprehensive overview of the NexusOS Advance Systems architecture, design decisions, and component interactions.
 
+## Current blockchain/explorer integration — 18 November 2026
+
+The explorer is a read-only projection of the existing block store, public
+contract metadata and owner-scoped monetary source readers. It introduces no
+public wallet/state fallback: legacy app history shares the safe execution
+projection, while contract state requires owner/session binding. It introduces no
+competing financial ledger, posting capability, provider submission, worker or
+startup repair. Repeatable-read read-only transactions, bounded queries and
+explicit projection keep inspection separate from financial authority.
+
+The versioned monetary segment binds blinded receipts and preceding monetary
+hashes. Public envelope/linkage checks do not validate private source evidence;
+owner reads reuse operation-specific validators. Provider settlement remains a
+separate claim. Legacy spectral records are not retroactively certified.
+Operator control of both code and database remains a trust limitation, not
+independently distributed consensus or proof of reserves.
+
+See the [current explorer architecture and API](blockchain-explorer.md),
+[development record](development-record.md) and
+[release audit](../client/public/explorer-audit.html). Earlier architectural
+models below are retained historical context, not claims of delivered hardware.
+
 ---
 
 ## Table of Contents

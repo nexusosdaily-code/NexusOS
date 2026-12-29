@@ -1,0 +1,22 @@
+kind = "web"
+previewPath = "/"
+title = "NexusOS"
+description = "The existing NexusOS website, including the WavelengthScript virtual machine, Nexus Explorer, and file-sharing workspace."
+version = "1.0.0"
+id = "artifacts/nexusos"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 21312
+
+[services.development]
+run = "pnpm --filter @workspace/nexusos run dev"
+
+[services.production.run]
+args = ["node", "artifacts/nexusos/site-ingress.mjs"]
+
+[services.env]
+PORT = "21312"
+BASE_PATH = "/"

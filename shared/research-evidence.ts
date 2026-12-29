@@ -8,6 +8,9 @@ export interface ResearchEvidence {
   limitation: string;
 }
 
+/** Acts that still have a page. The others stay in this record without one. */
+export const LIVE_ACT_ROUTES: ReadonlySet<string> = new Set(["/oscillating-quanta", "/resonance-cavity"]);
+
 export const RESEARCH_EVIDENCE: readonly ResearchEvidence[] = [
   { act: 1, route: "/oscillating-quanta", title: "Theory of Compression States",
     established: "E = hf and E/c² give photon energy and its mass equivalent; a photon has zero rest mass.",

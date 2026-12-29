@@ -1,0 +1,3 @@
+10 random 3 newest 100 expire 100 known 100 traitors 100 one-per-person 100
+100 random 0 newest 0 expire 5 known 100 traitors 0 one-per-person 100
+1000 random 0 newest 0 expire 0 known 100 traitors 0 one-per-person 100

@@ -1,6 +1,6 @@
 # NexusOS — Changelog
 
-> **Physics-based civilization OS** · First public disclosure: **2026-05-16** · License: **AGPL-3.0**
+> **WavelengthScript, encoding and blockchain software** · Historical disclosures retained · License: **AGPL-3.0**
 
 ## Quick Links
 
@@ -8,16 +8,51 @@
 |---|---|
 | **Live app** | [wnsp.io](https://wnsp.io) |
 | **Repository** | [github.com/nexusosdaily-code/NexusOS](https://github.com/nexusosdaily-code/NexusOS) |
-| **Prior art (39 claims)** | [PRIOR_ART.md](./PRIOR_ART.md) |
+| **Prior art register** | [PRIOR_ART.md](./PRIOR_ART.md) |
 | **Hardware spec** | [HARDWARE_SPEC.md](./HARDWARE_SPEC.md) · AGPL-3.0 · First disclosed 2026-05-16 |
 | **CE encoder (npm)** | `npm install nexusos-ce-encoder` |
 | **CE encoder (pip)** | `pip install git+https://github.com/nexusosdaily-code/NexusOS#subdirectory=packages/ce-encoder-py` |
 
-> **Physics prior art** — all 39 formal claims with exact dates and full text are in [`PRIOR_ART.md`](./PRIOR_ART.md).
+> The current numbered disclosures, original dates and wording are in [`PRIOR_ART.md`](./PRIOR_ART.md). Disclosure is not independent scientific validation or proof of hardware performance. Historical titles and claims below are archival context, not new release certification.
 
 ---
 
-## Latest Changes — October 2026
+## Current Source Changes — November 2026
+
+### [2026-11-18] Connected explorer and monetary verification
+
+- Connected the explorer to real bounded block, public commitment and public
+  execution/contract readers. Added stable identifier search and linked details.
+- Removed raw execution, private state/output, contract balance and global
+  financial-total projections from public explorer readers. Legacy chain readers
+  use the safe projection; unavailable legacy mempool inspection is not empty.
+- Closed equivalent legacy public-app history/state exposures. Public history
+  returns summary pages; private wallet/state inspection requires the owning
+  session and expected-owner header, with bounded reads and fail-closed refresh.
+- Separated public envelope linkage, owner-verified source evidence, internal
+  posting and independently checked provider settlement.
+- Integrated the dedicated NXT-only bundle, individually approved/funded sats
+  staking and verified Blink BOLT11 adapters. Other financial paths and automatic
+  financial workers remain held; new sats stakes issue no WNUSD.
+- Added the shared [development history](docs/development-record.md), website
+  evidence links and [explorer audit](client/public/explorer-audit.html).
+- Preserved historical records and prior receipt versions. No retrospective
+  confirmation, balance repair, production schema migration or live payment is
+  part of the explorer enhancement.
+
+Run-specific build/test outcomes belong to the dated audit, not this archival
+summary. Source preparation is not a remote GitHub update or website publication.
+
+### [2026-11-17] Protocol-to-WLS compatibility evidence
+
+- Added the documented unchanged-protocol WLS-PY/2 workflow through translation,
+  compilation and bounded browser-worker execution, reusing existing dependencies.
+- Preserved the distinction between programming-language compatibility,
+  human-script encoding and semantic human-language translation.
+- Recorded browser, CPython-comparison and release evidence with explicit limits
+  in [the protocol execution record](reports/wls-protocol-execution.md).
+
+## Earlier Changes — October 2026
 
 ### [2026-10-28] P2P, Wave Vault and live broadcasting
 

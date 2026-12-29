@@ -1,0 +1,16 @@
+0 baseline                               budget 200 rebuilt 64% asks/file 93
+0 baseline                               budget 600 rebuilt 64% asks/file 93
+1 spread copies to separate addresses    budget 200 rebuilt 100% asks/file 73
+1 spread copies to separate addresses    budget 600 rebuilt 100% asks/file 73
+2 more pieces (any 6 of 20)              budget 200 rebuilt 100% asks/file 95
+2 more pieces (any 6 of 20)              budget 600 rebuilt 100% asks/file 95
+3 blurred requests (ask the area)        budget 200 rebuilt 77% asks/file 97
+3 blurred requests (ask the area)        budget 600 rebuilt 77% asks/file 97
+4 addresses fakes cannot choose          budget 200 rebuilt 100% asks/file 39
+4 addresses fakes cannot choose          budget 600 rebuilt 100% asks/file 39
+5 retry through 3 different helpers      budget 200 rebuilt 86% asks/file 172
+5 retry through 3 different helpers      budget 600 rebuilt 86% asks/file 172
+6 friends already hold 30% of pieces     budget 200 rebuilt 89% asks/file 55
+6 friends already hold 30% of pieces     budget 600 rebuilt 89% asks/file 55
+7 spread + 20 pieces + blurred           budget 200 rebuilt 100% asks/file 113
+7 spread + 20 pieces + blurred           budget 600 rebuilt 100% asks/file 113

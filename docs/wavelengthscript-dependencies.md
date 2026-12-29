@@ -1,6 +1,31 @@
 # WavelengthScript dependency documentation
 
-**Documentation disclosure snapshot: 2 November 2026.**
+**Documentation disclosure snapshot: 17 November 2026.**
+
+## Protocol compatibility connection: WLS-PY/2
+
+The completed [protocol browser workflow](../reports/wls-protocol-execution.md)
+accepts unchanged protocol source, validates an identified WLS representation,
+and executes it in a browser worker with explicit entry, JSON arguments and
+permitted clock inputs. It reuses canonical `binary.sha256` from
+`@wls/binary-hashing` (`WLS-BINARY/1`). Retained WLS-PY/1, Map/Set, numerical
+and fixed-point contracts are not silently enlarged or replaced.
+
+Chromium, Firefox and WebKit runs and isolated CPython comparisons passed.
+The recorded production build passed 325 files / 12,726 tests, with four files
+and 54 tests explicitly skipped; TypeScript and production artifact checks passed.
+The evidence report lists the physical-device limits, advisory chunk warnings
+and existing scan findings (zero dependency vulnerabilities, five medium static
+findings and seven low privacy findings). This is not unrestricted Python,
+a protocol authored wholly in native WLS, self-hosting, human-language semantic
+translation or physical photonic execution.
+
+The [earlier dependency audit](../reports/wls-protocol-dependency-coverage.md)
+is preserved as a historical baseline, not a statement that the bridge is still
+missing. A one-off sanitized test command omitted Nix evaluator settings;
+no preview or production host configuration was removed, and the test did not
+establish why preview balances differ. These records do not assert a remote
+push, merge or publication.
 
 This workspace index can include additions beyond an earlier GitHub disclosure
 snapshot. Updating it locally does not itself update GitHub, establish passing

@@ -9,6 +9,7 @@ import react from "@vitejs/plugin-react";
 import { chromium, firefox, webkit } from "playwright-core";
 import { renamingPrograms, renamingCases } from "./collection-renaming-cases.mjs";
 import { checkCompleteWorkers } from "./collection-complete-worker-checks.mjs";
+import { createDependencyWorkerReport } from "./dependency-worker-report.mjs";
 import {
   assertIsolated, installGuards, checkNetworkControls, checkImportControls,
   checkNestedAssetHostControls, checkNestedLifecycleControls, runNestedLifecycleFault,
@@ -38,6 +39,9 @@ const engineArgs = args.filter(arg => arg !== faultArg && arg !== hangArg && arg
 const requested = serve ? [] : engineArgs.length ? engineArgs : Object.keys(engines);
 for (const name of requested) assert.ok(Object.hasOwn(engines, name), `Unknown browser: ${name}`);
 assert.equal(new Set(requested).size, requested.length, "Duplicate engines are not a matrix");
+const workerReport = completeOnly
+  ? createDependencyWorkerReport(process.env.WNSP_COMPLETE_WORKER_REPORT, requested)
+  : undefined;
 
 // Narrower than production: no network connections, blob workers, inline JS,
 // eval, external resources or service workers. React's real inline styles stay.
@@ -102,7 +106,11 @@ else {
     if (!lifecycleFault && !lifecycleOnly && !redirectsOnly) {
       await checkNestedAssetHostControls({ assets, nestedWorkerAssets, policy });
     }
-    for (const name of requested) await checkEngine(name);
+    for (const name of requested) {
+      workerReport?.start(name);
+      await checkEngine(name);
+      workerReport?.passed(name);
+    }
     assert.deepEqual(arrivals, [], "No HTTP or WebSocket traffic reached even the loopback sentinel");
     if (lifecycleOnly) console.log(`LIFECYCLE MATRIX ${requested.join(", ")}: startup/timeout/clone failure controls only; not isolation evidence`);
     else if (redirectsOnly) console.log(`REDIRECT MATRIX ${requested.join(", ")}: redirect controls only; not a complete renaming matrix`);
@@ -114,6 +122,7 @@ else {
     await Promise.all(closed);
     assert.equal(server.listening, false);
     assert.equal(sockets.size, 0);
+    workerReport?.hostClosed();
     if (lifecycleFault) console.log(`LIFECYCLE CLEANUP ${requested[0]} ${lifecycleFault}: fixture host closed`);
   }
 }
@@ -157,7 +166,9 @@ async function checkEngine(name) {
       const response = await page.goto(origin);
       assert.equal(response.headers()["content-security-policy"], policy, "Enforced document CSP");
       await page.waitForFunction(() => window.renamingPageEvalBlocked === true);
-      completeEvidence = await checkCompleteWorkers(page, workerLoads);
+      completeEvidence = await checkCompleteWorkers(page, workerLoads,
+        workerReport ? evidence => workerReport.progress(name, evidence) : undefined);
+      workerReport?.apiComplete(name);
       const selector = page.getByRole("combobox", { name: "Load map example" });
       const source = page.getByTestId("collection-source");
       const inputs = page.getByTestId("collection-inputs");
@@ -265,6 +276,7 @@ async function checkEngine(name) {
   } finally {
     await browser.close();
     assert.equal(browser.isConnected(), false);
+    workerReport?.browserClosed(name);
     if (lifecycleFault) console.log(`LIFECYCLE CLEANUP ${name} ${lifecycleFault}: browser closed`);
   }
   // Print success only after all assertions and resource teardown succeed.
