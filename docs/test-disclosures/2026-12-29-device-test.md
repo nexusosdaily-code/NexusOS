@@ -17,13 +17,20 @@ The live website was checked to be serving the lane-check code before testing. T
 | Private call | Passed for picture (phone on mobile data, iPad on Wi-Fi). The founder heard sound. Sound at the other end was not confirmed |
 | Private livestream | Passed for picture (tablet broadcasting, iPad watching). Sound was not confirmed |
 
-Wave Vault batches of 3, 7 and 8 files uploaded and saved. Not every file in those batches was opened.
+### Extra tests, beyond the five planned steps
+
+Both passed: a livestream with three users, and locking several files at once, then unlocking, downloading and opening them (several on the tablet, not every file).
+
+A private livestream with three users on three devices (Samsung tablet broadcasting, Samsung phone and iPad watching) passed for picture, showed a viewer count of 2, and was ended with End broadcast (confirmed in the live records). Sound was not confirmed.
+
+Wave Vault batches of 3, 7 and 8 files were locked, uploaded and saved.
 
 ### Open problems
 
 1. **Older locked files fail to open.** Downloads of 8 December version 1 files showed "Failed". The cause is not known. The error message has not been captured. The original files are still stored.
 2. **Status labels cannot be read.** Small labels on buttons show as solid shapes. The live stylesheet gives them a background in the same colour as their text. Not yet fixed.
-3. **Viewer timer.** The livestream timer on the watching device showed 0:00. Not investigated.
+3. **Viewer timer.** The livestream timer on watching devices showed 0:00 while the broadcaster's timer ran. Not investigated.
+4. **Rooms stay marked live.** When a broadcaster's connection drops without End broadcast being tapped, the room's record stays "live". Seen in two of today's private rooms, and older records show the same state. Not yet fixed. A record marked live does not by itself mean a camera is on.
 
 ### Not covered
 
