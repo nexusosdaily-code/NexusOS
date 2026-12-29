@@ -41,7 +41,7 @@ import {
 import { registerNativeMlDsa65Signer } from "@shared/wls-ml-dsa-native";
 import { wipeP2PPqSecrets } from "@shared/p2p-pq-framing";
 import { P2P_CONTENT_CHANNELS_VERSION, type P2PContentChannelMode } from "@shared/p2p-content-channels";
-import { P2P_ADAPTIVE_FEC_VERSION } from "@shared/p2p-adaptive-telemetry-core";
+import { P2P_ADAPTIVE_FEC_VERSION, P2P_LANE_HARDENING_VERSION } from "@shared/p2p-adaptive-telemetry-core";
 
 /** One device signing key, published as a v1 (ML-KEM-768) and a v2 (X-Wing) bundle. */
 type LocalPqIdentities = { v1: PqDeviceIdentity; v2: PqV2DeviceIdentity };
@@ -85,6 +85,8 @@ export function useP2PFiles() {
   const peerContentChannels = useRef(new Set<string>());
   /** Transfers whose sender advertised adaptive GF(2^41) Reed-Solomon FEC support. */
   const peerAdaptiveFec = useRef(new Set<string>());
+  /** Transfers whose other side also supports lane-bound stripes. */
+  const peerLaneHardening = useRef(new Set<string>());
   const localPqPrekeys = useRef(new Map<string, PqSessionPrekey | PqV2SessionPrekey>());
   const pendingNotes = useRef(new Map<string, { noteId: string; text: string }>());
   /** Latest short-lived TURN relay credentials from the signaling server, if a relay is configured. */
@@ -116,6 +118,7 @@ export function useP2PFiles() {
     peerPqBundlesV2.current.delete(id);
     peerContentChannels.current.delete(id);
     peerAdaptiveFec.current.delete(id);
+    peerLaneHardening.current.delete(id);
     pendingNotes.current.delete(id);
     const prekey = localPqPrekeys.current.get(id);
     if (prekey) {
@@ -197,6 +200,7 @@ export function useP2PFiles() {
       id, file, info: transfer.file, pq, noteOnly,
       ...(pq && contentChannels ? { contentChannels } : {}),
       ...(!noteOnly && adaptiveFec !== undefined ? { adaptiveFec } : {}),
+      ...(!noteOnly && adaptiveFec && peerLaneHardening.current.has(id) ? { laneHardening: true } : {}),
       ...(currentRelay ? { relayIceServers: currentRelay.iceServers } : {}),
       signal: signal => {
         try { transmit({ type: "signal", id, signal }); }
@@ -424,6 +428,7 @@ export function useP2PFiles() {
             }
             if (receiving && !noteOnly && message.adaptiveFec === P2P_ADAPTIVE_FEC_VERSION) {
               peerAdaptiveFec.current.add(message.id);
+              if (message.laneHardening === P2P_LANE_HARDENING_VERSION) peerLaneHardening.current.add(message.id);
             }
             all.current.set(message.id, transfer);
             if (retryFile) files.current.set(message.id, retryFile);
@@ -480,6 +485,7 @@ export function useP2PFiles() {
               const contentChannels: P2PContentChannelMode =
                 message.contentChannels === P2P_CONTENT_CHANNELS_VERSION ? "agreed" : "peer-unsupported";
               const adaptiveFec = !noteOnly && message.adaptiveFec === P2P_ADAPTIVE_FEC_VERSION;
+              if (adaptiveFec && message.laneHardening === P2P_LANE_HARDENING_VERSION) peerLaneHardening.current.add(message.id);
               const connection = connect(message.id, noteOnly ? undefined : file, pqConfig, noteOnly, contentChannels, adaptiveFec);
               if (queuedNote) {
                 pendingNotes.current.delete(message.id);
@@ -598,6 +604,7 @@ export function useP2PFiles() {
       downloads.current.clear(); peerPqBundles.current.clear(); localPqPrekeys.current.clear();
       peerContentChannels.current.clear();
       peerAdaptiveFec.current.clear();
+      peerLaneHardening.current.clear();
       pendingNotes.current.clear();
       pqIdentityPromise.current = null;
       setOffers([]); setTransfers([]); setConnected(false); setConnecting(false); setAddress(null); setPendingSendOffers(0);
@@ -658,6 +665,7 @@ export function useP2PFiles() {
         setPendingSendOffers(requests.current.size);
         try { transmit({ type: "offer", requestId, recipient: target, file: { name: file.name, size: file.size, type: file.type }, pqBundle, pqBundleV2,
           adaptiveFec: P2P_ADAPTIVE_FEC_VERSION,
+          laneHardening: P2P_LANE_HARDENING_VERSION,
           contentChannels: P2P_CONTENT_CHANNELS_VERSION }); }
         catch (cause) { settleOffer(requestId, cause instanceof Error ? cause : new Error("Could not send the offer.")); }
       });
@@ -760,6 +768,8 @@ export function useP2PFiles() {
         const contentChannels: P2PContentChannelMode =
           peerContentChannels.current.has(id) ? "agreed" : "peer-unsupported";
         const adaptiveFec = !noteOnly && peerAdaptiveFec.current.has(id);
+        const hardening = adaptiveFec && peerLaneHardening.current.has(id)
+          ? { laneHardening: P2P_LANE_HARDENING_VERSION } : {};
         if (peerBundle && peerBundleV2) {
           // Both devices published a version 2 key: accept on X-Wing (spec v2 §8).
           const local = await ensurePqIdentity();
@@ -767,7 +777,7 @@ export function useP2PFiles() {
           localPqPrekeys.current.set(id, localPrekey);
           connect(id, undefined, { localIdentity: local.v2, localPrekey, peerBundle: peerBundleV2 }, noteOnly, contentChannels, adaptiveFec);
           transmit({ type: "accept", id, pqBundleV2: toPqV2PublicBundle(local.v2), pqPrekeyV2: localPrekey.publicPrekey,
-            ...(adaptiveFec ? { adaptiveFec: P2P_ADAPTIVE_FEC_VERSION } : {}),
+            ...(adaptiveFec ? { adaptiveFec: P2P_ADAPTIVE_FEC_VERSION } : {}), ...hardening,
             contentChannels: P2P_CONTENT_CHANNELS_VERSION });
         } else if (peerBundle) {
           const local = await ensurePqIdentity();
@@ -775,11 +785,11 @@ export function useP2PFiles() {
           localPqPrekeys.current.set(id, localPrekey);
           connect(id, undefined, { localIdentity: local.v1, localPrekey, peerBundle }, noteOnly, contentChannels, adaptiveFec);
           transmit({ type: "accept", id, pqBundle: toPqPublicBundle(local.v1), pqPrekey: localPrekey.publicPrekey,
-            ...(adaptiveFec ? { adaptiveFec: P2P_ADAPTIVE_FEC_VERSION } : {}),
+            ...(adaptiveFec ? { adaptiveFec: P2P_ADAPTIVE_FEC_VERSION } : {}), ...hardening,
             contentChannels: P2P_CONTENT_CHANNELS_VERSION });
         } else {
           connect(id, undefined, undefined, false, undefined, adaptiveFec);
-          transmit({ type: "accept", id, ...(adaptiveFec ? { adaptiveFec: P2P_ADAPTIVE_FEC_VERSION } : {}) });
+          transmit({ type: "accept", id, ...(adaptiveFec ? { adaptiveFec: P2P_ADAPTIVE_FEC_VERSION } : {}), ...hardening });
         }
       } catch (cause) { fail(id, (cause as Error).message); setError((cause as Error).message); throw cause; }
     },

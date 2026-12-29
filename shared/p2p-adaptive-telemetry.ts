@@ -34,7 +34,9 @@ import {
   encodeReedSolomonFrame,
   encodeTwoModeBurstProtectedFrames,
 } from "./wls-spectral-resilience";
+import { LANE_CHECK_SYMBOLS, applyLanePattern, laneCheckParts } from "./wls-lane-hardening";
 import {
+  P2P_FEC_HARDENED_FRAME_VERSION,
   P2P_FEC_BYTES_PER_SYMBOL,
   P2P_FEC_FRAME_VERSION,
   P2P_FEC_HEADER_BYTES,
@@ -260,8 +262,10 @@ export function encodeP2PFecStripes(params: {
   readonly chunkIndex: number;
   readonly payload: Uint8Array;
   readonly paritySymbols: number;
+  /** Both peers negotiated lane hardening: lane-bound symbols plus whole-stripe checks. */
+  readonly hardened?: boolean;
 }): ArrayBuffer[] {
-  const { kind, chunkIndex, payload, paritySymbols } = params;
+  const { kind, chunkIndex, payload, paritySymbols, hardened = false } = params;
   if (kind !== 0 && kind !== 1) throw new Error("Invalid P2P FEC frame kind");
   if (!Number.isInteger(chunkIndex) || chunkIndex < 0 || chunkIndex > 0xffffffff) {
     throw new Error("Invalid P2P FEC chunk index");
@@ -283,7 +287,8 @@ export function encodeP2PFecStripes(params: {
     const stripeByteLength = slice.byteLength;
     const dataSymbols = Math.ceil(stripeByteLength / P2P_FEC_BYTES_PER_SYMBOL);
 
-    const dataView = new Float64Array(dataSymbols);
+    const checkSymbols = hardened ? LANE_CHECK_SYMBOLS : 0;
+    const dataView = new Float64Array(dataSymbols + checkSymbols);
     for (let sym = 0; sym < dataSymbols; sym++) {
       const off = sym * P2P_FEC_BYTES_PER_SYMBOL;
       const b0 = slice[off] ?? 0;
@@ -296,10 +301,18 @@ export function encodeP2PFecStripes(params: {
       dataView[sym] = packHubWavelengthFromParts(FEC_LANE, dLo, dHi);
     }
 
+    if (hardened) {
+      laneCheckParts(FEC_LANE, `fec|${kind}|${chunkIndex}|${stripeIndex}|${stripeCount}`, slice)
+        .forEach(([lo, hi], i) => { dataView[dataSymbols + i] = packHubWavelengthFromParts(FEC_LANE, lo, hi); });
+    }
+
     const laneFrame = fromFloat64Array(FEC_LANE, dataView);
     const protectedRs = encodeReedSolomonFrame(laneFrame, paritySymbols);
     const protectedWavelengths = protectedRs.frame.wavelengths;
-    const totalSymbols = dataSymbols + paritySymbols;
+    const totalSymbols = dataSymbols + checkSymbols + paritySymbols;
+    // The frame's own array may be shared; bind a private copy to the lane.
+    const wire = hardened ? Float64Array.from(protectedWavelengths) : protectedWavelengths;
+    if (hardened) applyLanePattern(FEC_LANE, wire as Float64Array);
 
     const buf = new ArrayBuffer(P2P_FEC_HEADER_BYTES + totalSymbols * Float64Array.BYTES_PER_ELEMENT);
     const headerBytes = new Uint8Array(buf, 0, 8);
@@ -307,7 +320,7 @@ export function encodeP2PFecStripes(params: {
     headerBytes[1] = 0x4c; // 'L'
     headerBytes[2] = 0x53; // 'S'
     headerBytes[3] = 0x46; // 'F'
-    headerBytes[4] = P2P_FEC_FRAME_VERSION;
+    headerBytes[4] = hardened ? P2P_FEC_HARDENED_FRAME_VERSION : P2P_FEC_FRAME_VERSION;
     headerBytes[5] = kind;
     headerBytes[6] = FEC_LANE;
     headerBytes[7] = paritySymbols;
@@ -321,10 +334,10 @@ export function encodeP2PFecStripes(params: {
     dv.setUint16(22, 0, true);
 
     if (IS_LITTLE_ENDIAN) {
-      new Float64Array(buf, P2P_FEC_HEADER_BYTES, totalSymbols).set(protectedWavelengths);
+      new Float64Array(buf, P2P_FEC_HEADER_BYTES, totalSymbols).set(wire);
     } else {
       for (let i = 0; i < totalSymbols; i++) {
-        dv.setFloat64(P2P_FEC_HEADER_BYTES + i * 8, protectedWavelengths[i], true);
+        dv.setFloat64(P2P_FEC_HEADER_BYTES + i * 8, wire[i], true);
       }
     }
     out.push(buf);
@@ -337,7 +350,11 @@ export function encodeP2PFecStripes(params: {
  * error/erasure recovery and per-wavelength Hamming(47,41) recovery. Fails closed if
  * header bounds are violated or combined errors + erasures exceed `2*e + s <= parityCount`.
  */
-export function decodeP2PFecStripe(frame: ArrayBuffer): DecodedP2PFecStripe {
+export function decodeP2PFecStripe(
+  frame: ArrayBuffer,
+  options: { readonly hardened?: boolean } = {},
+): DecodedP2PFecStripe {
+  const hardened = options.hardened === true;
   if (!(frame instanceof ArrayBuffer) || frame.byteLength < P2P_FEC_HEADER_BYTES) {
     throw new Error("Malformed P2P FEC stripe: truncated header");
   }
@@ -345,7 +362,8 @@ export function decodeP2PFecStripe(frame: ArrayBuffer): DecodedP2PFecStripe {
   if (header[0] !== 0x57 || header[1] !== 0x4c || header[2] !== 0x53 || header[3] !== 0x46) {
     throw new Error("Malformed P2P FEC stripe: invalid magic");
   }
-  if (header[4] !== P2P_FEC_FRAME_VERSION) {
+  // Exactly the negotiated version: a hardened session never accepts an unbound stripe.
+  if (header[4] !== (hardened ? P2P_FEC_HARDENED_FRAME_VERSION : P2P_FEC_FRAME_VERSION)) {
     throw new Error(`Unsupported P2P FEC stripe version: ${header[4]}`);
   }
   const kind = header[5];
@@ -383,7 +401,8 @@ export function decodeP2PFecStripe(frame: ArrayBuffer): DecodedP2PFecStripe {
     throw new Error("Malformed P2P FEC stripe: symbol count mismatch");
   }
 
-  const totalSymbols = dataSymbols + parityCount;
+  const protectedSymbols = dataSymbols + (hardened ? LANE_CHECK_SYMBOLS : 0);
+  const totalSymbols = protectedSymbols + parityCount;
   const expectedBytes = P2P_FEC_HEADER_BYTES + totalSymbols * Float64Array.BYTES_PER_ELEMENT;
   if (frame.byteLength !== expectedBytes) {
     throw new Error("Malformed P2P FEC stripe: unexpected buffer length");
@@ -399,9 +418,16 @@ export function decodeP2PFecStripe(frame: ArrayBuffer): DecodedP2PFecStripe {
     }
   }
 
+  let unboundBitRepairs = 0;
+  if (hardened) {
+    // Never rewrite the caller's buffer.
+    wavelengths = Float64Array.from(wavelengths);
+    unboundBitRepairs = applyLanePattern(FEC_LANE, wavelengths);
+  }
+
   const recovery = decodeReedSolomonFrame({
     laneId: FEC_LANE,
-    dataLength: dataSymbols,
+    dataLength: protectedSymbols,
     parityCount,
     wavelengths,
   });
@@ -420,6 +446,16 @@ export function decodeP2PFecStripe(frame: ArrayBuffer): DecodedP2PFecStripe {
     if (off + 4 < stripeByteLength) bytes[off + 4] = dHi & 0xff;
   }
 
+  if (hardened) {
+    const expected = laneCheckParts(FEC_LANE, `fec|${kind}|${chunkIndex}|${stripeIndex}|${stripeCount}`, bytes);
+    expected.forEach(([lo, hi], i) => {
+      decodeHubWavelengthInto(recoveredWavelengths[dataSymbols + i], FEC_UNPACK_SCRATCH, 0);
+      if (FEC_UNPACK_SCRATCH[1] !== lo || FEC_UNPACK_SCRATCH[2] !== hi) {
+        throw new Error("P2P FEC stripe failed its lane check");
+      }
+    });
+  }
+
   return Object.freeze({
     kind,
     chunkIndex,
@@ -429,7 +465,7 @@ export function decodeP2PFecStripe(frame: ArrayBuffer): DecodedP2PFecStripe {
     bytes,
     correctedSymbolErrors: recovery.correctedSymbolErrors,
     correctedErasures: recovery.correctedErasures,
-    hammingCorrectedBits: recovery.hammingCorrectedBits,
+    hammingCorrectedBits: recovery.hammingCorrectedBits + unboundBitRepairs,
   });
 }
 

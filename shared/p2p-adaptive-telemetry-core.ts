@@ -24,6 +24,10 @@ export const P2P_BLIND_RELAY_CODING_VERSION = 1 as const;
 export const P2P_HERALD_DEFAULT_TIMEOUT_MS = 5_000;
 /** Wire header version for `WLSF` binary GF(2^41) Reed-Solomon stripe frames. */
 export const P2P_FEC_FRAME_VERSION = 1 as const;
+/** Stripe version used when both peers advertise `laneHardening: 1` (see wls-lane-hardening). */
+export const P2P_FEC_HARDENED_FRAME_VERSION = 2 as const;
+/** Value both peers advertise in signaling beside `adaptiveFec`. */
+export const P2P_LANE_HARDENING_VERSION = 1 as const;
 /** 24-byte 8-byte-aligned header so the trailing Float64Array wavelengths are naturally aligned. */
 export const P2P_FEC_HEADER_BYTES = 24;
 /** Maximum payload bytes per RS stripe (4096 B -> 820 GF(2^41) symbols + <=16 parity = 836 <= 2048). */

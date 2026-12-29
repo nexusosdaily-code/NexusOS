@@ -30,6 +30,8 @@ const offerSchema = z.object({
   contentChannels: z.literal(1).optional(),
   /** Optional adaptive GF(2^41) Reed-Solomon FEC support; defaults to off when absent. */
   adaptiveFec: z.literal(1).optional(),
+  /** Optional lane-bound FEC stripes; meaningful only beside adaptiveFec. */
+  laneHardening: z.literal(1).optional(),
   /** Optional Phase 6 Q51 heralded session commit (#28); defaults to off when absent. */
   heraldCommit: z.literal(1).optional(),
   /** Optional Phase 6 blind XOR relay network coding over GF(2^41) (#31); defaults to off when absent. */
@@ -44,6 +46,7 @@ const routedSchema = z.object({
   pqPrekeyV2: pqPrekeyV2Schema.optional(),
   contentChannels: z.literal(1).optional(),
   adaptiveFec: z.literal(1).optional(),
+  laneHardening: z.literal(1).optional(),
   heraldCommit: z.literal(1).optional(),
   blindRelayCoding: z.literal(1).optional(),
   signal: z.union([
@@ -91,6 +94,8 @@ type Transfer = {
   contentChannels?: 1;
   /** The sender advertised adaptive GF(2^41) RS FEC support; relayed unchanged to the recipient. */
   adaptiveFec?: 1;
+  /** The sender advertised lane-bound stripes; relayed unchanged to the recipient. */
+  laneHardening?: 1;
   /** The sender advertised Q51 heralded session commit (#28); relayed unchanged to the recipient. */
   heraldCommit?: 1;
   /** The sender advertised blind XOR relay network coding (#31); relayed unchanged to the recipient. */
@@ -269,6 +274,7 @@ export function registerP2PFileChannel(server: Server, sessions: SessionSockets,
                 ...(input.pqBundle && input.pqBundleV2 ? { pqBundleV2: input.pqBundleV2 } : {}),
                 ...(input.pqBundle && input.contentChannels === 1 ? { contentChannels: 1 as const } : {}),
                 ...(input.adaptiveFec === 1 && !isP2PNoteOnlyInfo(input.file) ? { adaptiveFec: 1 as const } : {}),
+                ...(input.adaptiveFec === 1 && input.laneHardening === 1 && !isP2PNoteOnlyInfo(input.file) ? { laneHardening: 1 as const } : {}),
                 ...(input.heraldCommit === 1 && !isP2PNoteOnlyInfo(input.file) ? { heraldCommit: 1 as const } : {}),
                 ...(input.blindRelayCoding === 1 && !isP2PNoteOnlyInfo(input.file) ? { blindRelayCoding: 1 as const } : {}),
                 broadcast: input.recipient === null, file: input.file, expires: Date.now() + P2P_OFFER_MS,
@@ -281,6 +287,7 @@ export function registerP2PFileChannel(server: Server, sessions: SessionSockets,
                 ...(transfer.pqBundleV2 ? { pqBundleV2: transfer.pqBundleV2 } : {}),
                 ...(transfer.contentChannels ? { contentChannels: transfer.contentChannels } : {}),
                 ...(transfer.adaptiveFec ? { adaptiveFec: transfer.adaptiveFec } : {}),
+                ...(transfer.laneHardening ? { laneHardening: transfer.laneHardening } : {}),
                 ...(transfer.heraldCommit ? { heraldCommit: transfer.heraldCommit } : {}),
                 ...(transfer.blindRelayCoding ? { blindRelayCoding: transfer.blindRelayCoding } : {}),
               });
@@ -328,6 +335,7 @@ export function registerP2PFileChannel(server: Server, sessions: SessionSockets,
               ...(acceptV2 ? { pqBundleV2: input.pqBundleV2, pqPrekeyV2: input.pqPrekeyV2 } : {}),
               ...((acceptV1 || acceptV2) && input.contentChannels === 1 ? { contentChannels: 1 } : {}),
               ...(transfer.adaptiveFec === 1 && input.adaptiveFec === 1 ? { adaptiveFec: 1 } : {}),
+              ...(transfer.laneHardening === 1 && input.laneHardening === 1 && input.adaptiveFec === 1 ? { laneHardening: 1 } : {}),
               ...(transfer.heraldCommit === 1 && input.heraldCommit === 1 ? { heraldCommit: 1 } : {}),
               ...(transfer.blindRelayCoding === 1 && input.blindRelayCoding === 1 ? { blindRelayCoding: 1 } : {}),
             });
@@ -431,6 +439,7 @@ export function registerP2PFileChannel(server: Server, sessions: SessionSockets,
         ...(next.pqBundleV2 ? { pqBundleV2: next.pqBundleV2 } : {}),
         ...(next.contentChannels ? { contentChannels: next.contentChannels } : {}),
         ...(next.adaptiveFec ? { adaptiveFec: next.adaptiveFec } : {}),
+        ...(next.laneHardening ? { laneHardening: next.laneHardening } : {}),
         ...(next.heraldCommit ? { heraldCommit: next.heraldCommit } : {}),
         ...(next.blindRelayCoding ? { blindRelayCoding: next.blindRelayCoding } : {}) });
       send(next.sender, { type: "offered", id: next.id, file: next.file, peer: next.recipient.address, broadcast: next.broadcast, retry });
