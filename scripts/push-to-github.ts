@@ -70,17 +70,9 @@ async function main() {
       content: await readFileContent('replit.md')
     },
     {
-      path: 'client/src/pages/wavefield.tsx',
-      content: await readFileContent('client/src/pages/wavefield.tsx')
-    },
-    {
       path: 'client/src/App.tsx',
       content: await readFileContent('client/src/App.tsx')
     },
-    {
-      path: 'client/src/pages/nexus-v10.tsx',
-      content: await readFileContent('client/src/pages/nexus-v10.tsx')
-    }
   ];
 
   console.log(`📦 Committing ${filesToCommit.length} files...\n`);

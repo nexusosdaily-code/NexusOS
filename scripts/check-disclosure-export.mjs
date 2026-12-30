@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
+import { checkGitHubExportImports } from "./check-export-imports.mjs";
 
 export const disclosurePaths = ["PRIOR_ART.md", "server/prior-art-campaign.ts"];
 const shaPattern = /^[a-f0-9]{40}$/;
@@ -103,6 +104,7 @@ export async function checkGitHubDisclosureTree(tree, request) {
     // Git's SHA-1 blob object ID includes this header. This is protocol identity,
     // not a password hash or an authenticity/signature guarantee. SHA-256 is
     // not interchangeable with the 40-character IDs returned by this API.
+    // nosemgrep: javascript.node-stdlib.cryptography.crypto-weak-algorithm.crypto-weak-algorithm
     const hash = createHash("sha1").update(`blob ${bytes.length}\0`).update(bytes).digest("hex");
     if (hash !== entry.sha || bytes.length !== blob.size) throw new Error(`Blob hash/size mismatch: ${path}`);
     blobs[path] = hash;
@@ -112,9 +114,10 @@ export async function checkGitHubDisclosureTree(tree, request) {
 }
 
 // Only this continuation may create a release PR, using this exact checked tree.
-export async function beforeDisclosurePR(tree, request, createPR) {
+export async function beforeDisclosurePR(tree, request, createPR, importSelection) {
   const evidence = await checkGitHubDisclosureTree(tree, request);
-  return createPR(evidence);
+  const imports = await checkGitHubExportImports(tree, request, importSelection);
+  return createPR({ ...evidence, imports });
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

@@ -10,13 +10,32 @@
 > participants confirmed audio; the agent's visual review was a separate method,
 > not a reason to classify the passed audio tests as incomplete.
 
+## Mobile broadcast ending controls — 2026-10-29
+
+The broadcaster now has a labelled End broadcast header action (Cancel broadcast
+before capture starts), plus a labelled footer end action. Viewers see Leave.
+The header wraps on small screens rather than relying on an unlabeled close
+icon or lower controls that can be obscured by floating website widgets.
+Signaling send is guarded so a closing socket cannot prevent local capture
+cleanup; the page still makes the authenticated HTTP end/leave request. Failed
+HTTP confirmation produces a warning rather than silent success.
+
+Six isolated native Chromium cases passed: owner end at 390×844 and 360×640,
+viewer leave/rejoin, and existing owner end/disconnect/unmount cleanup cases.
+The two mobile end cases compile the actual app stylesheet and source utilities,
+check an on-screen touch target at least 44px tall, verify room status ended,
+reject rejoin and observe stopped remote frames. The other media cases retain
+their minimal fixture styling. TypeScript checks passed. This is not a new
+physical iPhone/Samsung test. The normal anonymous preview shows authentication,
+not the signed-in controls.
+
 # Isolated live-video browser verification
 
 ## Reproduce
 
 Run `npm run test:browser-live-video` with the existing dependencies and
 `/repl/tools/bin/chromium` available. The dedicated Vitest configuration runs
-20 browser checks; ordinary test runs leave this opt-in suite skipped.
+the browser checks; ordinary test runs leave this opt-in suite skipped.
 There is no need to run the application, sign in, install credentials, connect
 to PostgreSQL, or enable payments.
 
@@ -41,7 +60,88 @@ the separate commerce integration suite; this is not another database test.
 Public discovery here tests the page/HTTP contract over synthetic storage,
 not the SQL filtering implementation.
 
+### Native WebKit: private-call sound recovery
+
+Run `npm run test:browser-live-video:webkit` with the matching Playwright WebKit
+installed (`node_modules/.bin/node node_modules/playwright-core/cli.js install webkit`).
+For Replit's native media dependencies, see the
+[WebKit host setup](../scripts/test-browser-shared-session.md#replitnix-prerequisites).
+This is a separate, required-if-selected run: an unavailable engine fails it.
+On process-limited hosts, run it separately from the Chromium media suite.
+
+The two Linux WPE WebKit cases use the real broadcast, invitation, join,
+sound, resume, and leave controls. Two browser processes and a separate audience
+context use synthetic camera/microphone inputs, native peer connections with no
+external ICE servers, and the browser's normal autoplay policy. Both call
+participants must receive remote audio RTP and decode video. The viewing
+participant's broadcast keeps playing while locally muted; the separate
+audience player stays unmuted. After a native pause, **Resume call playback**
+must advance the same call receiver. **Leave private call** must restore either
+the original enabled sound or the original muted preference without another
+playback gesture or a new broadcast connection.
+
+Both cases passed in headless Linux WPE WebKit. This verifies native media
+delivery and player state, not audible speaker or headset output, Safari.app,
+or physical iPhone/iPad behavior. The
+[physical call results](live-private-call-field-tests.md) are separate evidence.
+
 ## Observed passing checks
+
+### Private two-way calls
+
+Open a private broadcast as its owner, start it, and have an invited account
+select **Watch live**. The owner can select **Invite [username] to private
+call** from the private-call section. Both participants must select **Join with
+camera and microphone**; neither loading the page nor receiving an invitation
+starts recipient capture. Declining keeps the guest watching without capture.
+Public broadcasts do not offer this feature.
+
+The call owns a separate peer connection. Its SDP/ICE goes only to the exact
+two consenting sockets, not other viewers or other tabs of those accounts.
+Only one call can occupy a private room at once. Unanswered invitations expire
+after two minutes. The host reuses its existing camera through independent
+cloned tracks where possible, avoiding a second host capture request. Call
+mute/camera-off and call termination do not mute or stop the broadcast source.
+Screen-only hosts request camera and microphone explicitly when joining.
+
+The broadcast continues independently. Guest return tracks are not added to
+the broadcast stream, audience connections or recorder. This is a digital
+media boundary, **not acoustic isolation**: headphones are recommended because
+an open broadcast microphone can pick up call sound from speakers.
+
+Call video starts muted under normal browser autoplay restrictions. Each
+participant can select **Enable call sound**, **Mute microphone**, **Turn camera
+off**, and **Switch call camera**. An unavailable rear camera produces an
+error, not a claimed successful switch. End the call before switching the
+broadcast camera; this prevents an independent broadcast switch from
+interrupting the call's shared camera source.
+
+**Leave private call** and **End private call** terminate the call on both ends
+but leave the broadcast live. **End broadcast** also terminates the call.
+Guest ACL removal, session/account revocation, socket loss and component
+unmount stop the corresponding call and its owned tracks. An HTTP broadcast
+end from another owner tab also ends the private call. A pending native capture
+result arriving after decline is stopped, never attached to a new call.
+
+The browser suite verifies decoded incoming video, presented frames and decoded
+audio samples in both independent Chromium processes, then gesture-enabled
+playback. It also verifies watch-only/decline, native permission denial followed
+by an explicit retry, independent host mute state, audience isolation,
+termination paths, and 360/390px layouts using the actual compiled stylesheet.
+Camera-switch success uses a native canvas stream at the capture boundary and
+requires red replacement frames at the other end, unchanged microphone identity,
+and no new peer connection; it is not a physical rear-camera test.
+The server socket suite additionally attempts forged signaling, stale call IDs
+and same-account tab participation. Both fixtures retain the actual first-party
+Permissions-Policy. No funded application workers or financial endpoints run.
+
+**This does not verify two-way calling on physical phones.** Prior physical
+one-way broadcast results do not establish two-way calling, front/rear switching,
+audible call quality, Safari/Android interoperability or all carrier networks.
+The new call path still has no TURN relay fallback. Native Chromium capture and
+RTP tests are not a claim of physical device or universal network compatibility.
+
+### Broadcast regression checks
 
 - Public and private channels created through the actual HTTP creation handler
   begin pending and cannot be joined or discovered. The owner URL flow captures
@@ -187,6 +287,38 @@ No relay was provisioned, no codec was forced in application code, and no
 server session/invitation authorisation rule was relaxed.
 
 ## Related regression checks
+
+### Explicit receiver recovery and later physical report — 29 October 2026
+
+The founder reported Samsung Chrome → iPhone Chrome live-broadcast success and
+a subsequent iPhone Chrome → Samsung Chrome failure. The failed receiver's
+screen showed stable answered SDP, 16 accepted remote candidates, no selected
+ICE pair, DTLS new and zero received video frames/bytes. This establishes an
+unconnected transport, not a codec diagnosis or proof that a relay alone fixes
+it. Earlier successful physical tests are not withdrawn. The private-call
+screens show invitation/device-access stages, not proof both people joined.
+
+Added a viewer-only **Retry broadcast connection** action, distinct from
+**Play video**. It closes the old receiver transport, clears pending ICE and
+media state, resets muted playback, and opens the normal authenticated socket
+to obtain a fresh offer. It is not an automatic retry loop after revocation.
+Stale socket closures cannot end the replacement; the current socket's closure
+still terminates media. Pending private invitations close, active private calls
+must be left first, and the host broadcast is not ended. Both participants must
+explicitly join a private call; device listing does not join it.
+
+A native-browser regression initially exposed a late `playing` event masking
+a failed transport. Playback now cannot mark a disconnected/closed peer live.
+The test uses explicit transport-failure injection, then two independent
+Chromium processes: the new peer decodes fresh frames without viewer capture,
+the host remains live, and a later reconnect is denied after invitation access
+is removed. This is recovery-path verification, not a physical phone retest
+or a simulation of the reported networks.
+
+Verification: 32 focused client tests, this one native-browser regression and
+TypeScript passed. No relay, provider credentials, camera auto-activation or
+weakened access checks were introduced. This does not complete the separate
+operator-inaccessible privacy work.
 
 - `npm run check:types`
 - `npm run test:client -- client/src/components/video-stream-revocation.test.tsx client/src/components/video-stream-negotiation.test.tsx client/src/lib/live-media-diagnostics.test.ts client/src/components/p2p-market-safety.test.tsx`

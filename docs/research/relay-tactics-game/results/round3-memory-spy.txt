@@ -1,0 +1,30 @@
+copies together                  spies 5% budget 200 rounds 70 20 30 0 10 5 0 0 5 0 posts/round 0
+copies together                  spies 5% budget 1000 rounds 70 20 30 0 10 5 0 0 5 0 posts/round 0
+copies together                  spies 15% budget 200 rounds 10 0 0 0 0 0 0 5 0 0 posts/round 0
+copies together                  spies 15% budget 1000 rounds 10 0 0 0 0 0 0 5 0 0 posts/round 0
+copies together                  spies 30% budget 200 rounds 0 5 0 0 0 0 0 5 0 0 posts/round 0
+copies together                  spies 30% budget 1000 rounds 0 5 0 0 0 0 0 5 0 0 posts/round 0
+separate addresses               spies 5% budget 200 rounds 100 100 100 100 100 95 100 100 90 90 posts/round 0
+separate addresses               spies 5% budget 1000 rounds 100 100 100 100 100 95 90 85 90 80 posts/round 0
+separate addresses               spies 15% budget 200 rounds 100 100 95 95 95 95 90 95 90 90 posts/round 0
+separate addresses               spies 15% budget 1000 rounds 100 100 75 60 50 55 40 55 45 50 posts/round 0
+separate addresses               spies 30% budget 200 rounds 100 75 80 65 70 90 65 80 70 85 posts/round 0
+separate addresses               spies 30% budget 1000 rounds 100 45 50 35 45 10 20 15 50 30 posts/round 0
+separate + repair missing        spies 5% budget 200 rounds 100 100 100 100 100 100 100 100 100 100 posts/round 23
+separate + repair missing        spies 5% budget 1000 rounds 100 100 100 100 100 100 95 100 100 100 posts/round 26
+separate + repair missing        spies 15% budget 200 rounds 100 100 95 95 100 100 100 100 100 95 posts/round 39
+separate + repair missing        spies 15% budget 1000 rounds 100 95 90 85 80 90 95 100 90 95 posts/round 52
+separate + repair missing        spies 30% budget 200 rounds 100 95 100 95 90 90 100 95 85 95 posts/round 52
+separate + repair missing        spies 30% budget 1000 rounds 100 65 45 60 65 60 55 60 75 75 posts/round 54
+separate + move all each round   spies 5% budget 200 rounds 100 100 100 100 100 100 100 100 100 100 posts/round 300
+separate + move all each round   spies 5% budget 1000 rounds 100 100 100 100 100 100 100 100 100 100 posts/round 300
+separate + move all each round   spies 15% budget 200 rounds 100 100 100 100 100 100 100 100 100 100 posts/round 300
+separate + move all each round   spies 15% budget 1000 rounds 100 100 100 100 100 100 100 100 100 100 posts/round 300
+separate + move all each round   spies 30% budget 200 rounds 100 100 100 95 100 100 100 95 100 95 posts/round 296
+separate + move all each round   spies 30% budget 1000 rounds 100 100 100 95 80 85 90 90 90 95 posts/round 278
+together + move all each round   spies 5% budget 200 rounds 65 50 30 15 15 10 10 15 10 5 posts/round 68
+together + move all each round   spies 5% budget 1000 rounds 65 50 30 15 15 10 10 15 10 5 posts/round 68
+together + move all each round   spies 15% budget 200 rounds 10 0 0 0 0 5 0 5 0 0 posts/round 6
+together + move all each round   spies 15% budget 1000 rounds 10 0 0 0 0 5 0 5 0 0 posts/round 6
+together + move all each round   spies 30% budget 200 rounds 0 5 0 0 0 0 0 0 0 0 posts/round 2
+together + move all each round   spies 30% budget 1000 rounds 0 5 0 0 0 0 0 0 0 0 posts/round 2

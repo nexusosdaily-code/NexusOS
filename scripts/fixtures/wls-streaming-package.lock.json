@@ -1,0 +1,22 @@
+{
+  "profile": "WLS-LOCK/1",
+  "manifestSha256": "3f0b9dec30ed32aae282bc657cc8d53906b84214514602e85136e9c151c964ce",
+  "package": {
+    "name": "example.streaming-consumer",
+    "version": "0.1.0",
+    "executionProfile": "WLS-BINARY-STREAM/1"
+  },
+  "dependencies": [
+    {
+      "name": "@wls/streaming-hashing",
+      "version": "0.1.0",
+      "executionProfile": "WLS-BINARY-STREAM/1"
+    }
+  ],
+  "programs": [
+    {
+      "id": "stream.sha256",
+      "sha256": "3c23dd2577286d76b05aa78ec7ac6144ac15945f7e04a62b35edd699c224a6d0"
+    }
+  ]
+}

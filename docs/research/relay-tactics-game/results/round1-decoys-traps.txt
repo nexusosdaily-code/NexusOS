@@ -1,0 +1,10 @@
+no protection                      rebuilt 77% 70% 63% 70% 70% | real pieces attacked r1 37 r5 36 | caught 0 | innocent 0
+new addresses only                 rebuilt 77% 70% 70% 67% 70% | real pieces attacked r1 37 r5 36 | caught 0 | innocent 0
+decoys 1 per real                  rebuilt 63% 73% 73% 77% 60% | real pieces attacked r1 42 r5 43 | caught 0 | innocent 0
+traps + shun + new addresses       rebuilt 73% 97% 100% 100% 97% | real pieces attacked r1 37 r5 17 | caught 71 | innocent 0
+decoys 4 per real                  rebuilt 83% 70% 80% 80% 83% | real pieces attacked r1 37 r5 38 | caught 0 | innocent 0
+wary predator vs single traps      rebuilt 100% 93% 100% 100% 100% | real pieces attacked r1 11 r5 11 | caught 0 | innocent 0
+decoys 9 per real                  rebuilt 93% 100% 100% 100% 87% | real pieces attacked r1 22 r5 21 | caught 0 | innocent 0
+wary predator vs double traps      rebuilt 97% 100% 100% 100% 100% | real pieces attacked r1 11 r5 3 | caught 71 | innocent 0
+9 empty decoys, predator checks    rebuilt 53% 60% 47% 77% 50% | real pieces attacked r1 44 r5 42 | caught 0 | innocent 0
+all, wary predator                 rebuilt 100% 97% 100% 100% 100% | real pieces attacked r1 10 r5 4 | caught 71 | innocent 0

@@ -3,7 +3,8 @@ import { z } from "zod";
 export const waveTopics = ["constitutional-legal", "technical-security", "human-life-safety"] as const;
 export const waveSendSchema = z.object({
   recipientAddress: z.string().trim().min(1).max(300),
-  content: z.string().min(1).max(4000),
+  /** Text locked on the sender's device (see locked-private-message.ts). */
+  content: z.string().min(1).max(120_000),
   idempotencyKey: z.string().uuid(),
 }).strict();
 export const waveBroadcastSchema = z.object({

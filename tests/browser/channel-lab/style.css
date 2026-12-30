@@ -1,0 +1,4 @@
+@import "../../../client/src/index.css";
+@source "../../../client/src/components/wls-channel-lab.tsx";
+@source "../../../client/src/components/wls-channel-lab-editor.tsx";
+@source "../../../client/src/components/wls-channel-lab-file-picker.tsx";

@@ -42,6 +42,33 @@ summary is on `/live-guide`, under **Passed live video-and-audio call tests**.
 - A successful direct WebRTC session does not guarantee every future session,
   device, browser, carrier, background connection or emergency delivery.
 
+## iPhone and iPad audio-output changes — not yet verified
+
+The 17 November 2026 PC/iPad check used Chrome on both devices. The participant
+confirmed audio from the PC and iPad built-in speakers only. No headset was
+connected or disconnected. The exact device models and OS/browser versions
+were not reported. This confirms speaker playback for that setup, not recovery
+after an audio-output change.
+
+| Physical check | Field result |
+| --- | --- |
+| iPhone or iPad built-in speaker → supported headset during a private call | No physical result recorded. |
+| Supported headset → built-in speaker during the same call | No physical result recorded. |
+| Call audio audible after either switch, with or without **Resume call playback** | Not established. |
+| Prior broadcast sound or muted preference restored after leaving the call | Not established on the physical device. |
+
+The separate [Linux WPE WebKit checks](live-video-browser-verification.md#native-webkit-private-call-sound-recovery)
+passed for browser playback recovery and restoration of the prior broadcast
+sound setting using synthetic media. They did not test audible headset output
+or a physical iPhone/iPad route change. The four October physical-call passes
+above remain unchanged.
+
+For a future physical check, record the device and headset models, OS and
+browser versions, route before and after each switch, whether the participant
+could hear the call, whether **Resume call playback** was needed, and whether
+the prior broadcast sound setting returned on leaving. Test only with consenting
+participants. Keep private audio, footage and room links out of the record.
+
 ## Historical connection attempt — not the current test status
 
 An earlier iPhone Chrome → Samsung Chrome connection attempt failed before a

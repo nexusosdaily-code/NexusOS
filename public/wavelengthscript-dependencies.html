@@ -6,10 +6,35 @@
 <body><main><p><a href="/learn">Open the learning tools</a></p><h1>Working WavelengthScript dependencies</h1>
 <p>Retained releases <strong>0.1.0–0.40.0</strong>. These are repository-local executable libraries, not a public package registry or a completed replacement for every project dependency.</p>
 <p class="note">Algorithms execute as actual WavelengthScript instructions in bounded profiles. The interpreter, compiler and developer adapters still use TypeScript/JavaScript. Source locks check content integrity, not author identity or complete host security. Unsupported operations fail explicitly; queues or host adapters are not native language implementations.</p>
-<nav id="contents" aria-label="Dependency guide contents"><h2>Complete guide and audit</h2><ol><li><a href="#wavelengthscript-dependencies">WavelengthScript dependency documentation</a></li><li><a href="#wavelengthscript-map-set-v0-31-40">WavelengthScript collections 0.31.0–0.40.0</a></li><li><a href="#wavelengthscript-map-set-v0-19-30">WavelengthScript collections 0.19.0–0.30.0</a></li><li><a href="#wavelengthscript-map-set-v0-18">WavelengthScript collections 0.18.0: ordered collection updates</a></li><li><a href="#wavelengthscript-map-set-v0-17">WavelengthScript collections 0.17.0: swapping and membership toggling</a></li><li><a href="#wavelengthscript-dependency-audit-0-1-to-0-15">Working dependency audit: 0.1.0–0.15.0</a></li><li><a href="#wavelengthscript-project-audit-2026-11-01">Project audit and rerun — 1 November 2026</a></li><li><a href="#WAVELENGTHSCRIPT_POSITIONING">WavelengthScript/WNSP: positioning and related work</a></li><li><a href="#wavelengthscript-release-audit">Internal dependency audit: 0.1.0–0.11.0</a></li><li><a href="#wavelengthscript-ecosystem-inventory">WavelengthScript ecosystem: implementation inventory</a></li><li><a href="#wavelengthscript-recipient-pilot">WavelengthScript recipient collection pilot — 29 October 2026</a></li><li><a href="#wavelengthscript-native-collections">Native collections: workspace profile and P2P recipient pilot</a></li><li><a href="#wavelengthscript-string-library">WavelengthScript expansion: reusable string-list operations</a></li><li><a href="#wavelengthscript-collections-v0-2">Native collection library 0.2.0</a></li><li><a href="#wavelengthscript-maps-v0-3">Bounded maps: offline library 0.3.0</a></li><li><a href="#wavelengthscript-map-composition-v0-4">Bounded native map composition: 0.4.0</a></li><li><a href="#wavelengthscript-sets-v0-5">Bounded map-backed string Sets: local release 0.5.0</a></li><li><a href="#wavelengthscript-map-set-v0-6">Map value operations and Set comparisons: local package 0.6.0</a></li><li><a href="#wavelengthscript-map-set-v0-7">Full-entry Map comparisons and Set symmetric difference: local 0.7.0</a></li><li><a href="#wavelengthscript-map-set-v0-8">Conditional Map operations: local dependency 0.8.0</a></li><li><a href="#wavelengthscript-map-set-v0-9">Ordered Map and Set selection: local dependency 0.9.0</a></li><li><a href="#wavelengthscript-map-set-v0-10">Map value queries: local dependency 0.10.0</a></li><li><a href="#wavelengthscript-map-set-v0-11">Map value transformations: local dependency 0.11.0</a></li><li><a href="#wavelengthscript-map-set-v0-12">Ordered Map value operations: local dependency 0.12.0</a></li><li><a href="#wavelengthscript-map-set-v0-13">Indexed Map reads: local dependency 0.13.0</a></li><li><a href="#wavelengthscript-map-set-v0-14">Ordered membership queries: local dependency 0.14.0</a></li><li><a href="#wavelengthscript-map-set-v0-15">Ordered Map/Set slices: local dependency 0.15.0</a></li><li><a href="#wavelengthscript-map-set-v0-16">WavelengthScript collections 0.16.0: collision-safe renaming</a></li><li><a href="#wavelengthscript-local-tools">Local tooling for existing WavelengthScript collections</a></li><li><a href="#wavelengthscript-package-manifests">Repository-local WavelengthScript dependency manifests</a></li><li><a href="#wavelengthscript-package-locks">Exact-source integrity locks for local WavelengthScript dependencies</a></li><li><a href="#wavelengthscript-test-tools">Repeatable tests for WavelengthScript libraries</a></li><li><a href="#wavelengthscript-numeric-vectors">Bounded numerical vectors and dot products</a></li><li><a href="#wavelengthscript-fixed-point">Bounded fixed-point dependency</a></li><li><a href="#wavelengthscript-fractional-learning">Bounded fractional learning</a></li><li><a href="#wavelengthscript-feature-scaling">Bounded WLS feature scaling and scaled learning</a></li></ol></nav>
+<nav id="contents" aria-label="Dependency guide contents"><h2>Complete guide and audit</h2><ol><li><a href="#wavelengthscript-dependencies">WavelengthScript dependency documentation</a></li><li><a href="#wls-protocol-execution">Protocol execution through WLS</a></li><li><a href="#wls-protocol-dependency-coverage">WNSP protocol → WLS dependency coverage audit</a></li><li><a href="#wavelengthscript-map-set-v0-31-40">WavelengthScript collections 0.31.0–0.40.0</a></li><li><a href="#wavelengthscript-map-set-v0-19-30">WavelengthScript collections 0.19.0–0.30.0</a></li><li><a href="#wavelengthscript-map-set-v0-18">WavelengthScript collections 0.18.0: ordered collection updates</a></li><li><a href="#wavelengthscript-map-set-v0-17">WavelengthScript collections 0.17.0: swapping and membership toggling</a></li><li><a href="#wavelengthscript-dependency-audit-0-1-to-0-15">Working dependency audit: 0.1.0–0.15.0</a></li><li><a href="#wavelengthscript-project-audit-2026-11-01">Project audit and rerun — 1 November 2026</a></li><li><a href="#WAVELENGTHSCRIPT_POSITIONING">WavelengthScript/WNSP: positioning and related work</a></li><li><a href="#wavelengthscript-release-audit">Internal dependency audit: 0.1.0–0.11.0</a></li><li><a href="#wavelengthscript-ecosystem-inventory">WavelengthScript ecosystem: implementation inventory</a></li><li><a href="#wavelengthscript-recipient-pilot">WavelengthScript recipient collection pilot — 29 October 2026</a></li><li><a href="#wavelengthscript-native-collections">Native collections: workspace profile and P2P recipient pilot</a></li><li><a href="#wavelengthscript-string-library">WavelengthScript expansion: reusable string-list operations</a></li><li><a href="#wavelengthscript-collections-v0-2">Native collection library 0.2.0</a></li><li><a href="#wavelengthscript-maps-v0-3">Bounded maps: offline library 0.3.0</a></li><li><a href="#wavelengthscript-map-composition-v0-4">Bounded native map composition: 0.4.0</a></li><li><a href="#wavelengthscript-sets-v0-5">Bounded map-backed string Sets: local release 0.5.0</a></li><li><a href="#wavelengthscript-map-set-v0-6">Map value operations and Set comparisons: local package 0.6.0</a></li><li><a href="#wavelengthscript-map-set-v0-7">Full-entry Map comparisons and Set symmetric difference: local 0.7.0</a></li><li><a href="#wavelengthscript-map-set-v0-8">Conditional Map operations: local dependency 0.8.0</a></li><li><a href="#wavelengthscript-map-set-v0-9">Ordered Map and Set selection: local dependency 0.9.0</a></li><li><a href="#wavelengthscript-map-set-v0-10">Map value queries: local dependency 0.10.0</a></li><li><a href="#wavelengthscript-map-set-v0-11">Map value transformations: local dependency 0.11.0</a></li><li><a href="#wavelengthscript-map-set-v0-12">Ordered Map value operations: local dependency 0.12.0</a></li><li><a href="#wavelengthscript-map-set-v0-13">Indexed Map reads: local dependency 0.13.0</a></li><li><a href="#wavelengthscript-map-set-v0-14">Ordered membership queries: local dependency 0.14.0</a></li><li><a href="#wavelengthscript-map-set-v0-15">Ordered Map/Set slices: local dependency 0.15.0</a></li><li><a href="#wavelengthscript-map-set-v0-16">WavelengthScript collections 0.16.0: collision-safe renaming</a></li><li><a href="#wavelengthscript-local-tools">Local tooling for existing WavelengthScript collections</a></li><li><a href="#wavelengthscript-package-manifests">Repository-local WavelengthScript dependency manifests</a></li><li><a href="#wavelengthscript-package-locks">Exact-source integrity locks for local WavelengthScript dependencies</a></li><li><a href="#wavelengthscript-test-tools">Repeatable tests for WavelengthScript libraries</a></li><li><a href="#wavelengthscript-numeric-vectors">Bounded numerical vectors and dot products</a></li><li><a href="#wavelengthscript-fixed-point">Bounded fixed-point dependency</a></li><li><a href="#wavelengthscript-fractional-learning">Bounded fractional learning</a></li><li><a href="#wavelengthscript-feature-scaling">Bounded WLS feature scaling and scaled learning</a></li></ol></nav>
 <section id="wavelengthscript-dependencies"><h2>WavelengthScript dependency documentation</h2><p>Repository source: <code>docs/wavelengthscript-dependencies.md</code></p><pre># WavelengthScript dependency documentation
 
-**Documentation disclosure snapshot: 2 November 2026.**
+**Documentation disclosure snapshot: 17 November 2026.**
+
+## Protocol compatibility connection: WLS-PY/2
+
+The completed [protocol browser workflow](../reports/wls-protocol-execution.md)
+accepts unchanged protocol source, validates an identified WLS representation,
+and executes it in a browser worker with explicit entry, JSON arguments and
+permitted clock inputs. It reuses canonical `binary.sha256` from
+`@wls/binary-hashing` (`WLS-BINARY/1`). Retained WLS-PY/1, Map/Set, numerical
+and fixed-point contracts are not silently enlarged or replaced.
+
+Chromium, Firefox and WebKit runs and isolated CPython comparisons passed.
+The recorded production build passed 325 files / 12,726 tests, with four files
+and 54 tests explicitly skipped; TypeScript and production artifact checks passed.
+The evidence report lists the physical-device limits, advisory chunk warnings
+and existing scan findings (zero dependency vulnerabilities, five medium static
+findings and seven low privacy findings). This is not unrestricted Python,
+a protocol authored wholly in native WLS, self-hosting, human-language semantic
+translation or physical photonic execution.
+
+The [earlier dependency audit](../reports/wls-protocol-dependency-coverage.md)
+is preserved as a historical baseline, not a statement that the bridge is still
+missing. A one-off sanitized test command omitted Nix evaluator settings;
+no preview or production host configuration was removed, and the test did not
+establish why preview balances differ. These records do not assert a remote
+push, merge or publication.
 
 This workspace index can include additions beyond an earlier GitHub disclosure
 snapshot. Updating it locally does not itself update GitHub, establish passing
@@ -261,6 +286,360 @@ distinguishes these gaps from the existing bounded implementations.
 
 This disclosure does not create financial, privacy or deployment authority and
 does not change research, attribution or licensing boundaries.
+</pre><a href="#contents">Back to contents</a></section>
+<section id="wls-protocol-execution"><h2>Protocol execution through WLS</h2><p>Repository source: <code>reports/wls-protocol-execution.md</code></p><pre># Protocol execution through WLS
+
+Date: 17 November 2026
+
+This is the implementation companion to
+`wls-protocol-dependency-coverage.md`, which records the earlier audit baseline.
+It describes a bounded compatibility profile, not unrestricted Python,
+WLS self-hosting, a whole-project migration or physical photonic execution.
+
+## What runs
+
+The existing `/wavelength-lang` Python Transpiler selects the retained
+`WLS-PY/1` profile when applicable, otherwise the explicitly identified
+`WLS-PY/2` module profile. The Compiler validates structured instructions and
+shows assembly/hex. “Open in VM” transfers the actual source to `/wnsp-vm`,
+where it is validated and compiled again. Navigation does not execute it.
+
+Choose an exported entry, supply a JSON array of positional arguments and
+select Run All. Initialization without an entry loads definitions but does
+not automatically call every function. Class-method entries use the default
+constructor; use an explicit source wrapper for customized construction.
+Results include nested values and dependency evidence. Editing source or
+execution inputs clears stale results; replacing source cancels earlier work.
+Single-step is explicitly unavailable for this profile.
+
+The unchanged `wnsp_protocol_v7.py` examined here has 49,296 UTF-8 bytes and
+SHA-256 `66840a290a2bc44adc13ae1d8948774684f81a566ff057ae82bf840264aba2a6`.
+Its documentation, annotations, classes, dataclasses, Enum members, defaults,
+keyword calls, comprehensions and required built-ins are accepted. Deliberately
+edited source also changes results: execution is not selected by filename.
+
+## Dependency reuse and numerical contract
+
+- SHA-256 calls execute the canonical `binary.sha256` program from
+  `@wls/binary-hashing` / `WLS-BINARY/1`, rather than a second protocol hash.
+- The canonical constants source is captured in a browser-safe TypeScript
+  string snapshot. Tests require byte equality with `wnsp_v7/constants.py`;
+  runtime verification checks its commitment before interpreting those bytes.
+  Development private-file restrictions are not weakened to serve Python files.
+- Allowlisted imports expose only the required typing, dataclass, Enum, math,
+  time, hashing and protocol-constant operations. There are no arbitrary
+  filesystem, URL, package-installation or host-object imports.
+- New typed collections represent the 202-entry WASCII table, the separate
+  256-entry fallback and nested records without changing retained 20-element
+  string collection contracts. Integer arithmetic uses bounded exact integers;
+  floating values use finite binary64, with ties-to-even rounding.
+- Clock access is an explicit supplied Unix timestamp in seconds, frozen for
+  the invocation. Without permission, time-dependent work fails. The optional
+  UI current-time control is an explicit user action, not a silent default.
+- Evidence identifies dependency profile, version, source commitment, calls
+  and work. Hash source commitments are integrity checks, not independent
+  publisher authentication. Nested work categories can overlap and should not
+  be summed as independent execution costs.
+
+The parser, compiler and interpreter are implemented in TypeScript. They
+interpret the identified WLS representation without CPython, Pyodide,
+JavaScript eval or a remote Python service. This is not yet a protocol authored
+entirely in native WLS. Existing fixed-point, numerical and collection releases
+keep their own semantics and limits.
+
+## Limits and exclusions
+
+| Resource | WLS-PY/2 bound |
+|---|---:|
+| Source length | 65,536 JavaScript string code units |
+| Compiled representation length | 1,048,576 string code units |
+| Syntax/token and validated node budgets | 30,000 |
+| Structural depth | 64 |
+| Interpreter work budget | 500,000 |
+| Collection entries | 4,096 |
+| Text length | 65,536 |
+| Accounted allocation | 8,388,608 |
+| Output budget | 524,288 |
+| Call depth | 48 |
+| Integer magnitude | 4,096 bits |
+| Browser worker deadline | 5 seconds |
+
+Allocation is interpreter accounting, not a guaranteed JavaScript heap-byte
+ceiling. A native worker keeps computation off the UI thread; the host
+terminates it on completion, cancellation, error or deadline. Unit checks
+exercise deadline and termination handling; these are not physical-device
+worker-shutdown certification.
+
+Unsupported syntax, imports, non-finite numbers, invalid instructions and
+resource exhaustion fail explicitly. This profile does not promise arbitrary
+Python packages, general Python semantic equivalence, or execution of every
+WLS dialect. Protocol packet construction is not proof of P2P/network delivery.
+Text processing preserves the tested source behaviour; coordinate encoding is
+not translation between human languages or a claim of universal script support.
+
+## Verification evidence
+
+- Independent isolated CPython comparisons cover representative original
+  exports, full character tables, nested records, controlled clocks, actual
+  digests, numerical edges and source edits. Float comparisons use relative
+  tolerances rather than accepting tiny incorrect values under a large
+  absolute tolerance.
+- The focused module, VM security, worker-host and navigation batch passed
+  90 checks. The TypeScript no-emit check passed.
+- Native Chromium, Firefox and WebKit executed the complete-source browser
+  workflow, density, Unicode spectral vectors, explicit clock denial and
+  message/hash construction, with same-tab and separate-tab navigation.
+  Mobile-width layout was exercised, not physical iPad operation.
+- Browser checks blocked HTTP mutations and asserted that none occurred.
+  Development-proxy certificate checking was excluded in the test context;
+  this is computation evidence, not TLS certification.
+- Dependency, static-analysis and privacy scanners returned successfully.
+  Dependency vulnerabilities: zero. Static analysis reported `incomplete: false`
+  with five medium findings: three Git SHA-1 object-identity uses and two
+  founder-session cookie data-flow warnings. Privacy scanning returned seven
+  low findings involving existing tip-intent session storage and utility-script
+  username logging. These are not a clean-project certification. Git object
+  IDs intentionally use the Git API's hash format, not the WLS protocol digest;
+  the cookie tokens are server-created while `req.secure` selects the cookie
+  transport flag. No authentication changes or blanket suppressions were made.
+  These scans are not a substitute for independent review.
+
+Native browser records and screenshots are generated under the ignored
+`generated-artifacts/wls-protocol/` directory. The browser runner is
+`scripts/test-browser-wls-protocol-module.mjs`. Full release-build results are
+recorded separately; passing focused checks alone does not clear a release.
+
+## Release-check environment finding
+
+This was a one-off sanitized test command, not removal of preview or production
+host configuration. It did not establish why preview balances differ.
+
+An earlier sanitized build command omitted the pinned Nix evaluator settings.
+The browser-report negative-control test then failed before launching Chromium:
+host-library evaluation attempted to create `/mnt/cacache/nix/store` and received
+permission denied. Its empty completed-engine list was accurate, not evidence
+that a successful Chromium result had been lost.
+
+Restoring only the Nix evaluator path/configuration and certificate settings
+made that exact test pass: Chromium completed, deliberately unavailable Firefox
+failed, WebKit was not attempted, and the overall report stayed FAIL as required.
+The assertions, browser-child isolation, application authentication and financial
+controls were not weakened.
+
+## Corrected full release build
+
+The corrected `npm run build` completed successfully with exit code 0 on
+17 November 2026. Its database-free test gate used an unreachable fixture
+database, not an application database.
+
+- 325 test files passed; four explicitly skipped.
+- 12,726 tests passed, zero failed; 54 explicitly skipped.
+- All 20 streaming-report lifecycle checks passed in the complete gate.
+- Production Vite build, enforced bundle-size limits, Wave Vault navigation
+  artifact checks and required modulepreloads passed.
+- Server bundling completed and its startup artifact check confirmed no
+  historical balance repairs or development startup migrations.
+- A separate TypeScript no-emit check passed.
+
+The skipped checks include opt-in physical/media/session/database suites and
+are not counted as passes. The bundler still emits advisory large-chunk
+warnings; its enforced size checks passed. No publishing action was performed.
+This clears the observed build blocker, not every possible production,
+security, physical-device or hardware risk.
+
+## Completion and publication boundary
+
+The browser implementation and corrected release-build work are completed
+workspace records. Their completion does not mean a remote GitHub push or merge,
+package release or website publication occurred. This disclosure update prepares
+documentation for the existing reviewed export process only. The original
+numbered disclosures and licensing provenance are not rewritten.
+
+For a local candidate, run
+`node scripts/check-wls-disclosure-export.mjs --tree &lt;candidate-tree&gt; --base-tree &lt;baseline-tree&gt;`.
+This reads immutable Git objects, checks linked documents, historical claim
+integrity and selected direct imports against the candidate manifest/lockfile.
+It does not read back a remote tree or certify the full transitive runtime.
+Before a real GitHub PR, apply the existing `beforeDisclosurePR` readback gate
+and import selection to the actual proposed remote tree; local workspace
+success cannot stand in for remote dependency files or omitted implementation.
+</pre><a href="#contents">Back to contents</a></section>
+<section id="wls-protocol-dependency-coverage"><h2>WNSP protocol → WLS dependency coverage audit</h2><p>Repository source: <code>reports/wls-protocol-dependency-coverage.md</code></p><pre># WNSP protocol → WLS dependency coverage audit
+
+Date: 17 November 2026
+**Historical pre-implementation audit:** Statements below describe the state
+at audit time, not today's delivered runtime. The subsequent
+[completed implementation and release evidence](wls-protocol-execution.md)
+records WLS-PY/2, canonical hashing, explicit entry/arguments/clock inputs,
+Chromium/Firefox/WebKit execution and the corrected production build.
+The original findings below are retained as an audit baseline.
+
+Scope: the existing `wnsp_protocol_v7.py`, the WLS library catalogue, and the
+Python-to-WLS execution connection. This is a compatibility audit, not a
+compiler implementation, security certification or physical-validation report.
+
+## Finding
+
+**Reuse the existing WLS libraries. Do not rebuild the dependency system.**
+
+There are three different states:
+
+1. **Existing implementation:** a useful operation already executes in WLS.
+2. **Missing connection:** Python syntax/imports do not yet reach that operation.
+3. **Genuine gap or incompatible contract:** the required operation, precision,
+   data representation or capacity is not supplied by the retained library.
+
+The current Python Transpiler stops before resolving imports. Its VM supports
+its bounded instruction profile, `print`, and functions defined in that program;
+it does not automatically dispatch imports into the dependency catalogue.
+Some numerical wrappers already compose WLS-PY kernel source with a caller.
+Those wrappers are evidence of reuse, not a general Python module loader.
+
+The existing JavaScript Map bridge is a useful integration example: it marshals
+values to canonical native WLS programs and charges their cycles against the
+caller's remaining budget. Python needs its own semantics-preserving adapters.
+
+## Source examined
+
+- `wnsp_protocol_v7.py`: 1,040 lines, 49,296 UTF-8 bytes.
+- SHA-256: `66840a290a2bc44adc13ae1d8948774684f81a566ff057ae82bf840264aba2a6`
+- Static Python AST: seven classes, 31 function/method definitions.
+- WASCII lookup: **202 entries**. The separate ordinal fallback creates
+  **256 entries**.
+- The project copy was examined; equality with the browser's edited paste has
+  not been established.
+
+## Dependency coverage
+
+| Protocol requirement | Existing implementation | Coverage and required work |
+|---|---|---|
+| SHA-256 in `_generate_psq` and `WNSPProtocolStack.transmit` | `@wls/binary-hashing`, canonical `binary.sha256`, `WLS-BINARY/1` | **Reuse.** Verified standard digest. Python still needs UTF-8 encoding/error-policy, slicing, f-string and call adapters. The canonical API returns a hexadecimal string. |
+| Dictionary lookup/update, histogram entries | `wls.collections` Map releases, `map.get`, `map.set`, related operations, `WLS-MAP/1` | **Partial reuse.** Retained Maps contain at most 20 string-key/string-value entries. They are not arbitrary Python dictionaries, numeric histograms or nested records. Missing-key, mutation and identity semantics must also be preserved. |
+| `set(...)` for unique states | Native Map-backed string Sets | **Partial reuse.** Membership/algebra exist, but these are bounded string Sets, not Python Sets of floating-point values. Preserve numeric equality and cardinality explicitly. |
+| String/list operations | `WLS-COLLECTION/1` catalogue | **Partial reuse.** Retained lists hold at most 20 strings of bounded length. They do not represent lists of frames, numeric arrays or arbitrary nested Python objects. |
+| Integer sums/dot operations | `@wls/numeric-vectors`, `WLS-PY/1` kernels | **Reuse within the declared contract.** Maximum vector length 16, integer magnitude bounds; not arbitrary-size floating-point statistics. |
+| Decimal arithmetic | `@wls/fixed-point` and separately named `@wls/fixed-point-units` | **Not a drop-in physics/Python replacement.** Thousandths, bounded ranges and ties-away rounding differ from Python's floating-point values and `round`. Keep retained contracts unchanged. |
+| Fractional/linear learning, feature scaling | Existing learning and scaling packages | **Already available, but not required for this protocol's encoder.** Their presence does not supply general Python/module compatibility. Do not add them merely because they exist. |
+| Records, bounded loops, scalar arithmetic | Structured `WLS-CORE/1` compiler/runtime | **Partial building blocks.** These exist outside the Python profile; they do not automatically implement Python classes, import resolution or general numeric semantics. |
+| `sqrt`, `log2`, `floor`, `ceil`, Python rounding | No matching general-purpose callable math dependency identified in the audited WLS catalogue/profile dispatch | **Genuine exposed-runtime gap.** Needed for spectral bandwidth, entropy, channel indexing and cycle estimates. Host-language math elsewhere in the project is not automatically a WLS dependency. |
+| `ord`, Unicode iteration, `upper`, UTF-8 encoding, string formatting | Existing bounded strings and character-related project code | **Python bridge gap.** No automatic Python built-in/codec binding exists on this path. Preserve code points, formatting and encoding error policies; do not substitute UTF-16 code units. |
+| `time.time()` | No clock capability in the audited pure dependency contracts | **Explicit capability/input design needed.** Timestamps affect frames and PSQ hashes. Do not silently replace them with zero or a fixed clock. |
+| `wnsp_v7.constants`, `typing`, dataclasses, `Enum` | Constants already exist locally; no general Python import/dataclass/Enum bridge on this path | **Linking/lowering work.** Reuse the constants and define a bounded supported module surface. Dataclass construction, field order/defaults and `asdict` need real semantics. |
+
+## Function-level mapping
+
+| Source location | Reusable parts | Remaining blockers |
+|---|---|---|
+| `compute_wnsp_density`, line 238 | Arithmetic/control-flow and structured-record building blocks | Float/scientific notation, exponentiation and large intermediate integers, Python rounding, nested arrays/records, formatted strings. |
+| `channel_density_at_wdm`, line 378 | Arithmetic and conditional building blocks | Numeric semantics, defaults/annotations, clamp/built-ins and record construction. |
+| `compute_spectral_vector`, line 421 | Map/Set/string ideas and bounded iteration | 202-entry wavelength table, potentially 100 histogram bins, numeric/nested values, comprehensions/generators, Unicode, sorting/tie order, `sqrt`/`log2`/rounding. |
+| `WnspFrame`, line 568; `_wascii_wavelength`, line 585 | Record and lookup building blocks | Dataclass/`asdict`, typed fields, tuple returns, numeric tables and Unicode fallback. |
+| `_generate_psq`, line 598 | **Existing SHA-256** | Clock binding, UTF-8 conversion, exact Python formatting, digest-prefix slicing. |
+| `_coherence`, line 608 | Sum/loop concepts | Frame-member access, float variance, square root, clamp and empty-input semantics. |
+| `WNSPCharacterEncoder`, line 628 | String processing and arithmetic concepts | Python object/method lowering, Unicode `ord`/iteration, fractional division, numeric token records and token lists. |
+| `LambdaEncodingScheme`, line 670; `WNSPSpectralEncoder`, line 677 | Existing record/arithmetic building blocks | Enum/defaults/static methods, typed constructors, keyword arguments, XOR checksum, rounding, frame arrays, range/enumerate/slicing and timestamps. |
+| `WNSPProtocolStack`, line 848 | **Existing SHA-256** plus the encoder pieces above | Nested object calls/results, clock, UTF-8 replacement policy and `ceil`; connecting its wrapper does not resolve the underlying blockers. |
+| Compatibility wrappers from line 946 | Reuse the same underlying physics/encoder work | Classes, wrapper defaults and field access remain. Avoid a second independent implementation. |
+
+## Contracts that must not change silently
+
+### Representation and size
+
+An actual native Map lookup returned the string `&quot;380&quot;`, not numeric `380`.
+The retained Map VM rejected both a numeric payload and a 21st entry.
+Consequently, placing the 202-entry WASCII table or 256-entry ordinal table into
+one existing Map is not presently supported.
+
+A suitable table representation or explicit new release/profile may be needed.
+Composition/chunking is also an option only if its observable semantics and
+aggregate work remain within a declared budget. Do not silently enlarge old
+releases, truncate tables or stringify nested Python objects and call them
+equivalent dictionaries.
+
+The numeric-vector wrapper rejected 17 elements, consistent with its declared
+16-element contract. A 100-bin histogram cannot simply be passed to it.
+
+### Precision and rounding
+
+An executable control demonstrated a real difference:
+
+- Python: `round(0.125 / 2, 3)` → `0.062`.
+- Existing WLS fixed-point division: `&quot;0.125&quot; / &quot;2&quot;` → `&quot;0.063&quot;`.
+
+Both match their own contracts. Replacing one with the other would change the
+protocol. At 550 nm, reference energy is approximately `3.611719740270779e-19`
+joules and mass approximately `4.018580171462243e-36` kg. Thousandths cannot
+represent these values.
+
+The structured VM already accepts finite fractional numbers, but its exact-safe
+integer checks are another boundary: Python's `299792458 ** 2` is
+`89875517873681764`, beyond JavaScript's exact-safe integer range. Existing float
+support therefore does not establish compatibility with all protocol arithmetic.
+
+### Hashing, text and time
+
+Canonical WLS SHA-256 of UTF-8 `abc` returned:
+
+`ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad`
+
+The primitive exists and must be reused. Complete hash parity also requires
+identical input bytes: the protocol uses both default UTF-8 encoding and
+`errors=&quot;replace&quot;`, formats values into strings, and includes timestamps in PSQ
+input. Retained hashing limits and caller cancellation/budget contracts remain
+in force.
+
+### Reference behaviour
+
+An isolated execution of the original `compute_spectral_vector` function,
+without importing or running the complete protocol module, confirmed:
+
+- Empty input returns an empty vector.
+- `A` produces one mapped character.
+- A nonempty unmapped-only input (`U+10FFFF`) returns an empty vector, through
+  the existing explicit guard. It does not divide by zero or automatically
+  interpolate that character.
+
+Future translation checks must preserve actual behaviour, not infer it solely
+from prose descriptions.
+
+## Recommended implementation order — not implemented by this audit
+
+1. Specify this module's supported Python surface and numeric/Unicode contract.
+   Distinguish compile-only, explicit execution, and clock inputs/capabilities.
+2. Add profile-aware Python dependency bindings using canonical WLS sources,
+   existing version/lock mechanisms where applicable, typed adapters and a
+   shared caller budget. Do not weaken wrong-profile rejection.
+3. Reuse SHA-256 and compatible collection operations first. Define the missing
+   table/nested-data representation, float/math operations and required Python
+   class/dataclass/Enum lowering; do not rebuild already working algorithms.
+4. Compare translated functions with Python reference results, using controlled
+   clocks, Unicode/encoding cases, rounding boundaries, unmapped inputs,
+   lookup-table boundaries and resource-limit failures.
+5. Verify the actual page workflow: Python input → WLS → validated bytecode →
+   explicit VM execution. Loading definitions alone is not execution coverage.
+
+## Verification and limits
+
+This audit used source inspection, Python AST analysis, small executions of
+canonical WLS dependencies, and an isolated original-function reference probe.
+It did **not** establish full-module translation, run a whole-site regression
+suite, alter source-language/runtime support, change application settings,
+access wallets, transmit messages, publish the website or install packages.
+
+The corrected probes used the hash API's actual hex-string output and included
+the reference function's empty-vector guard; exploratory harness expectations
+were not treated as application defects.
+
+## Main evidence paths
+
+- `shared/wavelength-python.ts`, `shared/wavelength-python-vm.ts`
+- `shared/wls-library-catalogue.ts`, `shared/wls-package.ts`
+- `shared/wls-library-compiler.ts`, `shared/wls-map-vm.ts`
+- `shared/wls-execution.ts`, `shared/wavelength-javascript-vm.ts`
+- `shared/wls-binary-library-catalogue.ts`, `shared/wls-binary-vm.ts`
+- `shared/wls-numeric-vectors.ts`, `shared/wls-fixed-point.ts`
+- `shared/wls-core-runtime.ts`
+- `wnsp_protocol_v7.py`, `wnsp_v7/constants.py`
 </pre><a href="#contents">Back to contents</a></section>
 <section id="wavelengthscript-map-set-v0-31-40"><h2>WavelengthScript collections 0.31.0–0.40.0</h2><p>Repository source: <code>docs/wavelengthscript-map-set-v0-31-40.md</code></p><pre># WavelengthScript collections 0.31.0–0.40.0
 
@@ -1352,7 +1731,8 @@ they do not inherit a standard-library API merely by resembling its source.
 - Source-only interpreter distributions must include the new
   `wls-library-inputs.ts` module and its
   `wls-library-sources.generated.ts` dependency alongside the existing local
-  dependencies, including `wls-library-compiler.ts`. Relocated-source fixtures
+  dependencies, including `wls-library-compiler.ts` and its compiler-only
+  `wls-binary-compiler.ts` dependency. Relocated-source fixtures
   were updated to exercise this.
   ESM/CommonJS bundles include these dependencies; they do not fetch them.
 - Compiler validation and its shared error/limit definitions are separated

@@ -1,0 +1,23 @@
+{
+  "schema": "WLS_DEVICE_RESOURCE_BASELINE/1",
+  "revision": "1.0",
+  "title": "Stage 0 device and resource baseline",
+  "approval": {
+    "status": "approved",
+    "role": "founder",
+    "date": "2026-11-28",
+    "scope": "documentation-and-test-baseline",
+    "provenance": "Explicit approval in the project conversation; not a cryptographic signature or independent certification."
+  },
+  "accessPolicy": "Assess required browser capabilities, not phone price or brand. Affordable older devices remain intended users and eligible for testing; untested models are not advertised as compatible.",
+  "verificationPolicy": "Missing required security or cryptographic capabilities must produce an unavailable or error result, never a pass. Do not weaken existing checks to expand compatibility.",
+  "sourceLaunchLimits": {
+    "WLS-PY/1": { "sourceUtf8Bytes": 65536, "sourceCodeUnits": 65536, "instructions": 2048, "cycles": 2048, "callDepth": 32 },
+    "WLS-CORE/1": { "sourceUtf8Bytes": 65536, "sourceCodeUnits": 65536, "instructions": 2048, "cycles": 2048, "callDepth": 32 },
+    "WLS-CORE-LAUNCH/2": { "sourceUtf8Bytes": 131072, "sourceCodeUnits": 131072, "instructions": 2048, "cycles": 2048, "callDepth": 32 }
+  },
+  "retainedLimitsPolicy": "Existing reader-specific proof, program, data, parsing and deadline limits remain unchanged. This approval does not tighten historical readers, select prospective strict imports, raise budgets or reinterpret old proofs.",
+  "deviceEvidencePolicy": "Native desktop-engine checks and dated Samsung recordings remain separate evidence. No new physical Android, iPhone or iPad compatibility, minimum RAM tier, latency or memory guarantee is approved.",
+  "transportPolicy": "Bluetooth and legacy native expansion remain stopped; this baseline does not restart development or physical-device tests.",
+  "authorityPolicy": "Documentation and testing baseline only: no changes to runtime access, authentication, financial restrictions, fund release, privacy, publication or Stage 0–1 completion."
+}

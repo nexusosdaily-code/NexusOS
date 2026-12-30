@@ -1,0 +1,263 @@
+{
+  "schema": "WLS_STAGE1_ACCEPTANCE/1",
+  "revision": "1.0",
+  "state": "accepted",
+  "ownerDecision": {
+    "status": "founder-accepted",
+    "date": "2026-11-29",
+    "basis": "The founder confirmed the prerequisite has been met to conclude Stage 1 — pin WLS semantics and conformance — for Stage 2, after reviewing the supported-profile scope and evidence. Originally accepted 28 November 2026. On 29 November 2026 the founder approved re-acceptance after the portable proof reader gained the additive address-only finance proof kind (and, merged alongside it, the additive address-only 'receipt' proof kind for external funding and verified Lightning receipts); the retained 93 positive and 29 rejection vectors, program bytes, results and older proof meanings are unchanged, and the native reference, supplement and language evidence were rerun against the new source fingerprints.",
+    "previousAcceptance": {
+      "date": "2026-11-28",
+      "recordSha256": "b2c419fdbd905428641833a49db7463e07df04b6683d06602b41adefc38d84db"
+    },
+    "implementationOfStage2Authorised": false,
+    "publicationAuthorised": false,
+    "financialAuthorityChanged": false
+  },
+  "profiles": [
+    "WLS-CORE/1",
+    "WLS-CORE-LAUNCH/2",
+    "WLS-PY/1"
+  ],
+  "grammarAndBoundaryCoverage": "complete",
+  "baselineDigest": "3d66e7e538affef30f9b705ef09b9633f5aaf6c07b163b7844c0491a3e7864a7",
+  "compatibility": "Retained reference semantics 1.2, historical vectors, proof meanings and readers are unchanged. Prospective portable/strict contracts remain explicit opt-ins.",
+  "sources": {
+    "artifacts/nexusos/src/components/wls-capability-inventory.tsx": "2188c8f82ddea1d34c61d2d14fbc7234ccd58dabacdecc0e891b279e2fed086f",
+    "artifacts/wls-verifier/src/replay.worker.ts": "05244c96c841eb3884cf6c92567c109a993a65c3b06336fc0cdbed15c2d65f40",
+    "docs/wls-portable-source-compatibility.md": "825b6fe6e727a40fba64bd4e600ab52c9e0ee5e53b75dca5604c0e73602e413b",
+    "docs/wls-stage01-acceptance.md": "4e08b997d4ea4d76a6243bf19df89e2f0258aeaa4fcfb1253d4cde03b275ed03",
+    "docs/wls-stage1-coverage.md": "01c7e55ae55b7ed2920da92d67307a5522bbca17703c821cce2a693cf24a905a",
+    "docs/wls-stage1-grammar.md": "6bcc3fe7fa80a921afe25d1b0542fac43b728a9e0eadd6c90eb8476f1d7ecc30",
+    "docs/wls-stage1-semantics.md": "55c23383f2f1f2e00284dc0deabe4f80faec0c5b03fbea388ffbe9e8d59bcedf",
+    "docs/wls-strict-core-import.md": "a8d6420fd75d0bab61c66728357bbfaf992ab168c90c74719c920088ff507b59",
+    "scripts/development-record.test.ts": "35d944e751dcd44342081dae2b92c8a91e53f2dcffa4d0ee445f588b093286d5",
+    "scripts/test-browser-wls-stage1-rules.mjs": "86e100b8c345a2e66cac43041c09f71022c63e3b81232aedb0faf8c15de8012e",
+    "scripts/test-browser-wls-stage1.mjs": "8ca018e70ff6145a56c65fa19c22f54db47db8f537b1e144761da799591c76ee",
+    "scripts/test-wls-stage1-acceptance.mjs": "1fa843fd8bc8e3a38c130fed90ccc762070063b36d045e222bf63caa8f584693",
+    "scripts/test-wls-stage1-boundaries.ts": "01830ff2080ea4a92502bee724bd6304ada7bcfe79284195c8f0e90fce0646f2",
+    "scripts/test-wls-stage1-rules.ts": "b185297b10602cb9b18203d5df9b0777d9233b37b6f31184c22c3728454f5612",
+    "scripts/wls-core-runtime.test.ts": "243693f56d4a9906f11b621fdb5cacdc3084ed1adbd59844a762c958c0f15401",
+    "scripts/wls-inventory.mjs": "2d46cc1bb231a72422030be454e7cbe09f1eb37a1b2bb1279ecd6bc321c4f5ed",
+    "scripts/wls-inventory.test.ts": "596094d617a029b81d614a641bde85c7559796a97951fa5efb989025b207ec48",
+    "scripts/wls-portable-proof.test.ts": "ca6c55cd87069edc042dd2c20928d2e30ad3476dc604b4bbab35b92ab5e62a9a",
+    "scripts/wls-portable-source-compatibility.test.ts": "f09c1a4425e0a47d6836f8db6e7d764de482ac895d65bd582a31580583d7d6f0",
+    "scripts/wls-stage01-readiness.mjs": "d4f09ae189b96a3b32fabddd00832b014fd962c16b7dc42d49d6444e2ffb84e1",
+    "scripts/wls-stage01-readiness.test.ts": "b0d51235db198313474d0ce25f7af6f0d538d4517038f2a9f65598058322e799",
+    "scripts/wls-stage1-acceptance.test.ts": "e36fd15a7aab4fdf8a6a37770b5b663845259cf2715108140833088d67c7cf9c",
+    "scripts/wls-stage1-boundaries.test.ts": "415c240d08ca3b0002cfcbac4e19be4196e8a7404c63011d6ce460fa43e73855",
+    "scripts/wls-stage1-boundary-specimens.mjs": "8e27528bcb61800153a758adde22e5bede09ea0cc31a2ebf0f44db49bead4214",
+    "scripts/wls-stage1-browser-harness.test.ts": "cc7768b42a9d836823696abf8458aac8e6a3d25b9f70728760cd9928e2b34602",
+    "scripts/wls-stage1-closure.test.ts": "92c968b900098d6dd713b9fc90ab845da5940a3337603d17a0716b78b17e8622",
+    "scripts/wls-stage1-conformance.test.ts": "cf93ada79e7e5354aaae194263f208b707abfcd371fd05a85483194e38bb7ba4",
+    "scripts/wls-stage1-coverage.test.ts": "210fe7ecb0c44ba84f7273e2039f2f37e0c8568787e65ab058ad71ed4414d33d",
+    "scripts/wls-stage1-exact-rule-specimens.mjs": "ead7b79ca4386ff691c63d849f657fd4b218d98cd8ff2ba5ec2a4de1f6734312",
+    "scripts/wls-stage1-manifest.mjs": "be537ef852cf422f464e2509ccc4bcf76e4eb132e48789bf57d0523aca1aa8da",
+    "scripts/wls-stage1-proof-boundaries.test.ts": "35f804225f58ae6192a04c488ebf9e470a9a033561b341fd2eb6a1d1d23b7091",
+    "scripts/wls-stage1-report-lifecycle.test.ts": "985bda2d852794a4f3f35b8e7a2439e4e59784ab896c99e3491546b286046727",
+    "scripts/wls-stage1-rule-specimens.mjs": "929e0d6cc19412176b7dfc531dc2fabacd96f83d970f3e6242c7a8891637c467",
+    "scripts/wls-stage1-rules.test.ts": "7b46fba0b04e221c7462d7f54f55ad006d53ca03c7fc282c63023420d8f6e68d",
+    "scripts/wls-stage1-specimens.mjs": "b6108060de4a423b213e232cefbe29ef8ca89868eaa673e0fd9eabaa56e708d2",
+    "scripts/wls-strict-core-import.test.ts": "d23703e070a9bd98938de6d1869e1f450f9918438f137b892134329722155c70",
+    "server/wavelength-python-malformed.test.ts": "0fdb7dccc96db0d16240de16d0708fcfa0d6f4d1076272672ceab3bb52641332",
+    "server/wavelength-python.test.ts": "f4fbb234bb917826b91b590b2a13c8b438208f35f5accbc43fb7ec0d2d01e676",
+    "server/wls-build-records.ts": "ebd2b2a686700fbd89314ee579fe6568ccd10eaa7386dd04686781d88a6c1547",
+    "shared/nexusos-verifier-disclosure.json": "f63f52d7f84eaf891c9406f5c155df03e695531b9ca8c54895e4e8ebded9b7e4",
+    "shared/vm-security.ts": "46fdfbcc62f081409d667caff180c97b83d7d6dcc028c835d576e2c84d062b30",
+    "shared/wavelength-python-expression.ts": "ec2a119bb1e52e399d75b66791de64d724e581e132b578186b1d1437ab6b2599",
+    "shared/wavelength-python-vm.ts": "49ed3eeec681929806cb90763ed772b1021478d6d0ff2cf604378a1c2d24f21b",
+    "shared/wavelength-python.ts": "59a6cca49b41db4d5e7a559efd64ed5c5d32abe9b25887ba9d3f4ef01cac3257",
+    "shared/wls-build-contract.ts": "fb604eee7b746e745d6c27dfbb24fc3d14bcfa3f9e6178c3a7fa0261385c6fda",
+    "shared/wls-build-launch.ts": "8c78be6b6b66bd0126de52cab7cff2a57e759aee1f3208e64f4746d8f3f782b0",
+    "shared/wls-build-link.ts": "4a3489585d2872efb0921fabf849ef4d0db94fa4d3d7299cb83ecd836420c6e6",
+    "shared/wls-core-parser.ts": "3787b60f452987eeb436eeebefda539e08e5361908dae6be76e51b69a1b60119",
+    "shared/wls-core-runtime.ts": "21950ea8404013c1beb7eb7cdc4731e96d8fa76c1186224cf696cd4c23cac735",
+    "shared/wls-portable-proof.ts": "433dda52de7059a6e2ef8ba36e1d556e3d4618b3034633769400b7843a4b5738",
+    "shared/wls-portable-replay.ts": "7bd1ae7c46415340357b114fffd2ea038f0887ae9d494e0a2efee5cdbc9b576f",
+    "shared/wls-strict-core-import.ts": "f6a64415a6f0525dbd3013b5a41d8c63b69ae981dfd768b57d9988c491b00a43",
+    "shared/wnsp-model.ts": "e5ffbc7bd3f54106c1b5e6367bc7e156da2d875ff7cd77a2b57d8f760740b717"
+  },
+  "evidence": {
+    "reference": {
+      "runId": "77f81f6e-d780-4d06-8bdf-614b00163430",
+      "startedAt": "2026-11-29T08:21:38.014Z",
+      "finishedAt": "2026-11-29T08:22:29.854Z",
+      "engines": [
+        {
+          "engine": "chromium",
+          "status": "passed",
+          "version": "155.0.8059.79",
+          "positive": 93,
+          "negative": 29
+        },
+        {
+          "engine": "firefox",
+          "status": "passed",
+          "version": "157.0",
+          "positive": 93,
+          "negative": 29
+        },
+        {
+          "engine": "webkit",
+          "status": "passed",
+          "version": "27.2",
+          "positive": 93,
+          "negative": 29
+        }
+      ]
+    },
+    "supplementary": {
+      "runId": "e5b2235e-5c79-437c-b4bd-da4b952198a5",
+      "startedAt": "2026-11-29T08:22:30.722Z",
+      "finishedAt": "2026-11-29T08:23:12.184Z",
+      "engines": [
+        {
+          "engine": "chromium",
+          "version": "155.0.8059.79",
+          "status": "passed",
+          "checks": 454
+        },
+        {
+          "engine": "firefox",
+          "version": "157.0",
+          "status": "passed",
+          "checks": 454
+        },
+        {
+          "engine": "webkit",
+          "version": "27.2",
+          "status": "passed",
+          "checks": 454
+        }
+      ]
+    },
+    "supplementaryAssertionsPerEngine": 454,
+    "supplementaryPositiveExactByteCycleVectors": 112,
+    "languageTests": {
+      "passed": 3010,
+      "failed": 0,
+      "skipped": 0,
+      "files": [
+        {
+          "path": "scripts/development-record.test.ts",
+          "status": "passed",
+          "assertions": 12
+        },
+        {
+          "path": "scripts/wls-core-runtime.test.ts",
+          "status": "passed",
+          "assertions": 30
+        },
+        {
+          "path": "scripts/wls-inventory.test.ts",
+          "status": "passed",
+          "assertions": 7
+        },
+        {
+          "path": "scripts/wls-portable-proof.test.ts",
+          "status": "passed",
+          "assertions": 19
+        },
+        {
+          "path": "scripts/wls-portable-source-compatibility.test.ts",
+          "status": "passed",
+          "assertions": 66
+        },
+        {
+          "path": "scripts/wls-stage01-readiness.test.ts",
+          "status": "passed",
+          "assertions": 22
+        },
+        {
+          "path": "scripts/wls-stage1-acceptance.test.ts",
+          "status": "passed",
+          "assertions": 15
+        },
+        {
+          "path": "scripts/wls-stage1-boundaries.test.ts",
+          "status": "passed",
+          "assertions": 1
+        },
+        {
+          "path": "scripts/wls-stage1-browser-harness.test.ts",
+          "status": "passed",
+          "assertions": 5
+        },
+        {
+          "path": "scripts/wls-stage1-conformance.test.ts",
+          "status": "passed",
+          "assertions": 132
+        },
+        {
+          "path": "scripts/wls-stage1-coverage.test.ts",
+          "status": "passed",
+          "assertions": 4
+        },
+        {
+          "path": "scripts/wls-stage1-proof-boundaries.test.ts",
+          "status": "passed",
+          "assertions": 9
+        },
+        {
+          "path": "scripts/wls-stage1-report-lifecycle.test.ts",
+          "status": "passed",
+          "assertions": 14
+        },
+        {
+          "path": "scripts/wls-stage1-rules.test.ts",
+          "status": "passed",
+          "assertions": 1
+        },
+        {
+          "path": "scripts/wls-strict-core-import.test.ts",
+          "status": "passed",
+          "assertions": 95
+        },
+        {
+          "path": "server/wavelength-python-malformed.test.ts",
+          "status": "passed",
+          "assertions": 2373
+        },
+        {
+          "path": "server/wavelength-python.test.ts",
+          "status": "passed",
+          "assertions": 205
+        }
+      ],
+      "reportSha256": "ac3ebc190291edd0fcecb4e73d0de0d2b41b3c2a97edabf23e4576177eb94f00"
+    },
+    "precedingRelease": {
+      "command": "npm run build:publish",
+      "status": "passed",
+      "testsPassed": 13280,
+      "testsSkipped": 67,
+      "scope": "Release build verified before the original 28 November acceptance. It was not rerun for the 29 November re-acceptance; the full project test run is a separate check. Skipped tests are not claimed as verified.",
+      "logSha256": "939f71780e0e1bc0d2023ed47d46e81031dd3740271c640ca820c23adb754fb7"
+    },
+    "additionalChecks": [
+      "type checks",
+      "disclosure/source consistency",
+      "current client production bundle",
+      "preloads",
+      "Wave Vault route",
+      "startup financial safeguards"
+    ]
+  },
+  "independence": "Independent hand-authored assertions against a shared implementation; not an independently maintained interpreter, physical-device certification or authenticated software distribution.",
+  "stage0": "Previously accepted inventory scope and device baseline are unchanged. Maintenance/source provenance is refreshed for this accepted closure, not presented as a new runtime audit.",
+  "sourceFingerprintRefreshes": [
+    {
+      "date": "2026-12-01",
+      "paths": [
+        "shared/nexusos-verifier-disclosure.json",
+        "scripts/development-record.test.ts"
+      ],
+      "previousSha256": {
+        "shared/nexusos-verifier-disclosure.json": "8fd3c1639c3b2159e16728c116efffa6ae2caa2a4c85e0b4083cbcb7b79edaa2",
+        "scripts/development-record.test.ts": "931d020bc1890f1ee358ff2245c3df00ce6be820a4e4e0a00e8011935f27ec47"
+      },
+      "previousRecordSha256": "79e20280ba0a9a38c0111fcd9cb7494237d1e93e29be30577c0339a8f9a109d8",
+      "basis": "Founder approved updating the public \"What independent means today\" disclosure with the separately hosted static WLS Verifier status, the no-cookie reason for static hosting, the 1 December 2026 phone contract test and the remaining open Stage 2 requirements, plus the matching disclosure regression check. Only these two source fingerprints are refreshed; Stage 1 scope, profiles, vectors, evidence, proofs and acceptance date are unchanged. This is not a new Stage 1 acceptance or Stage 2 acceptance."
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "checkedHead": "1234567890abcdef1234567890abcdef12345678",
+  "requested": ["chromium", "firefox", "webkit"],
+  "engines": [
+    {
+      "engine": "chromium",
+      "status": "passed",
+      "apiEvidence": { "apis": 106, "cases": 2008, "executions": 4016, "retained": 254, "maximum": 106, "empty": 106, "malformed": 1436, "recovery": 106 },
+      "apiChecksComplete": true,
+      "browserTeardown": "complete"
+    },
+    {
+      "engine": "firefox",
+      "status": "passed",
+      "apiEvidence": { "apis": 106, "cases": 2008, "executions": 4016, "retained": 254, "maximum": 106, "empty": 106, "malformed": 1436, "recovery": 106 },
+      "apiChecksComplete": true,
+      "browserTeardown": "complete"
+    },
+    {
+      "engine": "webkit",
+      "status": "passed",
+      "apiEvidence": { "apis": 106, "cases": 2008, "executions": 4016, "retained": 254, "maximum": 106, "empty": 106, "malformed": 1436, "recovery": 106 },
+      "apiChecksComplete": true,
+      "browserTeardown": "complete"
+    }
+  ],
+  "hostTeardown": "complete",
+  "exitCode": 0
+}

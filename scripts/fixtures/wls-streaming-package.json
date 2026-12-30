@@ -1,0 +1,10 @@
+{
+  "profile": "WLS-PACKAGE/1",
+  "name": "example.streaming-consumer",
+  "version": "0.1.0",
+  "executionProfile": "WLS-BINARY-STREAM/1",
+  "dependencies": {
+    "@wls/streaming-hashing": "0.1.0"
+  },
+  "programs": ["stream.sha256"]
+}

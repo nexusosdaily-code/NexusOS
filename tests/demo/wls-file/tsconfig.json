@@ -1,0 +1,6 @@
+{
+  "extends": "../../../tsconfig.json",
+  "include": ["./*.ts", "./*.tsx", "../../../scripts/wls-file-demo.ts"],
+  "exclude": [],
+  "compilerOptions": { "incremental": false }
+}

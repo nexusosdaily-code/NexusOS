@@ -100,10 +100,10 @@ export const HUB_LANES: readonly HubLaneDescriptor[] = [
     headerBits: "0001",
     key: "DIRECT_MESSAGING",
     label: "Direct Messaging & Notes",
-    purpose: "Private or public direct messages and shared notes in their own isolated lane.",
+    purpose: "Private messages and shared notes in their own lane. Messages sent before message locking are not encrypted.",
     href: "/inbox",
     defaultVisibility: "private",
-    cryptographyRule: "X-Wing + AES-256-GCM + ML-DSA-65 (private) or ML-DSA-65 signed (public)",
+    cryptographyRule: "New messages locked on device (X-Wing)",
     allowAutoExecute: false,
   },
   {

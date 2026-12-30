@@ -87,3 +87,5 @@ Fresh clone of `main` with the change applied, Node 22.23.4, `npm ci`.
 - Security triage check: passed.
 
 GitHub's own check results are on the pull request.
+
+- Merged: https://github.com/nexusosdaily-code/NexusOS/pull/83 (all three GitHub checks passed).

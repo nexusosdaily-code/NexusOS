@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NexusOS monetary verification — rollout audit</title>
+<style>
+:root{color-scheme:dark}body{font:16px/1.65 system-ui,sans-serif;background:#090f1c;color:#e2e8f0;margin:0}
+main{max-width:1000px;margin:auto;padding:32px 20px}h1,h2,h3{line-height:1.25;color:#f8fafc}h2{margin-top:38px}
+a{color:#67e8f9}code{overflow-wrap:anywhere;color:#a5f3fc}table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:12px;border:1px solid #334155;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+th{background:#172338}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}.notice{border:1px solid #b7791f;background:#322810;padding:18px;border-radius:8px}
+.muted{color:#a9b6ca}li{margin-bottom:8px}@media(max-width:600px){table,tbody,tr,td{display:block}thead{display:none}td:first-child{font-weight:bold;background:#172338}main{padding:20px 12px}}
+</style></head><body><main>
+<p class="muted">NexusOS · public technical disclosure · 18 November 2026</p>
+<h1>Monetary verification: a restricted rollout, not blanket financial clearance</h1>
+<div class="notice"><strong>New NXT-only bundles, verified Blink BOLT11 payments and individually approved, funded sats staking operations are enabled.</strong>
+Other monetary operations and financial automation are paused. New sats stakes issue no WNUSD. Existing historical balances, positions,
+queues and historical records are preserved, not repaired or retroactively certified.
+This audit does not authorise publishing, spending live funds, automatic refunds or settlement retries.</div>
+<p>These controls apply when this updated build runs; they do not remotely change an older deployment.
+Do not send funds to previously displayed addresses or invoices while payment paths are paused.
+External funds can still arrive, but this build does not automatically credit or settle them.</p>
+
+<h2>What changed</h2>
+<p>The earlier spectral ledger used separate, best-effort writes. A wallet operation could commit
+while its subsequent ledger write failed. Some legacy “confirmed” labels described stored state,
+not checked cryptographic membership or independently confirmed settlement.</p>
+<p>The supported bundle path now commits its exact NXT debit, linked internal WNUSD issuance,
+authoritative transaction receipt, private verification receipt and NexusOS monetary commitment
+in the <strong>same PostgreSQL transaction</strong>. Failure to persist any required part rolls back
+the financial posting. This is a connection to the existing NexusOS block store, not a second balance ledger.</p>
+
+<h2>Coverage and availability</h2>
+<p>The source inventory classified <strong>127 route candidates: 4 integrated, 95 paused and 28
+individually reviewed non-monetary routes</strong>. The inventory is a review aid, not a complete
+SQL parser or proof of all future code. A separate shared database-pool boundary rejects
+unintegrated writes to the identified monetary tables, including non-HTTP callers.</p>
+<table><thead><tr><th>Area</th><th>Disposition</th><th>Boundary / evidence</th></tr></thead><tbody>
+<tr><td>NXT-only bundle collateral and linked WNUSD issuance</td><td>Integrated for new requests only</td><td>Authenticated account and locked-wallet checks; exact base-unit NXT amount; linked issuance, custody and authorisation records; atomic inclusion; stable request identity and durable replay.</td></tr>
+<tr><td>NXT/sats transfers, tips, fees, donations and paid service operations</td><td>Paused</td><td>HTTP 423 with an explicit rollout reason before the legacy handler. Includes legacy developer messaging, fee-bearing upload/document endpoints, ordinal/treasury effects and donation paths.</td></tr>
+<tr><td>New Blink BOLT11 payments</td><td>Integrated through the labelled verified-payment controls</td><td>Owner-bound durable intent and exact sats reservation precede a separately claimed, one-shot provider submission. Independent outgoing account evidence checks mainnet, BTC units, direction, invoice/hash, principal, fee and preimage. Settlement persists before separately recoverable NexusOS inclusion. No competing balance ledger.</td></tr>
+<tr><td>Deposits, other Lightning providers, address payments, Bitcoin withdrawals, sweep and legacy queue retries</td><td>Paused</td><td>No legacy submission or automatic settlement. Settlement-by-GET and HEAD is held too. Existing queues, ambiguous obligations and custody destinations remain unchanged. Legacy provider evidence is not relabelled as a new verified receipt.</td></tr>
+<tr><td>Swaps, liquidity pools, airdrops, Rune/ordinal minting and marketplace settlement</td><td>Paused</td><td>Requests are rejected before mint/broadcast/payment handlers. Funded queues and existing asset protections are preserved.</td></tr>
+<tr><td>Reviewed sats stakes, extensions, claims and unstaking</td><td>Individually approved new positions only</td><td>The V2 adapter binds the owner's exact request and founder-reviewed backing/funding evidence. NXT rewards are debited from the approving founder into a position reserve before payment. Claims/extensions require maturity. Principal, integer rewards, zero fees, and penalties to treasury commit atomically with verification.</td></tr>
+<tr><td>Historical stakes, linked WNUSD, collateral mint/redemption and bundle unwrapping</td><td>Paused</td><td>No automatic historical backfill, balance repair, redemption, disputed-balance reclassification or agreement-lock release. New sats stakes explicitly issue no WNUSD. Old staking handlers stay held.</td></tr>
+<tr><td>Contract funding/execution and monetary state</td><td>Paused</td><td>Server execution/funding routes held; monetary and contract-state tables protected. Browser-local computation is not a funds transfer.</td></tr>
+<tr><td>P2P purchases, delivery acceptance, releases/refunds and tips</td><td>Paused</td><td>Existing holds remain held. A delivery action cannot use the old path to release money without new verification.</td></tr>
+<tr><td>Authorised corrections, refunds and historical reconciliation</td><td>Financial application paused</td><td>Existing read-only evidence is retained. No new historical confirmation, balance repair or correction credit is manufactured.</td></tr>
+<tr><td>Mining, legacy ledger backfill, watcher credits and financial agents</td><td>This build: paused in either environment</td><td>Known automatic financial launch points, legacy auditor, scheduler confirmation and wallet-correction loops are held. New receipt inclusion pays no mining reward and charges no synthetic fee.</td></tr>
+<tr><td>Authentication, PIN protection, outgoing restrictions, free communication and metadata</td><td>Reviewed non-monetary operations remain available</td><td>Zero-only wallet provisioning and PIN-only updates are narrowly admitted. Address changes do not authorise settlement. Starting watched-wallet credit processing is held.</td></tr>
+</tbody></table>
+<p><strong>Interface connection:</strong> the shared restriction and owned-receipt panel is mounted
+in the application shell. Its financial-page coverage includes the Hub, wallet, staking, stablecoin,
+bundle, pools, marketplace/P2P, developer keys, contracts, files/documents, spectral storage/workspace,
+auditor/blockchain, community and crowdfunding screens. It provides labelled receipt refresh,
+sign-in guidance, exact amounts and linked issuance, unavailable/reconciliation states and this audit.
+Legacy histories are not relabelled as newly verified.</p>
+<details><summary>Complete scanned route inventory: 127 candidates</summary>
+<p>Disposition is for this build. The table above explains the corresponding financial area and
+interface. Runtime wildcard holds and the SQL boundary also cover callers not individually
+enumerated by the literal-route inventory. Adjacent metadata writes within held financial namespaces
+can also be unavailable; an unavailable address-book write is not a claim that it moved money.</p>
+<h3>Integrated: 4</h3><pre>POST /api/spectral-bundles/create
+POST /api/lightning/verified-pay
+POST /api/lightning/verified-payments/:id/:action
+POST /api/verified-sats-staking</pre>
+<p>The <code>verified-payments/:id/:action</code> route admits only <code>submit</code>, <code>reconcile</code> and <code>include</code>
+for an owned intent. It does not admit arbitrary retry/refund actions. The old <code>/api/lightning/pay</code>
+handler remains paused and is not the new send path.</p>
+<h3>Paused: 95</h3><pre>POST /api/p2p/listings/:id/buy
+POST /api/p2p/orders/:id/action
+POST /api/p2p/tips
+POST /api/campaign/donate
+POST /api/wallet/transfer
+POST /api/keys
+POST /api/dev/message
+POST /api/files/upload
+POST /api/secure-documents
+POST /api/agent-bus/send
+POST /api/blockchain/transact
+POST /api/blockchain/mine
+POST /api/spectral-db/store
+POST /api/spectral-db/store-file
+POST /api/spectral-db/audit-mine
+POST /api/spectral-db/audit-backfill
+POST /api/transmit/ordinal
+DELETE /api/spectral-db/:id
+POST /api/blockchain-auditor/config
+POST /api/blockchain-auditor/trigger
+POST /api/spectral-workspace/video
+POST /api/governance/proposals
+POST /api/governance/proposals/:id/vote
+POST /api/btc-bridge/inscriptions/:key
+POST /api/btc-bridge/inscribe/:id
+POST /api/btc-bridge/inscribe-manual
+POST /api/btc-bridge/brc20/deploy
+POST /api/btc-bridge/brc20/mint
+POST /api/btc-bridge/runes/inscribe-art
+POST /api/btc-bridge/runes/etch
+POST /api/btc-bridge/runes/mint
+POST /api/community/mint
+POST /api/staking/stake
+POST /api/staking/claim
+POST /api/staking/unstake
+POST /api/fractal/inscribe
+POST /api/swap/nxt-to-fb
+POST /api/swap/fb-to-nxt
+POST /api/lightning/queue/retry/:txId
+POST /api/lightning/sync-blink-balance
+POST /api/lightning/invoice
+GET /api/lightning/invoice/check
+POST /api/lightning/invoice/recheck-pending
+GET /api/lightning/invoice/:hash
+POST /api/lightning/pay
+POST /api/lightning/swap/to-nxt
+POST /api/lightning/swap/to-sats
+POST /api/lightning/withdraw-to-btc
+POST /api/lightning/get-invoices
+POST /api/lightning/send-to-ln-address
+POST /api/admin/watched-wallets
+DELETE /api/admin/watched-wallets/:address
+POST /api/admin/reconcile-ledger
+PUT /api/admin/wnsp-io-address
+POST /api/lightning/address-book
+POST /api/lightning/send
+POST /api/lightning/stake
+POST /api/lightning/unstake/:id
+POST /api/lightning/extend/:id
+POST /api/lightning/tip
+POST /api/rune-swap/nxt-to-rune
+POST /api/pipeline/step2
+POST /api/rune-swap/rune-to-nxt
+POST /api/rune-swap/rune-to-sats
+POST /api/rune-swap/sats-to-rune
+PATCH /api/admin/orders/:id
+POST /api/marketplace/psbt/:id
+POST /api/btc/wnsp-btc/force-etch
+POST /api/btc/wnsp-btc/reset-etch
+POST /api/btc/wnsp-wavelengthscript/force-etch
+POST /api/rune/mint
+POST /api/rune/stake
+POST /api/rune/claim/:id
+POST /api/rune/unstake/:id
+POST /api/btc/deposit/claim
+POST /api/marketplace/list
+POST /api/marketplace/buy/:id
+POST /api/wnusd/mint
+POST /api/wnusd/redeem
+POST /api/wnusd/backfill
+POST /api/wsats/mint
+POST /api/wsats/redeem
+POST /api/lp/add
+POST /api/lp/remove
+POST /api/lp/swap
+POST /api/airdrop/campaigns
+POST /api/airdrop/claim/:id
+POST /api/crowdfund/zap-goal
+POST /api/spectral-bundles/:id/unwrap
+POST /api/contracts
+PATCH /api/contracts/:id
+DELETE /api/contracts/:id
+POST /api/contracts/:id/deploy
+POST /api/app/:slug/run
+POST /api/contracts/:id/fund</pre>
+<h3>Reviewed non-monetary: 28</h3><pre>POST /api/p2p/listings
+POST /api/p2p/live/:streamId/guests
+POST /api/auth/nostr
+POST /api/auth/register
+POST /api/auth/login
+POST /api/auth/recover
+POST /api/wallet/pin/set
+POST /api/wallet/pin/verify
+POST /api/dev/transpile
+POST /api/ide/transpile
+POST /api/messages/send
+POST /api/messages/:id/read
+POST /api/messages/:id/decode
+POST /api/streams
+POST /api/streams/:streamId/join
+POST /api/streams/:streamId/heartbeat
+POST /api/transmission/report
+POST /api/wnsp/register
+POST /api/network/nodes/register
+PUT /api/user/lightning-address
+PUT /api/user/admin-btc-wallet
+POST /api/admin/block-withdrawals
+POST /api/admin/wallet-lock/[account-specific suffix redacted]
+POST /api/campaign/start
+POST /api/campaign/stop
+POST /api/crowdfund/fire-promo
+POST /api/wave-vault
+POST /api/wave-vault/:id/grants</pre>
+<p>One account-specific route suffix is deliberately redacted. “Reviewed non-monetary” describes
+financial effects, not a new access grant. Existing authentication,
+founder-only restrictions, privacy checks and campaign holds remain in force.</p></details>
+
+<h2>What “verified inclusion” actually means</h2>
+<ol>
+<li>The versioned private receipt binds the owner, request identity, authoritative source receipt,
+asset/network, exact integer amount/fee, linked WNUSD issuance and original authorisation evidence.</li>
+<li>A cryptographically random 256-bit nonce blinds the public SHA-256 commitment. The public
+block contains the commitment and a random receipt identifier, not the amount, account, destination,
+private nonce, request identity or collateral terms.</li>
+<li>A transaction-scoped advisory lock serialises monetary block append across accounts.
+Each monetary block binds its number, receipt commitment and preceding monetary block hash.
+The existing NexusOS block table stores this explicitly versioned monetary segment.</li>
+<li>The verifier recomputes private commitments and authoritative source/authorisation snapshots;
+checks actual block membership, zero reward, block number, uniqueness and every monetary-segment link.
+A saved “success” or “confirmed” label alone is not sufficient.</li>
+<li>Authenticated receipt reads are owner-scoped, no-store, and use a repeatable read-only snapshot.
+Evidence-read failure or tampering does not display a fresh verified result.</li>
+<li>Receipt caches are separated by account. The <code>X-Monetary-Owner</code> request header
+binds the displayed account to the authenticated server session; a stale tab with a changed session
+is rejected before any private receipt query. Changing account removes the old receipt cache.</li>
+</ol>
+
+<h2>States and privacy</h2>
+<p><strong>Internal posted</strong> describes the supported application-ledger mutation.
+<strong>Verified inclusion</strong> describes the recomputed NexusOS commitment and membership.
+<strong>Reconciliation required</strong> means evidence does not validate.
+<strong>Unavailable</strong> means a fresh evidence check could not be completed.
+These inclusion/internal-posting labels alone do not mean a Bitcoin/Lightning payment settled.</p>
+<p>The Lightning wallet separately reports <strong>Pending submission</strong> (durably reserved,
+not sent), <strong>Reconciliation required</strong> (submission claimed but no admissible settlement
+receipt), and <strong>Provider settled</strong> (independently checked outgoing evidence).
+It reports inclusion as a separate state. Inclusion/readback failure never sends again.
+The owner can refresh evidence, explicitly submit a pending intent once, check settlement only,
+or recover inclusion only using labelled mobile controls. Account changes remove old cached
+evidence; unavailable reads hide earlier success.</p>
+<p>The private receipt panel shows exact units, linked identifiers and the distinction between
+internal WNUSD issuance and proof of dollars or reserves. Empty results mean no newly verified
+records were returned, not that the account had no historical transactions.</p>
+
+<h2>Limitations that must remain disclosed</h2>
+<ul>
+<li>This is an <strong>application-managed database integrity chain</strong>, not independently
+distributed consensus. A privileged operator controlling the database and application can rewrite both.
+No external witness, Bitcoin anchor, physical photonic execution or proof of reserves is claimed.</li>
+<li>The new hash-linked monetary segment does not cryptographically certify preceding legacy blocks
+or legacy spectral coordinates. Old “confirmed” labels are explicitly identified as legacy labels.</li>
+<li>Only Blink mainnet BTC-wallet BOLT11 sends are integrated. Account discovery uses the authenticated
+provider API, never a destination or wallet identifier supplied by the caller. No provider I/O occurs
+under database row locks. There is no automatic retry after a claimed submission, even after a crash
+before submission. Read-only reconciliation may recover a paid outcome without resending.</li>
+<li>Invoice principal and fee reserve use exact integer sats. Blink's outgoing
+<code>settlementAmount</code> is the negative total debit including its positive
+<code>settlementFee</code>; checked BTC currency and subtraction establish the principal.
+See the <a href="https://dev.blink.sv/api/btc-ln-send">provider send contract</a> and
+<a href="https://github.com/GaloyMoney/blink/blob/main/core/api/src/domain/wallets/settlement-amounts.ts">settlement calculation</a>.
+Missing, fractional, conflicting or over-budget fees do not assert settlement or release the hold.</li>
+<li>The fee reserve is <strong>not a provider-enforced routing-fee cap</strong>: Blink's send
+input does not expose one. Only a verified paid receipt releases unused fee reserve once.
+Timeouts, missing provider records, worker crashes, explicit rejection and invoice expiry never
+automatically refund or resend a payment. Rejected and over-budget outcomes remain reserved for
+separate authorised review. A local reservation is not proof that the provider holds adequate funds.</li>
+<li>The verifier currently fails closed above 10,000 monetary blocks; payment preparation also
+fails closed above 10,000 historical invoice records pending a paginated identity verifier.
+The panels return the latest 50 owned records, not exhaustive lifetime statements. Historical
+invoice identities are checked without adopting, resending or refunding legacy queues.</li>
+<li>The SQL boundary inspects application-authored mutation targets; it is not a hostile-SQL sandbox
+or database-administrator security boundary. Unknown new route candidates must be explicitly reviewed.
+The GeoIP-only secondary pool is not a monetary writer.</li>
+<li>No production schema changes, new database triggers/functions, live monetary tests or historical
+financial rewrites are part of this rollout. Existing platform/application startup behavior is not an
+assertion that every non-financial metadata write has ceased.</li>
+</ul>
+
+<h2>Verification evidence</h2>
+<ul>
+<li><code>server/verified-lightning.postgres.integration.test.ts</code>: disposable socket-only
+PostgreSQL, mock-only provider, durable intent rollback/replay, concurrent tabs exceeding pool size,
+crash/confirmation loss, exact-unit evidence mismatch, outgoing holds, source/readback tampering
+and inclusion-only recovery. No application startup or funded worker imports.</li>
+<li><code>scripts/test-browser-verified-lightning.mjs</code>: native synthetic payment controls,
+lost confirmations, separate settlement/inclusion, 320/390/1280-pixel layouts, unavailable evidence,
+changed-session rejection, account switching, delayed old responses and sign-out. All API data
+and payment actions are synthetic; unexpected requests and external sockets are rejected.</li>
+<li><code>server/monetary-policy.test.ts</code>: monetary table guards, zero-only provisioning,
+PIN protection, short-lived posting scope, pool/client/callback interfaces, route inventory,
+native blocked HTTP/HEAD submissions, exact units and block-link/membership tampering.</li>
+<li><code>server/legacy-wallet.postgres.integration.test.ts</code>: socket-only disposable PostgreSQL,
+synthetic balances, real transaction rollback, concurrent intents/accounts, durable replay,
+receipt/source/issuance/authorisation tampering and blinded public payload checks.</li>
+<li><code>client/src/components/monetary-verification-panel.test.tsx</code>: signed-out behavior,
+exact amounts, failed reads, reconciliation state, empty history, refresh and linked issuance.</li>
+<li><code>server/bundle-valuation.test.ts</code>: integer quote and issuance arithmetic,
+explicit nonnegative half-up rounding, large half-sat boundaries and invalid quotes.
+Exact quote evidence is bound into the private commitment.</li>
+<li><code>scripts/test-browser-monetary-verification.mjs</code>: real component in a separate local
+fixture, native browser requests, small/mobile widths, long identifiers, failed refresh, tampering and
+reload. No application account, provider credentials or real funds are used.</li>
+<li><code>scripts/audit-monetary-coverage.ts</code>: reproducible read-only route inventory.</li>
+</ul>
+<p id="release-validation" class="notice"><strong>Verification uses synthetic accounts and disposable data only.</strong>
+Focused PostgreSQL, monetary-boundary, receipt-panel, native-browser and TypeScript checks cover
+the restored payment and staking flows. Browser fixtures do not use real sign-in, provider credentials or funds.
+The earlier bundle rollout's release counts are not claims about this changed build.
+This is not clearance for legacy positions or held payment paths. No live payment, wallet change,
+production repair, migration or publishing is part of this work.</p>
+<p>The staking build passed its standard production build, bundle budgets, required preloads and
+startup-safety checks before synchronising with the restored payment work. The streaming negative-control
+check previously failed because a sanitised host setup lacked its pinned Nix configuration; preserving
+that setup configuration made the check pass without exposing application credentials, changing a
+browser assertion or weakening a budget. Release checks must be rerun after combining changes.
+No earlier rollout's counts are presented as a fresh clearance for the combined build.</p>
+<h2>Sats staking boundary</h2>
+<p>New approvals require a recorded founder-admin review of attributable principal backing and reward-funding
+evidence, an exact operation and a matching account/position snapshot. No approval is generated at startup.
+Private evidence references are reviewed by the operator, not independently authenticated by NexusOS.
+The existing audit ledger is trusted; this is not a cryptographic BTC signature or proof of reserves.</p>
+<p>Stake reserves principal and pre-funded NXT. A mature claim releases only the remaining reward;
+a mature extension pays the prior reward and reserves new funding. Unstake returns principal once.
+Any remaining-time penalty is rounded half-up to one NXT base unit, sent to treasury and never burned.
+The owner's maximum penalty consent is checked at posting. All fees are zero.
+New stakes have no linked issuance; historical WNUSD is neither backfilled nor redeemed.</p>
+<p>The separate V2 staking adapter preserves V1 bundle canonical bytes. Both use the unchanged blinded
+block envelope. Parent receipts, source journals, reviewed authority and inclusion are checked on read.
+Altered evidence is marked for reconciliation. Account-held positions remain unavailable with a reason.
+Mobile controls save an exact owner-specific retry body before sending; lost responses and COMMIT
+acknowledgements recover the original outcome, not another withdrawal. Recovery remains possible from
+the server's committed offer on another device.</p>
+<p>Staking checks use disposable socket-only PostgreSQL and
+isolated synthetic browser responses. They do not use real accounts, providers or live funds.</p>
+<p><a href="/lightning">Open the wallet</a> · <a href="/blockchain">Open owned receipt evidence</a></p>
+</main></body></html>

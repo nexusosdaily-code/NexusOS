@@ -1,0 +1,176 @@
+{
+  "format": "WLS_P2P_CONTENT_CHANNELS/1-KAT/1",
+  "schema": "WLS_P2P_CONTENT_CHANNELS/1",
+  "note": "Synthetic, labelled inputs only. Regenerate with scripts/p2p-content-channels-vectors.ts --write; the WLS_PQ_ENVELOPE/1 and /2 vectors are unaffected.",
+  "constants": {
+    "channels": [
+      {
+        "name": "file",
+        "id": 1
+      },
+      {
+        "name": "notes",
+        "id": 2
+      },
+      {
+        "name": "control",
+        "id": 3
+      }
+    ],
+    "secretInfo": "NEXUS-WLS-P2P-CONTENT-CHANNEL/1 session-secret",
+    "keyDomain": "NEXUS-WLS-P2P-CONTENT-CHANNEL/1 channel-key",
+    "aadDomain": "NEXUS-WLS-P2P-CONTENT-CHANNEL/1 aad",
+    "contentType": "application/vnd.wls.p2p-content-channel; v=1",
+    "capableParam": "wls-content-channels=1",
+    "frameVersion": 1
+  },
+  "inputs": {
+    "seedDerivation": "bytes = SHA-256(UTF8(\"WLS-P2P-CONTENT-CHANNELS-V1-KAT-SEED:<name>\") || u32be(0)) || ...; truncated",
+    "rngDerivation": "stream = SHA-256(UTF8(\"WLS-P2P-CONTENT-CHANNELS-V1-KAT-RNG\") || u32be(0)) || SHA-256(... || u32be(1)) || ...; each nonce consumes the next 12 bytes",
+    "sessionId": "1f8b4ccd45495e4c674a87c94d60cea2",
+    "epoch0RootKey": "d944d3ecdfa0e6313d2c5d79f202f3cf7c225a88edaca8095cbc0e597ce10004"
+  },
+  "secret": "465d0f83014114fda0bba88948f6b0e4e00078b1efed43ff9cf940c004c31f1b",
+  "keys": [
+    {
+      "channel": "file",
+      "epoch": 0,
+      "info": "[\"NEXUS-WLS-P2P-CONTENT-CHANNEL/1 channel-key\",0,\"file\"]",
+      "key": "fa4d8cbf7c3603b514109ba6a50e671f8cd16445b7cfa08203359773e3254219"
+    },
+    {
+      "channel": "file",
+      "epoch": 1,
+      "info": "[\"NEXUS-WLS-P2P-CONTENT-CHANNEL/1 channel-key\",1,\"file\"]",
+      "key": "e138ab5cefb7cbe65246b5527ab58ddc46d44fa9f165e37ff91e588509d64f9c"
+    },
+    {
+      "channel": "file",
+      "epoch": 2,
+      "info": "[\"NEXUS-WLS-P2P-CONTENT-CHANNEL/1 channel-key\",2,\"file\"]",
+      "key": "448e6c1ff86809a7ed3facb074aa74b94bf7f7d43694b83f8d8ff4f26574cd28"
+    },
+    {
+      "channel": "notes",
+      "epoch": 0,
+      "info": "[\"NEXUS-WLS-P2P-CONTENT-CHANNEL/1 channel-key\",0,\"notes\"]",
+      "key": "984f71e6a67fc8e02213380e5ab8bee24b0bb4e8e754cc93fb01f819e8571361"
+    },
+    {
+      "channel": "notes",
+      "epoch": 1,
+      "info": "[\"NEXUS-WLS-P2P-CONTENT-CHANNEL/1 channel-key\",1,\"notes\"]",
+      "key": "3d7e6daeea517c6d39121e346d0ba5de0ecebd21a04969e3e22095255d693c3b"
+    },
+    {
+      "channel": "notes",
+      "epoch": 2,
+      "info": "[\"NEXUS-WLS-P2P-CONTENT-CHANNEL/1 channel-key\",2,\"notes\"]",
+      "key": "84fc40b7a45f4e9d0bf3fa31f0074e7a1e2402c8a4b11276463c05225443a51c"
+    },
+    {
+      "channel": "control",
+      "epoch": 0,
+      "info": "[\"NEXUS-WLS-P2P-CONTENT-CHANNEL/1 channel-key\",0,\"control\"]",
+      "key": "ab56b28f9ec55379843ae45d076c86d115a523d6e8ed42125b732fdc8fd5a507"
+    },
+    {
+      "channel": "control",
+      "epoch": 1,
+      "info": "[\"NEXUS-WLS-P2P-CONTENT-CHANNEL/1 channel-key\",1,\"control\"]",
+      "key": "33919a8d2c4e7345f1dd899ec43077ac99644ed867a7aa5fbda89bf8f70e0fea"
+    },
+    {
+      "channel": "control",
+      "epoch": 2,
+      "info": "[\"NEXUS-WLS-P2P-CONTENT-CHANNEL/1 channel-key\",2,\"control\"]",
+      "key": "3f715b013cb02751d1bf59f00f98461f197ea625e661e9b8f1151d23488186db"
+    }
+  ],
+  "frames": [
+    {
+      "channel": "file",
+      "channelId": 1,
+      "epoch": 0,
+      "label": "p2p:chunk:0",
+      "plaintextUtf8": "file piece 0 (synthetic)",
+      "nonce": "977e9ef8443ae7600bb8f0b4",
+      "aad": "[\"NEXUS-WLS-P2P-CONTENT-CHANNEL/1 aad\",\"1f8b4ccd45495e4c674a87c94d60cea2\",0,\"file\",\"p2p:chunk:0\"]",
+      "frame": "010100000000977e9ef8443ae7600bb8f0b465aa930609e79cb7a024a3e97d2cb7e43761c02642b29126b2f880042c9ed62b8535c372ec922889",
+      "refusedOn": [
+        "notes",
+        "control"
+      ]
+    },
+    {
+      "channel": "file",
+      "channelId": 1,
+      "epoch": 1,
+      "label": "p2p:chunk:16",
+      "plaintextUtf8": "file piece 16 (synthetic)",
+      "nonce": "a2053825b823ef9fc0c327d2",
+      "aad": "[\"NEXUS-WLS-P2P-CONTENT-CHANNEL/1 aad\",\"1f8b4ccd45495e4c674a87c94d60cea2\",1,\"file\",\"p2p:chunk:16\"]",
+      "frame": "010100000001a2053825b823ef9fc0c327d25a62f8ec93f7a497cf15919317b855a76f96e14a5752b08e4b05453de9384bd13eaa61521bd2323376",
+      "refusedOn": [
+        "notes",
+        "control"
+      ]
+    },
+    {
+      "channel": "notes",
+      "channelId": 2,
+      "epoch": 1,
+      "label": "p2p:msg",
+      "plaintextUtf8": "Kia ora — a mid-transfer note",
+      "nonce": "b5327db6a30a150e95c8d65c",
+      "aad": "[\"NEXUS-WLS-P2P-CONTENT-CHANNEL/1 aad\",\"1f8b4ccd45495e4c674a87c94d60cea2\",1,\"notes\",\"p2p:msg\"]",
+      "frame": "010200000001b5327db6a30a150e95c8d65c5680015830bcad46d4f8adbf996a6f65a4dc6e79213b2d7954f505b52718eff1d8966c6048acdd3d18e6b736d8884d",
+      "refusedOn": [
+        "file",
+        "control"
+      ]
+    },
+    {
+      "channel": "notes",
+      "channelId": 2,
+      "epoch": 0,
+      "label": "p2p:reply",
+      "plaintextUtf8": "A receiver reply (outside the ratchet, epoch 0)",
+      "nonce": "cba7a88bb86e9019a8b50614",
+      "aad": "[\"NEXUS-WLS-P2P-CONTENT-CHANNEL/1 aad\",\"1f8b4ccd45495e4c674a87c94d60cea2\",0,\"notes\",\"p2p:reply\"]",
+      "frame": "010200000000cba7a88bb86e9019a8b50614bd49d356ad3eeec0e0f426d8ce638718053748679a7f238a3e1b72d6e3e7bd1776dfc96246d89ebc9684346e64b95f7e5db668acc73ebbe9e4715ef9192244",
+      "refusedOn": [
+        "file",
+        "control"
+      ]
+    },
+    {
+      "channel": "control",
+      "channelId": 3,
+      "epoch": 2,
+      "label": "p2p:end",
+      "plaintextUtf8": "{\"type\":\"end\",\"sha256\":\"00\"}",
+      "nonce": "495734a680de6d4c6e617e6c",
+      "aad": "[\"NEXUS-WLS-P2P-CONTENT-CHANNEL/1 aad\",\"1f8b4ccd45495e4c674a87c94d60cea2\",2,\"control\",\"p2p:end\"]",
+      "frame": "010300000002495734a680de6d4c6e617e6c742746ee92620799630d974dc3da9dabd22a6a81bdffa9a9f4ebea370d8997242f1514b6c8a05c029c30b4a9",
+      "refusedOn": [
+        "file",
+        "notes"
+      ]
+    },
+    {
+      "channel": "control",
+      "channelId": 3,
+      "epoch": 2,
+      "label": "p2p:ack:final",
+      "plaintextUtf8": "{\"schema\":\"synthetic-receipt\",\"ackedEpoch\":2}",
+      "nonce": "3a1a6797832743bc0e6c1705",
+      "aad": "[\"NEXUS-WLS-P2P-CONTENT-CHANNEL/1 aad\",\"1f8b4ccd45495e4c674a87c94d60cea2\",2,\"control\",\"p2p:ack:final\"]",
+      "frame": "0103000000023a1a6797832743bc0e6c17050aed258773f734eb647a7a6795732de75a9f72579bed39adee49ac10e075de911cd31a7bf86cb3626eb9a01cc025021d792da2aace8025cee91b01f1fd",
+      "refusedOn": [
+        "file",
+        "notes"
+      ]
+    }
+  ]
+}

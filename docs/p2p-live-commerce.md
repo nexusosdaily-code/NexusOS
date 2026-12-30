@@ -181,8 +181,10 @@ Legacy shared-wallet audit outcome:
   or paused when ownership/event attribution cannot be established.
 - A provider timeout is not proof of failure. Unknown payments remain reserved;
   blind retry/refund and historical on-chain resubmission are disabled.
-- The non-destructive Rune record-capacity migration is prepared and tested,
-  not applied to application data. The default P2P gate is deliberately retained.
+- The non-destructive Rune record-capacity migration is tested and now applied
+  to development. The release review found the older production field sizes;
+  production must receive and verify the normal managed publishing schema diff.
+  The default P2P gate is deliberately retained.
 - See the linked audit for the complete route inventory, stopped capabilities,
   compatibility requirements and isolated concurrency/rollback evidence.
 

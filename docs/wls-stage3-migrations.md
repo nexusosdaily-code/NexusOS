@@ -709,7 +709,8 @@ replay. No second proof system was added and no public block is created.
   verify in the Preview copy of WLS Verifier; wls-verify.live does not accept
   them yet.
 - **Limits:** about 129 characters per block (2,048-cycle VM limit). Longer
-  payloads are refused with a plain message.
+  payloads are refused with a plain message. *Superseded 8 December 2026: see
+  "Photonic Ledger proofs of full-length entries" below.*
 - **Evidence:** a block rebuilt from saved payloads and times was launched
   through the real build routes, exported, verified with a pinned fixture key
   and replayed to the same result; no public block or wallet row changed
@@ -720,6 +721,30 @@ replay. No second proof system was added and no public block is created.
   checked in a browser.
 
 These are shared-runtime results, not an independently implemented VM.
+
+## Photonic Ledger proofs of full-length entries (8 December 2026)
+
+Not a rule migration. Ledger proof programs now use the opt-in
+`WLS-CORE-TEXT/1` build profile (`docs/wls-core-text.md`): WLS reads the
+payload itself, 256 characters at a time inside a loop, instead of having each
+character code written out by the host.
+
+- **Limits:** any single entry up to the 4,096-character ledger limit can be
+  proven within the unchanged 2,048-cycle limit (a full 4,096-character entry
+  uses about 1,430 cycles; a short entry about 300). A block with several long entries can still pass
+  the limit and is refused; nothing is truncated.
+- **What it proves now also includes** the conversion of text to character
+  codes, which WLS performs under the documented code rule.
+- **Equivalence:** for short payloads (ASCII, escapes, emoji, lone surrogates,
+  decomposed accents) the looped program gives exactly the values of the
+  previous one-line-per-character WLS-CORE/1 program
+  (`client/src/lib/photonic-ledger-proof.test.ts`).
+- **Evidence:** a reloaded block with a 4,096-character entry was launched
+  through the real build routes, exported, verified with a pinned fixture key
+  and replayed to the same result
+  (`server/wls-build-launch.postgres.integration.test.ts`). Signing remains the
+  Preview pilot key; wls-verify.live does not accept these proofs yet. The
+  signed-in page was not visually checked in a browser.
 
 ## Stage 4 — step 1, scoped: Photonic Ledger history check (2 December 2026)
 

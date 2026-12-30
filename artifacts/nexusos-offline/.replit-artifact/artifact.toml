@@ -1,0 +1,24 @@
+kind = "mobile"
+previewPath = "/nexusos-offline/"
+title = "NexusOS Offline Sharing"
+description = "Native NexusOS companion for Bluetooth-only sharing and private WavelengthScript receipt reconciliation."
+version = "1.0.0"
+id = "artifacts/nexusos-offline"
+router = "expo-domain"
+
+[[services]]
+name = "expo"
+ensurePreviewReachable = "/status"
+paths = [ "/nexusos-offline/" ]
+localPort = 23203
+
+[services.development]
+run = "pnpm --filter @workspace/nexusos-offline run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/nexusos-offline", "run", "build" ]
+run = [ "pnpm", "--filter", "@workspace/nexusos-offline", "run", "serve" ]
+
+[services.env]
+PORT = "23203"
+BASE_PATH = "/nexusos-offline/"

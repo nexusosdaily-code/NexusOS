@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shared workspace: functional audit and integration plan</title>
+<style>
+body{margin:0;background:#f4f6f9;color:#17202e;font:16px/1.6 system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:36px 24px}h1{line-height:1.15}h2{margin-top:32px}h3{margin-bottom:6px}section,.summary{background:white;border:1px solid #dce2ea;border-radius:12px;padding:20px;margin:20px 0}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;vertical-align:top;padding:12px;border-bottom:1px solid #dce2ea}th{background:#eef3f8}.muted{color:#536477}.notice{border-left:4px solid #177889;padding-left:14px}code{overflow-wrap:anywhere}li{margin:7px 0}@media(max-width:650px){main{padding:20px 12px}th,td{padding:8px;font-size:12px}section{padding:14px}}@media print{body{background:white}section{break-inside:avoid}}
+</style>
+</head>
+<body><main>
+<p class="muted">NexusOS · Development review · 16 November 2026 · Learning Lab scope updated 17 November 2026</p>
+<h1>Shared workspace: functional audit and integration plan</h1>
+<section>
+<h2>Combined workspace · participant confirmation</h2>
+<p><strong>Result:</strong> the founder explicitly answered “Yes, combined checks passed” when asked whether the passed physical tests included the new combined Call / Files / Learning Lab view, rather than only earlier standalone component tests.</p>
+<p><strong>Confirmed scope:</strong> the question covered live audio and video during training, cancellation and panel switching, plus accepted file receipt after leaving media in an already-open independent receiver. This is participant-reported confirmation, including audible playback, not an independent agent observation or a synthetic browser result. Earlier physical call and file-sharing successes remain separate valid evidence; historical WLS learning evidence is not being relabelled as this test.</p>
+<p><strong>Setup and version record:</strong> no per-run device models, OS/browser versions, network topology, build identifier or execution date were supplied with this confirmation. The requested iPhone, iPad and Samsung matrix is therefore not a versioned compatibility certification. No specific setup, direction, duration or per-device result is inferred. No private footage, participant identities or room links are included.</p>
+<p><strong>Rotation clarification · 17 November 2026:</strong> when asked for physical phone-rotation evidence, the founder initially identified Chrome on iOS and Chrome on PC, then clarified that the checks were performed on PC Chrome, not by rotating the iOS device. This does not invalidate the earlier combined-check confirmation, but it does not establish portrait/landscape touch-control reachability, continuous participant audio/video or uninterrupted training and accepted transfer during physical phone rotation. Phone rotation remains unverified, not failed. Exact device, OS and browser versions and rotation-specific participant audio observations remain unavailable. No private footage was requested or included.</p>
+<p><strong>Owner acceptance · 17 November 2026:</strong> after clarifying the PC Chrome setup and the untested phone-rotation boundary, the founder explicitly stated “this task is complete”. The work is closed at the founder's direction with that scope limitation retained; closure is not a physical phone-rotation pass or a versioned mobile compatibility claim.</p>
+<p><strong>Audio-route clarification · reported 17 November 2026:</strong> the participant reported audio through the PC speakers and iPad speakers and explicitly confirmed “No, speakers only” when asked about connecting or disconnecting a headset during Lab training. Speaker playback is participant-confirmed; wired/Bluetooth headset transitions were not tested. The founder subsequently directed that this task is complete after clarifying that WLS coding does not require audio. The task is closed at the founder's direction, not recorded as a passed physical headset test.</p>
+<p><strong>Optional concurrent-call check, not a WLS prerequisite:</strong> coding WLS and using the Learning Lab require neither audio nor a headset nor an active P2P call. Untested headset transitions do not block Lab use or WLS work. If participants choose to test a call while Lab training runs, connect and disconnect a headset on one participant device at a time. For each transition, separately record whether A hears B and B hears A, the actual output route, any interruption, recovery time and required gestures. Record device/headset models, OS/browser versions and test date. Check that capture does not start or restart without explicit consent. No headset recovery or capture-consent outcome is inferred from the speaker-only report. Text observations suffice; keep private media and room links private.</p>
+<p>This confirmation supersedes the earlier pending-participant status below for the combined checks as reported. Earlier automated results remain attributed to their original runs; this update does not rerun them, publish the app or enable additional features.</p>
+</section>
+<section>
+<h2>Shared-session Learning Lab integration · development update</h2>
+<p>The existing <code>/streaming</code> room experience now includes labelled Call, Files and Learning Lab controls. The original <code>/learning-lab</code> route is retained. Both use the same Lab component, bounded worker jobs, fitted scaling, fractional learning and separate source-execution profile; no replacement learner, call protocol or file-transfer system was introduced.</p>
+<p>The media component (including its private call) stays mounted and visible during panel changes. File exchange opens only when Files is selected and stays mounted when hidden or when media is left. Its addressed offers and explicit receiver acceptance remain independent of room membership. Leaving media immediately tears down that room's Lab workers and media, even if the server confirmation is slow, without closing the file owner. Closing file exchange requires a separate warning and confirmation; navigating away, account changes, logout and page unmount release resources owned by this workspace.</p>
+<p>Lab inputs, source, model and results remain in memory in this browser. No new dataset upload, automatic participant sharing, persistence, payment, recording or publication was added. Existing screen sharing can still reveal visible Lab content; the workspace warns users to stop that screen share or select another window before editing. Existing explicit wallet controls remain separate and do not run on Lab actions.</p>
+<p><strong>Synthetic/native evidence:</strong> the isolated Chromium fixture runs the real <code>VideoStreaming</code>, <code>PrivateStreamCall</code>, file-exchange component/hook, native WebRTC and integrity workers. Identity and signaling use local stand-ins; capture uses browser-generated camera/microphone sources, with no external STUN. Remote call video decoded and continued advancing through panel switches, training, cancellation and an actual asynchronous worker exception. Two separately accepted files completed with exact source/download byte comparisons; the second completed after leaving media with a Lab job pending. All six workers closed before browser-context teardown. No unexpected HTTP/WebSocket requests were attempted. This does not prove real signaling, independent-device connectivity, audible playback, mobile suspension or physical-device behavior.</p>
+<p><strong>Repeatable checks:</strong> <code>npm run test:browser-shared-session</code> passed the isolated combined-flow fixture. All 83 checks across nine focused/related client suites passed, covering stale result rejection, worker deadlines, retry after failure, account change/logout, confirmed file closure, input retention, media exit and unmount ownership, including the actual streaming-page active/lobby transition. <code>npm run check:types</code> and <code>vite build</code> also passed, including configured entry/vendor bundle-size limits. The standalone Lab's mobile-width preview was inspected; the signed-in combined view was exercised through the isolated synthetic fixture, not a real participant account.</p>
+<p><strong>Evidence boundary at the initial integration review:</strong> prior participant-confirmed physical call/broadcast video-and-audio and file-sharing results remained historical evidence for their tested configurations, not new tests of this combined workspace. Native Firefox/WebKit coexistence checks and participant-confirmed physical tests were then separate follow-up work; see the later participant confirmation above for the updated physical-check status. Chat, notes, scheduling, model persistence and automatic sharing are not part of this integration. The original assessment below is retained as the pre-integration plan, not the current implementation status of Call/Files/Lab.</p>
+</section>
+<section>
+<h2>Learning Lab implementation update · 17 November 2026</h2>
+<p>The first standalone browser Learning Lab is now implemented in development at <code>/learning-lab</code>, with labelled links from Spectral IDE and the Translator. It connects editable synthetic datasets, retained WLS fractional learning, optional fitted scaling, held-out evaluation, model/results inspection and separately executable editable WLS source.</p>
+<p>Verification: 26 new focused checks and 15 related IDE/Translator regression checks passed; TypeScript and the production frontend build passed. Native Chromium exercised six actual worker executions, range-error recovery, stale-result clearing and source execution, with zero new mutation requests during interaction and all six workers closed before context teardown. A mobile-width layout check passed.</p>
+<p>This update does not complete the combined calls/files/chat/notes workspace below. No production publishing, live payments, dataset upload or model persistence was added. Physical-device verification and native Firefox/WebKit checks of the new Lab interface remain separate work. The original review and its recorded evidence are retained below.</p>
+</section>
+<p>Scope: map the existing build across collaboration, learning, creator tools and diagnostics. This is an integration plan, not a declaration that new features have been implemented.</p>
+<div class="summary">
+<strong>Result:</strong> the project has reusable calling, file-transfer, broadcasting, wallet-navigation and learning components. They do not yet constitute one shared-session experience.
+<p><strong>Verification record:</strong> the workspace review passed 68 tests across 10 focused files. The subsequent WLS numerical review passed 542 tests across seven suites. These are separate recorded runs, not a fresh end-to-end test of an integrated workspace. This report update did not rerun those suites.</p>
+<p><strong>No operational changes:</strong> no application code edits, workflow restarts, publishing, real file transfers, camera access, payments or account changes were performed for this review.</p>
+</div>
+<section>
+<h2>1. Shared-session workspace</h2>
+<table><thead><tr><th>Capability</th><th>Existing evidence</th><th>Integration or new work</th></tr></thead><tbody>
+<tr><td>Private video/audio calls</td><td>Existing two-way call module; invitation, explicit device selection, microphone mute, leave/end and camera-switch controls. Prior participant-confirmed physical video-and-audio successes remain valid evidence.</td><td>Expose the existing flow inside a common session shell. It currently depends on a live-room host and a connected viewer, rather than independent direct dialing.</td></tr>
+<tr><td>P2P files</td><td>Addressed offers, receiver acceptance, progress, cancellation, completed receipt and verified integrity display. Prior user tests covered multiple types and files up to 109.6 MB.</td><td>Embed alongside the call without closing its socket or remounting active media. An invitation to a call must not authorize file receipt.</td></tr>
+<tr><td>Chat and shared notes</td><td>A separate messages route exists. The reviewed call and broadcast components do not provide a unified session chat or collaborative notes surface.</td><td>New session-scoped functionality. Audit the messaging service before reuse; decide retention, membership, concurrent edits and deletion first.</td></tr>
+<tr><td>Wallet</td><td>Shared navigation already connects wallet, files, calls and live setup. Tips use explicit confirmation with retained request identity for uncertain outcomes.</td><td>Offer a secondary wallet panel or explicit link, not automatic charges, payment-required invitations or a shared balance.</td></tr>
+</tbody></table>
+<h3>Proposed layout</h3>
+<p><strong>Header:</strong> session name, private/public audience, participants and connection state.<br>
+<strong>Main panel:</strong> existing live media and private-call controls.<br>
+<strong>Workspace panels:</strong> Files / Chat / Notes / Learning Lab / Diagnostics. Give the Learning Lab a full-width view when editing data or source, without ending the active call.<br>
+<strong>Secondary action:</strong> Wallet, with explicit payment confirmation.<br>
+<strong>Persistent controls:</strong> microphone, camera, leave/end and clear status.</p>
+<p class="notice">Switching panels must not end a call, discard a pending file or silently broaden the audience. No automatic camera access, recording or transcription is proposed.</p>
+</section>
+<section>
+<h2>2. WavelengthScript learning lab</h2>
+<p><strong>Scope:</strong> integrate the existing numerical-learning work into the browser workspace, rather than build a new learner or collapse distinct execution profiles into a single engine. This is an audit and integration plan; the combined Lab interface is not implemented by this report.</p>
+<p><strong>Reuse:</strong> Spectral IDE, CE–SE Translator, examples, bounded compilation/execution, output and diagnostics, plus integer vectors, fixed-point arithmetic, integer and fractional classifiers, configurable learning rates and fitted feature scaling. Recent IDE fixes prevent stale execution after source/template changes and make save failures visible.</p>
+<table><thead><tr><th>Lab stage</th><th>Existing capability</th><th>Integration and audit requirement</th></tr></thead><tbody>
+<tr><td>Examples and data</td><td>Bounded two-feature synthetic learning inputs and inspectable WLS source.</td><td>Provide labelled examples and editable validated inputs. Keep training and held-out evaluation visibly separate.</td></tr>
+<tr><td>Preprocess</td><td>Fit feature scales from training data and apply retained scales to later inputs.</td><td>Keep scales with the model. Reject unsupported ranges; never silently refit on evaluation data or clamp values to produce success.</td></tr>
+<tr><td>Train</td><td>Real WLS parameter updates, integer/fractional learning and explicit learning rates.</td><td>Expose supported modes and limits: up to four training samples and three epochs under the current learning contracts. Host validation must not substitute precomputed weights.</td></tr>
+<tr><td>Inspect and evaluate</td><td>Weights, bias, predictions, error metrics and available intermediate training snapshots; up to 16 evaluation samples per call.</td><td>Show actual execution results and budgets. Do not imply every mode returns an identical trace. Source, dataset, mode, scale, epoch or learning-rate changes invalidate dependent results.</td></tr>
+<tr><td>Integrity lessons</td><td>Existing SHA-256/Merkle-related file-integrity infrastructure.</td><td>Keep lessons separate from model-training claims. Label host-backed hashing truthfully and test corruption rejection.</td></tr>
+</tbody></table>
+<h3>Browser execution and isolation</h3>
+<p>Compilation, preprocessing, bounded training and evaluation can execute locally in the browser without an external AI provider, Python installation or server-side training. Initial delivery of the website is still required; fully offline installation and updates are separate, unaudited work.</p>
+<p>Recorded numerical verification includes Chromium, Firefox and WebKit. It does not certify the new combined UI, every physical device or foreground/background behavior. Reuse worker isolation and responsiveness mechanisms only after verifying that the selected learning path actually uses them; do not imply that every existing numerical API already runs in a worker.</p>
+<p><strong>First-version boundary:</strong> synthetic examples and bounded editable data, no training-data uploads, automatic sharing, persisted models, wallet actions, recording or deployment. A call participant must not gain access to another participant's dataset, source, weights or results merely by joining. Any future sharing requires an explicit payload, recipient choice and separate consent.</p>
+<p><strong>Keep truthful:</strong> Python runs a defined bounded subset, not arbitrary scientific Python. Other source-language tabs in the Translator are encoding previews, not complete source-language runtimes. Local simulation does not prove a real wallet transaction, governance action or network transfer.</p>
+<p><strong>Add:</strong> a connected Lab interface for data entry, modes, training, evaluation, inspectable results and guided lessons. This is integration work over existing libraries, not a completed general neural-network framework, chatbot, autonomous coding agent or self-hosted WLS runtime.</p>
+<p><strong>Acceptance checks:</strong> compare actual WLS results and intermediate updates against independent expected values; preserve training/evaluation separation and fitted scale state; reject unsupported syntax and invalid data; keep numerical and execution budgets unchanged; show failures without success claims; reject stale or superseded job results; verify cancellation, worker failure and recovery where asynchronous execution is integrated.</p>
+<p><strong>Shared-workspace checks:</strong> changing Lab panels or running training must not drop calls, interrupt accepted transfers or initiate payment. Verify no dataset/model network requests, account-switch/logout cleanup, bounded memory, responsive controls and teardown of owned workers. Test the combined flow in native browser engines and then the participants' actual mobile devices before extending compatibility claims.</p>
+</section>
+<section>
+<h2>3. Creator and community tools</h2>
+<p><strong>Reuse:</strong> public/private broadcast setup, exact-address invitations, recipient selection, capture choice, invited-room discovery and explicit sats tips.</p>
+<p><strong>New work:</strong> scheduled events and reminders. No scheduling or reminder flow was identified in the reviewed broadcast setup. This is a scoped finding, not proof that no scheduling code exists anywhere in the project.</p>
+<p><strong>Moderation boundary:</strong> local microphone mute is not host moderation of another person. Review existing server grant/revocation and socket termination paths before adding remove/block controls. Do not implement remote microphone activation.</p>
+<p><strong>Acceptance checks:</strong> non-hosts cannot edit or end another host's event; revoked access closes relevant sessions; reminders respect consent and timezones; private events remain undiscoverable to non-members; tips never become a prerequisite for free broadcasting.</p>
+<p><strong>Payment checks:</strong> confirm recipient, integer sats amount and available balance server-side; retries retain the original request identity; malformed or missing responses show an uncertain outcome rather than success or automatic repayment. This review did not move money or independently re-audit every financial route.</p>
+</section>
+<section>
+<h2>4. Connection and transfer diagnostics</h2>
+<p><strong>Reuse:</strong> broadcast connection/SDP/ICE/DTLS summaries, selected-pair state, codecs and video frames/bytes. Existing formatting deliberately excludes raw SDP, network addresses and arbitrary statistics. File cards already distinguish acceptance, transfer and verified completion.</p>
+<p><strong>New work:</strong> user-visible measured transfer duration and throughput, separate setup/acceptance time, and diagnostics tied to the actual private-call peer rather than the separate broadcast connection.</p>
+<p><strong>Acceptance checks:</strong> use a monotonic clock; define transfer start/end consistently; distinguish MB/MiB and bits/bytes; label local measurements; never infer successful playback from an open socket. Compare source and received bytes, test corruption rejection and cancellation, and preserve compatible SHA-256-only transfers without falsely claiming Merkle verification.</p>
+<p>A downloaded clip playing without buffering supports completed-file playback, not live-stream latency or a general network-speed guarantee. Earlier physical results should be attributed to the participants and tested configurations.</p>
+</section>
+<section>
+<h2>Integration order and release gates</h2>
+<ol>
+<li><strong>Common session shell:</strong> reuse calls and file exchange; preserve active resources across panel changes. No new financial behavior.</li>
+<li><strong>Session identity and permissions:</strong> separate membership, call consent, file acceptance and payment authorization. Verify account switching, reconnects, stale invitations, multiple tabs and logout.</li>
+<li><strong>Chat/notes:</strong> only after explicit decisions about retention, privacy and editing conflicts; do not assume existing inbox permissions match session membership.</li>
+<li><strong>Learning integration:</strong> add the browser-based Learning Lab using the existing scaling and training libraries, retain each execution profile, and independently verify results, no-upload behavior and coexistence with active calls/transfers.</li>
+<li><strong>Events and host controls:</strong> schedules, opt-in reminders and server-authorized moderation, with permission tests before UI claims.</li>
+<li><strong>Diagnostics and release:</strong> connect measurements to the correct transfer/peer; test failure/recovery and physical mobile behavior before claiming broader compatibility.</li>
+</ol>
+<p class="notice"><strong>Cross-cutting privacy:</strong> invitation-only access is not proof of operator-inaccessible secrecy. Existing operator/client-distribution, key custody, recovery and historical-plaintext decisions remain unresolved release boundaries. Combining modules does not authorize encryption migrations, recordings, real-money tests or production publishing.</p>
+<p><strong>Device checks before release:</strong> repeat the previously successful physical configurations, keep an already-open receiver, verify audible audio and changing remote video, test foreground/background behavior, and check end/leave/revoke cleanup. Synthetic tests supplement rather than replace those results.</p>
+</section>
+<section>
+<h2>Recorded automated evidence</h2>
+<h3>Workspace functional review: 68 tests</h3>
+<table><thead><tr><th>Area</th><th>Tests passed</th></tr></thead><tbody>
+<tr><td>Private-call devices and consent</td><td>21</td></tr>
+<tr><td>Broadcast page and setup helper</td><td>10 + 4</td></tr>
+<tr><td>Wallet/media navigation</td><td>6</td></tr>
+<tr><td>Tip controls and retained tip intent</td><td>2 + 6</td></tr>
+<tr><td>Media diagnostic formatting</td><td>4</td></tr>
+<tr><td>IDE state, imports and Translator failure handling</td><td>9 + 4 + 2</td></tr>
+<tr><th>Total</th><th>68 across 10 files</th></tr>
+</tbody></table>
+<h3>Subsequent WLS numerical review: 542 tests across seven suites</h3>
+<p>The recorded run covered integer learning, integer vectors, decimal fixed-point arithmetic, integer-unit fixed-point arithmetic, fitted feature scaling, fractional learning and configurable fractional learning rates. All seven suites passed. These library results support reuse; they do not establish completion of a user-facing Learning Lab.</p>
+<p><strong>Still to verify after implementation:</strong> the Lab's complete browser workflow, cross-panel resource ownership, independent receiver/session behavior, stale-job rejection, account changes and explicit sharing boundaries. Neither recorded run substitutes for those integration checks.</p>
+<p>Run: isolated test environment with a deliberately unreachable fixture database, two test workers. Component/service tests use fixtures or mocks as defined by their suites. Passing them is not evidence of live payments, real-device media delivery or full end-to-end security.</p>
+<p><strong>Not re-run:</strong> the maximum-size transfer, WebKit infrastructure investigation, full publishing suite, full server authorization suite and physical calls. Those investigations were not necessary to produce this read-only map.</p>
+</section>
+</main></body></html>

@@ -1,8 +1,8 @@
 # NexusOS enhancements and the WLS Verifier
 
-Disclosure revision: 1.0 — 27 November 2026.
+Disclosure revision: 1.7 — 28 November 2026.
 
-Evidence reviewed: 26 November 2026.
+Evidence reviewed: 28 November 2026.
 
 WavelengthScript is the central language being engineered toward a cohesive NexusOS implementation in its spectral coordinate system. The current development workflow connects native WLS execution and supported Python translation to private receipts, separately approved public Explorer blocks, and local WLS Verifier checks online or offline. Recorded Samsung tests demonstrate both Python-entry and extended native VM workflows, including rejection of an altered signed proof. This disclosure distinguishes demonstrated software on current devices from pending integration, independent distribution, full-chain validation and future hardware engineering. It is not notice of a production release.
 
@@ -91,7 +91,13 @@ The spectral-coordinate language and longer-term NexusOS architecture are engine
 
 The verifier is a separate application and runs the proof checks and shared WLS runtime on the reviewing device. It does not send proofs to the NexusOS backend or require a NexusOS account for verification. The working pilot is shared-origin Workspace Preview, with a disposable issuing key. It is not independently distributed and does not establish a second independently written compiler or VM.
 
-A reproducible standalone release candidate exists and trusts synthetic examples only. The shared-origin production artifact serves a notice, not the pilot verifier. A production release needs a separately controlled HTTPS origin and release process, authenticated builds, independent review and an approved issuer-key policy. Signed offline trust updates have been rehearsed with test authority; no offline client learns of a compromise on its own.
+Update, 1 December 2026: the WLS Verifier is live at https://wls-verify.live/ on its own static hosting, separate from the NexusOS website; a NexusOS publish cannot change it. Its 7 files were checked byte for byte against the reproducible release package. That release trusts the bundled synthetic examples and the NexusOS live contract-signing key, which is not independently operated. The shared-origin NexusOS production path still serves a notice, not the verifier.
+
+Why static hosting: the verifier promises no cookies, no accounts and no tracking. When the verifier was published on Replit Autoscale, the hosting added a cookie the project cannot remove, which breached that promise; the same would apply on a VM deployment. Static hosting serves only the reviewed files and sets no cookies, so it is the only option that keeps the privacy promise. Checks of the live site on 1 December 2026 found no cookies on any file.
+
+Phone test, 1 December 2026: a signed NexusOS charter contract verified on a Samsung phone at wls-verify.live. The ML-DSA-65 signature was valid, the block link matched Explorer block #28, and the Explorer and Spectral Mirror comparison found 0 differences. The signature is made by NexusOS on behalf of the account (an operator-held key). Inclusion is not independently confirmed.
+
+Still open: the verifier source code and build instructions are not yet published, and hosting and the domain are still held in one account. Independent builders, independent review, authenticated builds, an approved issuer-key policy and community stewardship remain Stage 2 requirements. Signed offline trust updates have been rehearsed with test authority; no offline client learns of a compromise on its own.
 
 ## Whole-chain history is a separate milestone
 
@@ -111,23 +117,43 @@ Approval boundary for every stage: ordinary non-financial language work may be r
 
 ## Stage 0 — publish a capability and trust inventory
 
+The founder approved device/resource policy baseline 1.0 on 28 November 2026: assess browser capabilities rather than device price/brand, retain the pinned execution budgets, and fail rather than weaken verification. This is a documentation/testing decision, not a new physical-device support claim, permission to restart Bluetooth, a change to financial or access restrictions, or completion of Stage 0–1.
+
+Status: Stage 0 is complete. The founder accepted the source inventory scope and exclusions on 28 November 2026. Inventory revision 1.8 preserves 911 reviewed registration boundaries, 24 module scopes and all 12 capability assessments; its source/host catalog is refreshed for the separately accepted Stage 1 closure tools, without changing Stage 0 scope or the approved device baseline. Seven retained scaffold registrations omitted by the earlier legacy-only census remain explicitly accounted for, not described as live endpoints. Every financial and non-financial operation belongs in the eventual common verified workflow. Source-level mapping is not a per-function security audit, runtime certification, implemented universal verification or independent validation. Stage 1 acceptance is recorded separately below.
+
 Prerequisite and starting evidence: use this versioned disclosure and the dated development record; retain the original source/evidence dates. Inventory every user-facing workflow, its authored language, executable profile, host calls, data authority, issuer, distributor, native adapter and physical-evidence status. Mark implemented, demonstrated, untested, stopped and proposed separately.
 
 Acceptance evidence: a revision-pinned coverage matrix accounts for every application entry point and external capability, with a public-safe evidence link or an explicit evidence gap in each row; check that no private source, recording, identity or proof-opening value is exported. Affordable older Android devices remain intended users, not tested compatibility: record browser/resource/security constraints and available existing online or offline-verifier paths without promising support or restarting legacy Android/BLE work.
 
-Remaining assumptions and unresolved choices: inventory completeness, evidence ownership, minimum secure device baseline and sustainable resource budgets require review. Native adapters and device OS security remain external dependencies. Approval: founder review of scope and exclusions; protected changes follow the roadmap approval boundary.
+Remaining assumptions and unresolved choices: Stage 0 scope and exclusions are founder accepted; this does not waive later-stage evidence limits or release gates. The device/resource baseline is already approved and is not being reopened. Each capability assessment retains independent trust roots, whole-project WLS migration, history/finality, provider origin and physical-device validation as applicable later-stage obligations. Native adapters and device OS security remain external dependencies. Approval: Stage 0 inventory acceptance only; protected changes and subsequent stages follow the roadmap approval boundary.
 
 Compatibility and rollback: this stage changes descriptions only. Keep dated evidence and existing features intact; correct the inventory with a new version rather than rewriting history or changing runtime behaviour.
 
+See the [initial capability and trust inventory](wls-capability-trust-inventory.md), including source fingerprints, registration coverage and explicit review gaps.
+
+### Unified financial transaction foundation
+
+New internal-finance, NXT-only bundle and reviewed funded-staking actions require atomic address-public receipts. Prospective Bitcoin entitlement segregation exists without a live incoming-owner adapter; new external reservations remain closed. Other discovered paths are paused or explicitly unreviewed, not verified.
+
+The [transaction register](transaction-coverage-register.md) and [integration contract](transaction-integration-contract.md) join mandatory prospective financial disclosure, bounded WLS migration and side-effect-free mirror comparisons. Candidate-level unknowns remain unreviewed. Optional downloads do not replace execution-time verification. Shared checker code is not independent verification; release gates retain all separate approvals.
+
+The [practical reconciliation workflow](transaction-reconciliation.md) connects Explorer, Verifier and the inert Mirror boundary with strict public evidence comparison, precise diagnosis and append-only evidence resolutions. Every family has an explicit mandatory migration/release gate. Host receipt checking is supported; universal financial WLS execution, independent history and external settlement are not claimed.
+
 ## Stage 1 — pin WLS semantics and conformance
 
-Prerequisite: Stage 0 capability inventory. Start from the existing bounded profiles and reference compiler/runtime, not a claim of general Python support. Specify grammar, types, numeric overflow and rounding, Unicode/binary behaviour, deterministic inputs, errors, resource limits, cycle accounting, capability effects and canonical source/program/result encodings for each version.
+Prerequisite met and status: Stage 0 and Stage 1 are complete within their accepted scopes. On 28 November 2026 the founder confirmed that the prerequisite had been met to conclude Stage 1 — pin WLS semantics and conformance — for Stage 2. All six requirements are accounted for: versioned language specification, grammar/operation coverage, explicit source/replay compatibility, boundary and denial tests, matching reference environments, and regression/release checks with recorded acceptance. The retained reference baseline 1.2 still pins WLS-PY/1, WLS-CORE/1 and WLS-CORE-LAUNCH/2 with 93 positive and 29 rejection vectors. Historical assertions, readers and proof meanings are unchanged. This is scoped language-conformance acceptance, not general Python support or a financial execution profile.
+
+The expanded Stage 1 implementation includes a source-reviewed grammar and operation/resource coverage matrix, with independently authored exact instruction bytes and cycle totals for all 112 supplementary positive vectors. Its 454 supplementary assertions passed in native Chromium, Firefox and WebKit; the unchanged 93 positive/29 rejection reference corpus also passed all three. The focused language/import/proof and acceptance-control regression passed 3,010 tests across 17 files, including Python differential and complete opcode-schema mutation checks. These are shared-reference checks, not an independently maintained interpreter or new physical-device evidence.
+
+Resource and import checks distinguish source parsing, structural admission, execution and issuer authentication. They cover below/at/above source, assembly, token, parameter, name, string, instruction, cycle, call/operand/value depth, node, record, output, program and proof/chain limits. Retained core direct-literal evaluation is not universally identical to checked arithmetic-result validation; existing meanings remain unchanged. The acceptance checks reject stale pins, missing or altered browser evidence, missing suites and failed/skipped language tests. Type/disclosure checks and the implementation release build passed; that broader run passed 13,280 tests and skipped 67, which are not claimed as verified. A separately pinned founder-accepted record now closes Stage 1. The Stage 0–1 gate establishes eligibility for Stage 2; it does not start Stage 2, publish, merge GitHub or release funds.
 
 Acceptance evidence: publish immutable semantics and positive, negative and boundary vectors; every specified operation has expected results or rejection, with byte-identical digests and cycle counts across the named reference environments. Unsupported instructions and effects must fail closed. Record compiler/runtime versions and test source revisions; differential results must be explained rather than normalised away.
 
-Remaining assumptions and unresolved choices: numeric representation, deterministic scheduling and future capability ABI remain design decisions; passing a shared implementation's tests does not prove a specification or compiler correct. Approval: language-maintainer review under founder-approved scope; authority-bearing effects still need separate protected approval.
+Remaining assumptions and unresolved choices: retained source word operators remain incompatible with retained imported word operators; explicit prospective preparation lowers them without reinterpreting historical evidence. Independently specified assertions pin program/result bytes, digests and cycles. The current corpus passed native Chromium, Firefox and WebKit; this is shared-reference agreement, not independently authored execution or physical-device evidence. Grammar/operation and boundary acceptance for the named profiles is complete. Independent checking and authenticated distribution belong to Stage 2 and are not inferred here. Approval: founder acceptance of the Stage 1 supported-profile scope and evidence on 28 November 2026; authority-bearing effects retain separate protected approval.
 
 Compatibility and rollback: pin profile and semantics versions in proofs and packages. Keep old replay vectors and supported readers; reject unknown versions explicitly. Introduce incompatible semantics under a new profile, with an opt-in migration and return to the previous release without reinterpreting or resigning historical evidence.
+
+See the [Stage 1 reference semantics](wls-stage1-semantics.md) and [pinned conformance assertions and source fingerprints](../shared/wls-stage1-conformance.json). This is a scoped baseline, not a completed independent implementation.
 
 ## Stage 2 — independent checking and authenticated distribution
 

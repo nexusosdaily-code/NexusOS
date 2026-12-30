@@ -1,0 +1,63 @@
+BTC SPOT / CFTC POSITIONING — EXPLORATORY STUDY
+Prepared 24 October 2026 (Perth).
+
+SOURCES
+CFTC Legacy Futures Only, CME Bitcoin contract 133741 (5 BTC per contract):
+https://publicreporting.cftc.gov/resource/6dca-aqww.json?%24select=report_date_as_yyyy_mm_dd%2Cmarket_and_exchange_names%2Ccftc_contract_market_code%2Copen_interest_all%2Cnoncomm_positions_long_all%2Cnoncomm_positions_short_all%2Cnoncomm_postions_spread_all%2Ccomm_positions_long_all%2Ccomm_positions_short_all%2Ccontract_units&%24where=cftc_contract_market_code+%3D+%27133741%27&%24order=report_date_as_yyyy_mm_dd+ASC&%24limit=1000
+Retrieved 446 observations, 10 April 2018 through 20 October 2026.
+Coinbase Exchange BTC-USD daily candles: 3,128 observations, 1 April 2018 through 23 October 2026; no missing calendar days in this retrieved range.
+Requests:
+https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=86400&start=2018-04-01T00%3A00%3A00.000Z&end=2019-01-16T00%3A00%3A00.000Z
+https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=86400&start=2019-01-16T00%3A00%3A00.000Z&end=2019-11-02T00%3A00%3A00.000Z
+https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=86400&start=2019-11-02T00%3A00%3A00.000Z&end=2020-08-18T00%3A00%3A00.000Z
+https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=86400&start=2020-08-18T00%3A00%3A00.000Z&end=2021-06-04T00%3A00%3A00.000Z
+https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=86400&start=2021-06-04T00%3A00%3A00.000Z&end=2022-03-21T00%3A00%3A00.000Z
+https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=86400&start=2022-03-21T00%3A00%3A00.000Z&end=2023-01-05T00%3A00%3A00.000Z
+https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=86400&start=2023-01-05T00%3A00%3A00.000Z&end=2023-10-22T00%3A00%3A00.000Z
+https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=86400&start=2023-10-22T00%3A00%3A00.000Z&end=2024-08-07T00%3A00%3A00.000Z
+https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=86400&start=2024-08-07T00%3A00%3A00.000Z&end=2025-05-24T00%3A00%3A00.000Z
+https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=86400&start=2025-05-24T00%3A00%3A00.000Z&end=2026-03-10T00%3A00%3A00.000Z
+https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=86400&start=2026-03-10T00%3A00%3A00.000Z&end=2026-10-24T00%3A00%3A00.000Z
+
+PREDEFINED EXPLORATORY RULES
+Primary trader category: non-commercial, not named companies or a pure hedge-fund category. Commercial positions checked separately.
+High longs: non-commercial long contracts / open interest at or above the 80th percentile relative to the preceding 104 reports, requiring at least 52 prior reports. Current report excluded from its own historical reference.
+This is a rolling relative threshold, so it does not necessarily flag exactly 20% of all weeks.
+Secondary checks: raw long counts, commercial long share, and earlier versus recent calendar periods (split 1 January 2024). These are exploratory comparisons, not independent validation.
+Weekly price change: Coinbase UTC Tuesday daily close / previous report-date daily close minus 1, requiring report dates seven days apart.
+Short accumulation: increase in reported non-commercial shorts, with an additional check using shorts / open interest.
+Forward prices: open at report date + 4 calendar days (normally Saturday 00:00 UTC), then opens 7 and 28 days later. This places entry after the NORMAL Friday publication schedule. Actual historical release timestamps were NOT verified. Exceptional late releases can invalidate the assumed entry timing; this is not a release-audited tradable backtest.
+No trading fees, slippage, funding, borrow costs, execution model or portfolio accounting included. Returns are BTC-USD price returns, not strategy profits or accumulated sats.
+
+SAMPLE
+387 eligible positioning/price observations after historical warm-up and date matching. Completed forward outcomes: 386 at 7 days, 383 at 28 days. Analysis observations run from 9 April 2019 through 13 October 2026. Not all latest observations have matured forward outcomes.
+Non-seven-day report intervals omitted from week-to-week comparisons. They are not silently interpolated. Exchange candles and daily volumes are venue-specific, not global Bitcoin volume.
+
+RESULTS
+Non-commercial high long share:
+7-day: 57/109 declined (52.3%); mean return +0.71%.
+Other weeks: 124/277 declined (44.8%); mean return +1.04%.
+28-day: 55/107 declined (51.4%); mean return +0.59%.
+Other weeks: 116/276 declined (42.0%); mean return +5.97%.
+A decline of at least 5% after 7 days occurred in 15.6% of high-long weeks versus 19.1% of other weeks. Therefore a higher frequency of ANY negative return is not evidence of more severe sell-offs.
+High raw long counts did not produce negative mean returns: 28-day mean +5.67%.
+
+Regime comparison:
+2019-2023 high-long-share 7-day declines: 56.9%, versus 42.2% for other weeks.
+2024-2026 high-long-share 7-day declines: 47.1%, versus 50.0% for other weeks.
+The direction of the proposed contrarian association reversed in the more recent period.
+
+Short accumulation:
+On price-rising weeks, shorts increased in 130/202 weeks (64.4%).
+On flat/falling weeks, shorts increased in 68/185 weeks (36.8%).
+After normalising shorts by open interest: 104/202 (51.5%) versus 68/185 (36.8%).
+Recent 2024-2026 normalised relationship: 41.6% on rising weeks versus 43.3% on flat/falling weeks; it did not persist.
+Commercial shorts did not show the same raw-count pattern: increases in 34.2% of rising weeks versus 44.3% of flat/falling weeks.
+These are contemporaneous associations, NOT forecasts that price must subsequently fall.
+
+LIMITATIONS / INTERPRETATION
+The proposed relationships deserve investigation but do not establish a reliable sell signal. High long count alone was not sufficient. Long/short levels reflect hedging, basis trades, spreads, market participation and reporting-category changes as well as directional expectations. Public CFTC records do not identify named organisations or their intent.
+Four-week forward windows overlap, and signals can cluster, so sample observations are not independent. No significance claim or causal inference is made. A release-timestamp audit, robust non-overlapping/statistical tests and out-of-sample paper trading are required before any live use.
+The attached CSV contains returns as decimal fractions, not percentages. Blank forward returns mean the outcome was unavailable, not zero. nc = non-commercial; c = commercial; oi = open interest; ranks are fractions in [0,1].
+
+No application, signal service or trading automation was built or enabled.
