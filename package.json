@@ -256,7 +256,7 @@
     "fast-xml-parser": "^5.12.1",
     "happy-dom": "21.0.4",
     "jsdom": "29.1.1",
-    "minimatch": "11.0.10",
+    "minimatch": "11.0.25",
     "playwright-core": "1.64.1",
     "postcss": "8.5.29",
     "semver": "6.3.2",
