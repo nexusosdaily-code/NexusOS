@@ -1,0 +1,89 @@
+import { randomBytes } from "node:crypto";
+import { LANE_TAG_LANES, laneTag, passesLane, applyLanePattern } from "../../shared/wls-lane-hardening";
+import { encodeP2PFecStripes, decodeP2PFecStripe } from "../../shared/p2p-adaptive-telemetry";
+import * as core from "../../shared/p2p-adaptive-telemetry-core";
+import { decodeHubWavelengthInto, packHubWavelengthFromParts } from "../../shared/wls-spectral-gap-v2";
+
+const SECONDS = Number(process.argv[2] ?? 600), seedNo = Number(process.argv[3] ?? 0);
+const MAXP = 16, STRIPE = (core as any).P2P_FEC_STRIPE_MAX_BYTES as number;
+const c: Record<string, number> = {}; const bad: Record<string, number> = {};
+const add = (k: string, n = 1) => { c[k] = (c[k] ?? 0) + n; };
+const fail = (k: string) => { bad[k] = (bad[k] ?? 0) + 1; };
+const rnd = (n: number) => Math.floor(Math.random() * n);
+const lanes = Object.values(LANE_TAG_LANES);
+let tagNs = 0n, encNs = 0n, decNs = 0n, fecBytes = 0;
+
+function tags() {
+  const t = process.hrtime.bigint();
+  for (let i = 0; i < 2000; i++) {
+    const lane = lanes[rnd(lanes.length)], kind = ["message","file","offer","answer","ice-candidate"][rnd(5)];
+    const body = randomBytes(1 + rnd(i % 100 === 0 ? 20000 : 300)).toString("base64") + "é🌊";
+    const tag = laneTag(lane, kind, body);
+    if (!passesLane(lane, kind, body, tag)) fail("good item rejected"); add("good items accepted");
+    for (let other = 0; other < 16; other++) if (other !== lane) { if (passesLane(other, kind, body, tag)) fail("wrong lane accepted"); add("wrong-lane attempts"); }
+    const at = rnd(body.length);
+    if (passesLane(lane, kind, body.slice(0, at) + (body[at] === "A" ? "B" : "A") + body.slice(at + 1), tag)) fail("changed content accepted"); add("changed-content attempts");
+    if (passesLane(lane, kind + "x", body, tag)) fail("changed kind accepted"); add("changed-kind attempts");
+    if (passesLane(lane, kind, body, null)) add("items with label removed: accepted");
+  }
+  tagNs += process.hrtime.bigint() - t;
+}
+
+const parts = new Uint32Array(4);
+const HEADER = 24;
+const symbols = (b: ArrayBuffer) => new Float64Array(b, HEADER, (b.byteLength - HEADER) / 8);
+const same = (a: Uint8Array, b: Uint8Array) => Buffer.from(a).equals(Buffer.from(b));
+function mustNotLie(frame: ArrayBuffer, want: Uint8Array[], label: string, mustReject: boolean) {
+  add(label);
+  try {
+    const d = decodeP2PFecStripe(frame, { hardened: true });
+    if (!same(d.bytes, want[d.stripeIndex] ?? new Uint8Array())) fail(label + ": WRONG DATA returned");
+    else if (mustReject) fail(label + ": accepted");
+    else add(label + " (repaired or unaffected)");
+  } catch { add(label + " (refused)"); }
+}
+function corrupt(frame: ArrayBuffer, errors: number, erasures: number) {
+  const copy = frame.slice(0), s = symbols(copy), order = [...s.keys()].sort(() => Math.random() - 0.5);
+  let n = 0;
+  for (const i of order) {
+    if (n >= errors + erasures) break;
+    if (n < erasures) s[i] = NaN;
+    else { decodeHubWavelengthInto(s[i], parts, 0); s[i] = packHubWavelengthFromParts(2 as any, (parts[1] ^ (1 + rnd(0x7fffffff))) >>> 0, parts[2] ^ rnd(512)); }
+    n++;
+  }
+  return copy;
+}
+function fec(big: boolean) {
+  const size = big ? 16384 + rnd(64) : 1 + rnd(STRIPE * 2);
+  const payload = new Uint8Array(randomBytes(size)), parity = 2 + rnd(MAXP - 1), kind = rnd(2) as 0 | 1, chunk = rnd(0xffff);
+  let t = process.hrtime.bigint();
+  const frames = encodeP2PFecStripes({ kind, chunkIndex: chunk, payload, paritySymbols: parity, hardened: true });
+  encNs += process.hrtime.bigint() - t;
+  const want = frames.map((_, i) => payload.subarray(i * STRIPE, Math.min(size, (i + 1) * STRIPE)));
+  t = process.hrtime.bigint();
+  const out = frames.map(f => decodeP2PFecStripe(f, { hardened: true }));
+  decNs += process.hrtime.bigint() - t; fecBytes += size;
+  if (!same(Buffer.concat(out.map(o => o.bytes)), payload)) fail("clean file piece mismatch"); add("clean stripes round trip", frames.length); add("bytes round tripped", size);
+  const f = frames[rnd(frames.length)];
+  const s = rnd(parity + 1), e = rnd(Math.floor((parity - s) / 2) + 1);
+  add("damage within repair limit");
+  try { const d = decodeP2PFecStripe(corrupt(f, e, s), { hardened: true }); if (!same(d.bytes, want[d.stripeIndex])) fail("within limit: WRONG DATA"); else add("damage within limit repaired"); }
+  catch { fail("within limit: not repaired"); }
+  mustNotLie(corrupt(f, parity + 1 + rnd(3), 0), want, "damage beyond limit", false);
+  mustNotLie(corrupt(f, 0, parity + 1 + rnd(3)), want, "too many missing pieces", false);
+  { const x = f.slice(0); new DataView(x).setUint32(8, chunk + 1, true); mustNotLie(x, want, "moved to another chunk number", true); }
+  { const x = f.slice(0); new Uint8Array(x)[5] ^= 1; mustNotLie(x, want, "file/control type swapped", true); }
+  { const x = f.slice(0); new Uint8Array(x)[6] = [0,1,3,4,5,6][rnd(6)]; mustNotLie(x, want, "lane label rewritten", true); }
+  { // data bound to another lane, then relabelled as the file lane
+    const x = f.slice(0), v = symbols(x); applyLanePattern(2 as any, v);
+    const other = [0,1,3,4,5][rnd(5)] as any;
+    for (let i = 0; i < v.length; i++) { decodeHubWavelengthInto(v[i], parts, 0); v[i] = packHubWavelengthFromParts(other, parts[1], parts[2]); }
+    applyLanePattern(other, v);
+    for (let i = 0; i < v.length; i++) { decodeHubWavelengthInto(v[i], parts, 0); v[i] = packHubWavelengthFromParts(2 as any, parts[1], parts[2]); }
+    mustNotLie(x, want, "other lane's data relabelled", true); }
+  { const x = f.slice(0); const u = new Uint8Array(x); u[HEADER + rnd(u.length - HEADER)] ^= 1 << rnd(8); mustNotLie(x, want, "one flipped bit", false); }
+}
+
+const end = Date.now() + SECONDS * 1000; let round = 0;
+while (Date.now() < end) { tags(); for (let i = 0; i < 40; i++) fec(i % 10 === 0); round++; }
+console.log(JSON.stringify({ seedNo, round, c, bad, tagNs: String(tagNs), encNs: String(encNs), decNs: String(decNs), fecBytes, peakMB: Math.round(process.resourceUsage().maxRSS / 1024), MAXP, STRIPE }));
