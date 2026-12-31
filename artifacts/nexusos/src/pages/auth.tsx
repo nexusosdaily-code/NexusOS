@@ -8,6 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Link, useLocation } from "wouter";
 import { Sparkles, Lock, User, ArrowLeft, Zap, RefreshCw, Eye, EyeOff } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
+import { DeviceApproveCard, DeviceSignInCard } from "@/components/DeviceSignIn";
 import { trackEvent } from "@/lib/analytics";
 import { readWifLoginResponse } from "@/lib/wif-login-response";
 
@@ -29,17 +30,21 @@ async function nostrSignIn(): Promise<{ signedEvent: any } | null> {
 export default function AuthPage() {
   const { isAuthenticated, isLoading: authLoading } = useAuth();
   const [, setLocation] = useLocation();
+  // A scanned QR code: a signed-in device approves; otherwise sign in first and come back.
+  const scanned = new URLSearchParams(window.location.search).get("approve") ?? "";
+  const approveId = /^[A-Za-z0-9_-]{43}$/.test(scanned) ? scanned : "";
+  if (approveId) sessionStorage.setItem("auth_redirect", `/auth?approve=${approveId}`);
   const redirectTo = sessionStorage.getItem("auth_redirect") || "/hub";
   const { toast } = useToast();
   const [isLoading, setIsLoading]       = useState(false);
   const [loginError, setLoginError] = useState("");
 
   useEffect(() => {
-    if (!authLoading && isAuthenticated) {
+    if (!authLoading && isAuthenticated && !approveId) {
       sessionStorage.removeItem("auth_redirect");
       setLocation(redirectTo, { replace: true });
     }
-  }, [authLoading, isAuthenticated, setLocation, redirectTo]);
+  }, [authLoading, isAuthenticated, setLocation, redirectTo, approveId]);
   const [nostrLoading, setNostrLoading] = useState(false);
   const inFlight = useRef(false);
   const [loginData, setLoginData]         = useState({ username: "", password: "" });
@@ -216,6 +221,15 @@ export default function AuthPage() {
     } finally { setRecoveryLoading(false); }
   };
 
+  if (approveId && isAuthenticated) {
+    return (
+      <main id="main-content" className="min-h-screen bg-slate-950 p-4 flex items-center justify-center" data-testid="page-auth">
+        <DeviceApproveCard requestId={approveId}
+          onDone={() => { sessionStorage.removeItem("auth_redirect"); setLocation("/hub", { replace: true }); }} />
+      </main>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-950" data-testid="page-auth">
       <main id="main-content" className="min-h-screen p-4 md:p-8 flex items-center justify-center" aria-label="NexusOS authentication">
@@ -232,6 +246,15 @@ export default function AuthPage() {
           </div>
           <p className="text-gray-400" data-testid="text-subtitle">Secure Authentication</p>
         </div>
+
+        {approveId && (
+          <p role="status" className="mb-4 rounded-md border border-emerald-500/40 bg-emerald-950/40 p-3 text-sm text-emerald-100">
+            Sign in on this device first. Then you can approve the new one.
+          </p>
+        )}
+        {!approveId && (
+          <DeviceSignInCard onSignedIn={() => { sessionStorage.removeItem("auth_redirect"); window.location.replace(redirectTo); }} />
+        )}
 
         {/* Nostr sign-in — primary path */}
         <Card className="bg-purple-950/40 border-purple-500/30 p-5 mb-4">

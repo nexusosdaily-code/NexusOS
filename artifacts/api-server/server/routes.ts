@@ -27,6 +27,8 @@ import multer from "multer";
 import { storage } from "./storage"; // routes:not-a-handler
 import { consumeNostrLoginEvent } from "./nostr-login-policy"; // routes:not-a-handler
 import { authenticate, optionalAuth, logoutSessionHandler } from "./auth";
+import { registerDeviceSignInRoutes, removeAllDevices } from "./device-sign-in"; // routes:not-a-handler
+import { deviceSignInStore } from "./device-sign-in-store"; // routes:not-a-handler
 import { toPublicNetworkNode, isNetworkNodeOwner } from "./network-node-public"; // routes:not-a-handler
 import { browserSocketToken } from "./browser-session-policy"; // routes:not-a-handler
 import { SessionSockets, SocketPeers, boundedSocketLookup } from "./session-sockets"; // routes:not-a-handler
@@ -392,6 +394,10 @@ export async function registerRoutes(
     agentQueued: () => wakeAgent("agreement_agent") });
   // Agreement Agent prompts: the signed-in person's own, references only.
   registerAgentPromptRoutes(app, async () => (await import("./db")).pool, authenticate);
+  registerDeviceSignInRoutes(app, { store: deviceSignInStore, authenticate, limit: checkRateLimit,
+    getUser: id => storage.getUser(id),
+    createSession: (userId, req) => storage.createSession(userId, req.ip, req.headers["user-agent"]),
+    deleteSession: id => storage.deleteSession(id) });
   app.get("/api/monetary-verification/status", (_req,res) => {
     res.setHeader("Cache-Control","no-store");
     res.json({version:1,enabledOperations:["spectral_bundle_collateral","existing_lightning_obligation_recovery","sats_stake","sats_extend","sats_claim","sats_unstake",
@@ -1553,6 +1559,8 @@ export async function registerRoutes(
       const { users } = await import("@shared/schema");
       const { eq } = await import("drizzle-orm");
       await db.update(users).set({ passwordHash: hash }).where(eq(users.id, user.id));
+      // A new password also removes every QR-approved device.
+      await removeAllDevices(user.id, await deviceSignInStore(), id => storage.deleteSession(id));
 
       await logAction(req, "password_recovered", "auth", user.id, {}, "success", "Recovery via wallet key");
       res.json({ ok: true, message: "Password updated — you can now log in" });
@@ -1578,6 +1586,8 @@ export async function registerRoutes(
       const { users } = await import("@shared/schema");
       const { eq } = await import("drizzle-orm");
       await db.update(users).set({ passwordHash: hash }).where(eq(users.id, target.id));
+      // A new password also removes every QR-approved device.
+      await removeAllDevices(target.id, await deviceSignInStore(), id => storage.deleteSession(id));
       await logAction(req, "admin_password_reset", "auth", target.id, { resetBy: req.user.id }, "success", `Admin reset password for ${targetUsername}`);
       res.json({ ok: true, message: `Password reset for ${targetUsername}` });
     } catch (err: any) { res.status(500).json({ error: err.message }); }
@@ -2232,6 +2242,8 @@ export async function registerRoutes(
       const { users } = await import("@shared/schema");
       const { eq } = await import("drizzle-orm");
       await db.update(users).set({ passwordHash: hash }).where(eq(users.id, req.user!.id));
+      // A new password also removes every QR-approved device.
+      await removeAllDevices(req.user!.id, await deviceSignInStore(), id => storage.deleteSession(id));
       res.json({ success: true, message: "Password updated successfully" });
     } catch (err: any) { res.status(500).json({ error: err.message }); }
   });
