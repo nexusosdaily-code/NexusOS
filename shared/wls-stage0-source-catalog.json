@@ -242,6 +242,20 @@
       "evidence": "Workspace source fingerprint; not a deployed release, independent review or physical-device observation."
     },
     {
+      "path": "artifacts/api-server/server/device-sign-in-store.ts",
+      "sha256": "e7be0863173fd1b57a22ddb051d42d98aa2aa5421e6f1d9d69903478de62d97a",
+      "authoredLanguage": "TypeScript",
+      "executionDomain": "API/server host",
+      "evidence": "Workspace source fingerprint; not a deployed release, independent review or physical-device observation."
+    },
+    {
+      "path": "artifacts/api-server/server/device-sign-in.ts",
+      "sha256": "bcce677a7a7a0562c1380f565e89c33184b75e866c5ca67b6f0be365c5d17090",
+      "authoredLanguage": "TypeScript",
+      "executionDomain": "API/server host",
+      "evidence": "Workspace source fingerprint; not a deployed release, independent review or physical-device observation."
+    },
+    {
       "path": "artifacts/api-server/server/directory-call-invitations.ts",
       "sha256": "c739a8d6330640b2aa38091cd40eff611eb27a5eac02985384c7c2445640e1c2",
       "authoredLanguage": "TypeScript",
@@ -789,7 +803,7 @@
     },
     {
       "path": "artifacts/api-server/server/routes.ts",
-      "sha256": "470d97699c49be985e9a80af43df9e3420216a4cd866edefcf12bfa25909634b",
+      "sha256": "9f96ff645b2ff4fe01f219332a3259852b69fdf2fe6329d799bb68ce82892674",
       "authoredLanguage": "TypeScript",
       "executionDomain": "API/server host",
       "evidence": "Workspace source fingerprint; not a deployed release, independent review or physical-device observation."
@@ -2083,6 +2097,13 @@
       "evidence": "Workspace source fingerprint; not a deployed release, independent review or physical-device observation."
     },
     {
+      "path": "artifacts/nexusos/src/components/ApprovedDevices.tsx",
+      "sha256": "d8ae7a0262b77f635e3f8f809e2f6a881fe2da62db75a66a733d27eedf9376ed",
+      "authoredLanguage": "TypeScript/React",
+      "executionDomain": "Website/browser or ingress host",
+      "evidence": "Workspace source fingerprint; not a deployed release, independent review or physical-device observation."
+    },
+    {
       "path": "artifacts/nexusos/src/components/AutoEncryptionKey.tsx",
       "sha256": "fe53f8d2e43b8bb071ff85eee6277afe687242350a45b3dbf4c3caca448f241a",
       "authoredLanguage": "TypeScript/React",
@@ -2106,6 +2127,13 @@
     {
       "path": "artifacts/nexusos/src/components/DeviceLinkQr.tsx",
       "sha256": "b2e82425c3345a952fb947d7d33be679ffcba38c8ce1ab7a539a6b555b043224",
+      "authoredLanguage": "TypeScript/React",
+      "executionDomain": "Website/browser or ingress host",
+      "evidence": "Workspace source fingerprint; not a deployed release, independent review or physical-device observation."
+    },
+    {
+      "path": "artifacts/nexusos/src/components/DeviceSignIn.tsx",
+      "sha256": "6466fb14ac2d649534ebacf047bf6bc43edc51f7518ac111918d328c13e48f74",
       "authoredLanguage": "TypeScript/React",
       "executionDomain": "Website/browser or ingress host",
       "evidence": "Workspace source fingerprint; not a deployed release, independent review or physical-device observation."
@@ -3399,6 +3427,13 @@
       "evidence": "Workspace source fingerprint; not a deployed release, independent review or physical-device observation."
     },
     {
+      "path": "artifacts/nexusos/src/lib/device-key.ts",
+      "sha256": "544f945ab82b497fa938cc7ef14c7e9a098ada655691bb17ac68e082d53baed9",
+      "authoredLanguage": "TypeScript",
+      "executionDomain": "Website/browser or ingress host",
+      "evidence": "Workspace source fingerprint; not a deployed release, independent review or physical-device observation."
+    },
+    {
       "path": "artifacts/nexusos/src/lib/domain-keys.ts",
       "sha256": "592c8f53706212f7e5e20ef55b3c9c753940b1dc71dccbdc56ed4a83cf8d6f28",
       "authoredLanguage": "TypeScript",
@@ -3785,7 +3820,7 @@
     },
     {
       "path": "artifacts/nexusos/src/pages/auth.tsx",
-      "sha256": "832aa02ac674b06a365412ccbd795f338514a9e62c12df68cbcf9b61a4379827",
+      "sha256": "4add57d1b4d4783ddb8deece7d2218f3b2f0c3f4c12d19ad9289be12e6a398b0",
       "authoredLanguage": "TypeScript/React",
       "executionDomain": "Website/browser or ingress host",
       "evidence": "Workspace source fingerprint; not a deployed release, independent review or physical-device observation."
@@ -4422,7 +4457,7 @@
     },
     {
       "path": "artifacts/nexusos/src/pages/settings.tsx",
-      "sha256": "1586aa01fae4bba36e3e9413f174192972dc1af7fb571c1078c11d56e4e54d28",
+      "sha256": "e85cfe42c8ea38ed66dc3b085a231e72f21665481bb3529ec3eb8a9f0b3604e1",
       "authoredLanguage": "TypeScript/React",
       "executionDomain": "Website/browser or ingress host",
       "evidence": "Workspace source fingerprint; not a deployed release, independent review or physical-device observation."
@@ -6815,6 +6850,20 @@
       "evidence": "Workspace source fingerprint; not a deployed release, independent review or physical-device observation."
     },
     {
+      "path": "shared/device-sign-in-rules.ts",
+      "sha256": "2bf872e23396ca9adadfd968d08daa6a265ee1c29be8a2810532fc6c4720f3a9",
+      "authoredLanguage": "TypeScript",
+      "executionDomain": "Shared library/runtime",
+      "evidence": "Workspace source fingerprint; not a deployed release, independent review or physical-device observation."
+    },
+    {
+      "path": "shared/device-sign-in.ts",
+      "sha256": "63b2e5ad00f81355a8d2f4f66e95f5fe86b188580116de368b498e2d8cffcecb",
+      "authoredLanguage": "TypeScript",
+      "executionDomain": "Shared library/runtime",
+      "evidence": "Workspace source fingerprint; not a deployed release, independent review or physical-device observation."
+    },
+    {
       "path": "shared/experimental-file-merkle.ts",
       "sha256": "25ef787808b595cd6c790a539c4be2d38c26ef35cbe9140e0dad750a99473406",
       "authoredLanguage": "TypeScript",
@@ -7033,7 +7082,7 @@
     },
     {
       "path": "shared/schema.ts",
-      "sha256": "f95f5c2305dbca4acf9fd4176bc14b51a4e26a67fb825fd8865b14edd58fa1c4",
+      "sha256": "8d8a3b64d78d07898c09c334e3e567480bc20fc1cf2168b0394476501ee088d5",
       "authoredLanguage": "TypeScript",
       "executionDomain": "Shared library/runtime",
       "evidence": "Workspace source fingerprint; not a deployed release, independent review or physical-device observation."

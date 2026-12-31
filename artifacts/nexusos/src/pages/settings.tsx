@@ -2,6 +2,7 @@ import { useState, useRef, useCallback } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { getAuthHeaders } from "@/lib/queryClient";
+import { ApprovedDevices } from "@/components/ApprovedDevices";
 import { useAuth } from "@/hooks/use-auth";
 import {
   ArrowLeft, Settings, User, Lock, Key, Shield, Atom,
@@ -580,6 +581,9 @@ export default function SettingsPage() {
             {pwLoading ? "Updating…" : "Update Password"}
           </Button>
         </SectionCard>
+
+        {/* The founder account is BTC-key only, so it has no QR devices. */}
+        {user && user.username !== "Nexus" && <ApprovedDevices />}
 
         {user?.isAdmin && <AdminResetPanel />}
       </div>

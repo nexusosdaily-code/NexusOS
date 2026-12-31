@@ -95,6 +95,20 @@ export const sessions = pgTable("sessions", {
   tokenIdx: index("sessions_token_idx").on(table.token),
 }));
 
+// QR sign-in: devices a signed-in person approved. Only public keys are stored.
+export const deviceSignIns = pgTable("device_sign_ins", {
+  id: varchar("id", { length: 36 }).primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id", { length: 36 }).notNull().references(() => users.id, { onDelete: "cascade" }),
+  publicKey: varchar("public_key", { length: 87 }).notNull().unique(),
+  label: text("label").notNull(),
+  sessionId: varchar("session_id", { length: 36 }),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  expiresAt: timestamp("expires_at").notNull(),
+  lastUsedAt: timestamp("last_used_at"),
+}, (table) => ({
+  userIdIdx: index("device_sign_ins_user_id_idx").on(table.userId),
+}));
+
 export const insertSessionSchema = createInsertSchema(sessions).pick({
   userId: true,
   token: true,

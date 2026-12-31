@@ -1,5 +1,5 @@
 {
-  "baseCommit": "b60eaf0eebe153f12da150584dd9cdfebb6f1ced",
+  "baseCommit": "2533c58123834ab0c19c28c97d21a59c94a141b5",
   "registrationFiles": {
     "artifacts/api-server/src/app.ts": "72f19250d5ea5e836225d357338a0ff9459e813eb48f1a2ac7e60fa5335ca878",
     "artifacts/api-server/src/routes/health.ts": "0386ceddb4ff4bff220af72ca38a62191ad95a2f41fd619df3bb9ceffce03db2",
@@ -9,6 +9,7 @@
     "server/chain-receipts.ts": "c568ff9409c33c84794784bfeeafb7b3ea99944d4643caeb7c074f32cdc6c31f",
     "server/community-election-handler.ts": "201c70250d36f7f4fe1e92b761461ffad7dab35e85b0834e38d1e55f22253a2a",
     "server/coordinator-routes.ts": "880639546136231e956c0e899c91c1b93293b02c2a105de31088f5b9062050cc",
+    "server/device-sign-in.ts": "bcce677a7a7a0562c1380f565e89c33184b75e866c5ca67b6f0be365c5d17090",
     "server/explorer.ts": "ff52cf466225416c4aca40b2b12af44505877271c97a648274b7e785d895567d",
     "server/hardware-review-hold.ts": "f6109afd3934de4030e52d3058df6e226226f6d8518f603ade87eeb3d67528b6",
     "server/index.ts": "b67ae6d4696fa2777b5dd517f18230051068d00874298b7464a4fbab14f62438",
@@ -20,7 +21,7 @@
     "server/public-broadcasts.ts": "0323118ca60fd7acb119681c364eb313504309a657847ca9d28539bc187afc9c",
     "server/public-lane-invites.ts": "14799c616ae2df6d1a3c3b72521f1ab437c0b59a1f5406808a2ae48dd8f1a1bc",
     "server/public-treasury.ts": "074f643bc58f05c1c844eab041795e0721174574e3ded610b69eaf40235eaa0d",
-    "server/routes.ts": "470d97699c49be985e9a80af43df9e3420216a4cd866edefcf12bfa25909634b",
+    "server/routes.ts": "9f96ff645b2ff4fe01f219332a3259852b69fdf2fe6329d799bb68ce82892674",
     "server/safety/authority-app.ts": "dcd7e1b65da082aeb088f4e6ac47e8fd25610bff34062c43d7ed06adbc929135",
     "server/service-fees.ts": "33788dfff5b9626023275f810b383cab795410ec2bca6bf21ba66cee4055cb42",
     "server/social-broadcast.browser.fixture.ts": "6bbbbacb0fb8aeb30484dd6ce496f5b641664dc5788e960601ccef5db3d3de81",
@@ -1148,6 +1149,51 @@
       "source": "server/coordinator-routes.ts",
       "method": "POST",
       "path": "(dynamic path or middleware — review pending)"
+    },
+    {
+      "source": "server/device-sign-in.ts",
+      "method": "DELETE",
+      "path": "/api/auth/devices/:id"
+    },
+    {
+      "source": "server/device-sign-in.ts",
+      "method": "GET",
+      "path": "/api/auth/device/request/:id/details"
+    },
+    {
+      "source": "server/device-sign-in.ts",
+      "method": "GET",
+      "path": "/api/auth/device/request/:id/status"
+    },
+    {
+      "source": "server/device-sign-in.ts",
+      "method": "GET",
+      "path": "/api/auth/devices"
+    },
+    {
+      "source": "server/device-sign-in.ts",
+      "method": "POST",
+      "path": "/api/auth/device/approve"
+    },
+    {
+      "source": "server/device-sign-in.ts",
+      "method": "POST",
+      "path": "/api/auth/device/challenge"
+    },
+    {
+      "source": "server/device-sign-in.ts",
+      "method": "POST",
+      "path": "/api/auth/device/finish"
+    },
+    {
+      "source": "server/device-sign-in.ts",
+      "method": "POST",
+      "path": "/api/auth/device/request"
+    },
+    {
+      "source": "server/device-sign-in.ts",
+      "method": "POST",
+      "path": "/api/auth/device/sign-in"
     },
     {
       "source": "server/explorer.ts",
@@ -4667,6 +4713,7 @@
     "server/community-election-handler.ts": "201c70250d36f7f4fe1e92b761461ffad7dab35e85b0834e38d1e55f22253a2a",
     "server/coordinator-routes.ts": "880639546136231e956c0e899c91c1b93293b02c2a105de31088f5b9062050cc",
     "server/db.ts": "813c44641d3cefbe2e1e74d557301831f349133efd456defaf7b8d798c0f6e0e",
+    "server/device-sign-in.ts": "bcce677a7a7a0562c1380f565e89c33184b75e866c5ca67b6f0be365c5d17090",
     "server/explorer.test.ts": "ab168c08d04be183b85f8482f7adb0e56a25468d4a6dbcfbadca89bf03b91ae0",
     "server/explorer.ts": "ff52cf466225416c4aca40b2b12af44505877271c97a648274b7e785d895567d",
     "server/founder-access.ts": "0c9213bc5c19a7d5857b3465a51ec08ee4a236e77c6ee14da53b05470b9fe1fe",
@@ -4687,7 +4734,7 @@
     "server/p2p-file-routes.ts": "f8a36a483eb5142d05a570e37db5472c9ab7e2563250dfde6c50b7b49bb492e0",
     "server/private-trust-handler.ts": "8a6e418a9cd7b9e09996523dad432c4e001e1dbe3adafb1b9180686f23362666",
     "server/public-broadcasts.ts": "0323118ca60fd7acb119681c364eb313504309a657847ca9d28539bc187afc9c",
-    "server/routes.ts": "470d97699c49be985e9a80af43df9e3420216a4cd866edefcf12bfa25909634b",
+    "server/routes.ts": "9f96ff645b2ff4fe01f219332a3259852b69fdf2fe6329d799bb68ce82892674",
     "server/safety/authority-app.ts": "dcd7e1b65da082aeb088f4e6ac47e8fd25610bff34062c43d7ed06adbc929135",
     "server/safety/authority-main.ts": "788d945d730b4849203285e1cd483cc9aa731d6885ed818056a7884c424e0c83",
     "server/safety/controller.ts": "8dea3f888b51f8d4ef6e70f96aa2a544882f2e5266ecb44d7311ca7fa78a71ce",
@@ -4728,11 +4775,11 @@
     "shared/wls-core-runtime.ts": "21950ea8404013c1beb7eb7cdc4731e96d8fa76c1186224cf696cd4c23cac735",
     "shared/wls-portable-proof.ts": "433dda52de7059a6e2ef8ba36e1d556e3d4618b3034633769400b7843a4b5738",
     "shared/wls-portable-replay.ts": "e194441cbf0f9a8923ca5b75303bb52dd22e8e3e783679a2e448efaa5c93ee3b",
-    "shared/wls-stage0-assessments.json": "abeffcdcd04b94e82357615b0871f4fd3d37f0c329a57df1c539273a4b46bac8",
-    "shared/wls-stage0-registration-reviews.json": "f97c8dd7d394a5f5bc3847632f09b9b5d3a21b8b00b07d231d623f0763843761",
+    "shared/wls-stage0-assessments.json": "6289dd22d0e2d416479fee7ecca2a280d73a2334dacc36456fce71c37e6f0783",
+    "shared/wls-stage0-registration-reviews.json": "677ce91deab6734e78da4b8b7f7283d2ee994abb0a4ca562e561977ea5257bf3",
     "shared/wls-verifier-trust.ts": "1080482fc7c83a58a07299577e71739ccd1d00964fd6d4ca4cef72a42af77bbe"
   },
-  "stage0ReviewSha256": "f97c8dd7d394a5f5bc3847632f09b9b5d3a21b8b00b07d231d623f0763843761",
+  "stage0ReviewSha256": "677ce91deab6734e78da4b8b7f7283d2ee994abb0a4ca562e561977ea5257bf3",
   "stage0Coverage": [
     {
       "source": "artifacts/api-server/src/app.ts",
@@ -11166,6 +11213,69 @@
       "path": "/api/stream-invitations",
       "occurrence": 0,
       "reviewId": "stage0:server/routes.ts"
+    },
+    {
+      "source": "server/device-sign-in.ts",
+      "method": "DELETE",
+      "path": "/api/auth/devices/:id",
+      "occurrence": 0,
+      "reviewId": "stage0:server/device-sign-in.ts"
+    },
+    {
+      "source": "server/device-sign-in.ts",
+      "method": "GET",
+      "path": "/api/auth/device/request/:id/details",
+      "occurrence": 0,
+      "reviewId": "stage0:server/device-sign-in.ts"
+    },
+    {
+      "source": "server/device-sign-in.ts",
+      "method": "GET",
+      "path": "/api/auth/device/request/:id/status",
+      "occurrence": 0,
+      "reviewId": "stage0:server/device-sign-in.ts"
+    },
+    {
+      "source": "server/device-sign-in.ts",
+      "method": "GET",
+      "path": "/api/auth/devices",
+      "occurrence": 0,
+      "reviewId": "stage0:server/device-sign-in.ts"
+    },
+    {
+      "source": "server/device-sign-in.ts",
+      "method": "POST",
+      "path": "/api/auth/device/approve",
+      "occurrence": 0,
+      "reviewId": "stage0:server/device-sign-in.ts"
+    },
+    {
+      "source": "server/device-sign-in.ts",
+      "method": "POST",
+      "path": "/api/auth/device/challenge",
+      "occurrence": 0,
+      "reviewId": "stage0:server/device-sign-in.ts"
+    },
+    {
+      "source": "server/device-sign-in.ts",
+      "method": "POST",
+      "path": "/api/auth/device/finish",
+      "occurrence": 0,
+      "reviewId": "stage0:server/device-sign-in.ts"
+    },
+    {
+      "source": "server/device-sign-in.ts",
+      "method": "POST",
+      "path": "/api/auth/device/request",
+      "occurrence": 0,
+      "reviewId": "stage0:server/device-sign-in.ts"
+    },
+    {
+      "source": "server/device-sign-in.ts",
+      "method": "POST",
+      "path": "/api/auth/device/sign-in",
+      "occurrence": 0,
+      "reviewId": "stage0:server/device-sign-in.ts"
     }
   ],
   "reviewCoverage": [

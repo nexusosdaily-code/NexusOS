@@ -289,6 +289,14 @@
       "authoredLanguage": "TypeScript/JavaScript host",
       "issuerDistributor": "Application/operator-controlled unless independently established; source presence does not establish distribution ownership.",
       "physicalEvidence": "Only the separately dated accepted device observations apply; no new physical test is inferred."
+    },
+    {
+      "source": "server/device-sign-in.ts",
+      "sourceSha256": "bcce677a7a7a0562c1380f565e89c33184b75e866c5ca67b6f0be365c5d17090",
+      "scope": "QR device sign-in routes (/api/auth/device*): a signed-in person approves a new device's public key; that device signs in by proving it holds the private key. The founder account is refused. Device records are kept in device_sign_ins; pending requests stay in server memory.",
+      "authoredLanguage": "TypeScript/JavaScript host",
+      "issuerDistributor": "Application/operator-controlled unless independently established; source presence does not establish distribution ownership.",
+      "physicalEvidence": "Only the separately dated accepted device observations apply; no new physical test is inferred."
     }
   ],
   "capabilities": [
