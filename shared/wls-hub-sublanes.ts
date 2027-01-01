@@ -192,6 +192,7 @@ export const HUB_EXTENDED_SUBLANES: readonly HubExtendedSubLane[] = [
   { subLaneId: 529, group: "finance",  status: "live",    label: "Nostr Bridge",          href: "/nostr-bridge",        purpose: "Nostr relay and identity bridge" },
   { subLaneId: 531, group: "finance",  status: "archive", label: "Genesis Quest",         href: "/quest",               purpose: "Community onboarding quest" },
   { subLaneId: 532, group: "finance",  status: "live",    label: "Join the Team",         href: "/join-community",      purpose: "Contributor sign-up" },
+  { subLaneId: 533, group: "finance",  status: "live",    label: "Nostr Relay",           href: "/nostr",               purpose: "Our own relay: see and run it" },
 
   // ── Community (L15.600–604) ─────────────────────────────────────────────
   { subLaneId: 600, group: "community", status: "live",    label: "Community",            href: "/community",           purpose: "Community discussions and updates" },

@@ -4,7 +4,7 @@ Revision 1.0 — 2026-11-29. **Partial host-adapter coverage; mandatory WLS exec
 
 New internal-finance, NXT-only bundle and reviewed funded-staking actions require atomic address-public receipts. Prospective Bitcoin entitlement segregation exists without a live incoming-owner adapter; new external reservations remain closed. Other discovered paths are paused or explicitly unreviewed, not verified.
 
-Contract: `NEXUS_TRANSACTION_INTEGRATION/1`. Source base: `c3424017cfc2ee05eb48f495056ecbb6dac74af5`. SHA-256 file pins plus every candidate and unresolved trace are in [the machine-readable register](transaction-coverage-census.json).
+Contract: `NEXUS_TRANSACTION_INTEGRATION/1`. Source base: `8f2dccaf745528b0115be6c9c99897949cf40d7e`. SHA-256 file pins plus every candidate and unresolved trace are in [the machine-readable register](transaction-coverage-census.json).
 
 Source pins include workspace changes atop that base; neither is a deployed-revision claim.
 
