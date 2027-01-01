@@ -12,7 +12,7 @@
     },
     {
       "source": "server/routes.ts",
-      "sourceSha256": "ca3c4ad6eca04c6f0a870597fae87790d306a93fbe07251c9035d68b8ee532c8",
+      "sourceSha256": "7bccd9fc0a6abae009b29d0f620acc9d4fb5800f264769d816e8c5a1078e1eba",
       "scope": "Root application registrar mounted by server/index.ts. Monetary boundary is installed first. Session/API-key, role, ownership, optional-auth, provider and intentionally public handlers remain distinct.",
       "authoredLanguage": "TypeScript/JavaScript host",
       "issuerDistributor": "Application/operator-controlled unless independently established; source presence does not establish distribution ownership.",
@@ -295,6 +295,14 @@
       "sourceSha256": "bcce677a7a7a0562c1380f565e89c33184b75e866c5ca67b6f0be365c5d17090",
       "scope": "QR device sign-in routes (/api/auth/device*): a signed-in person approves a new device's public key; that device signs in by proving it holds the private key. The founder account is refused. Device records are kept in device_sign_ins; pending requests stay in server memory.",
       "authoredLanguage": "TypeScript/JavaScript host",
+      "issuerDistributor": "Application/operator-controlled unless independently established; source presence does not establish distribution ownership.",
+      "physicalEvidence": "Only the separately dated accepted device observations apply; no new physical test is inferred."
+    },
+    {
+      "source": "server/nostr-relay-forwarder.ts",
+      "sourceSha256": "20c4f5f52aac49af1b8e86f9200105882c3a856cc86e62ed6c68ccfcfbe95ff8",
+      "scope": "Forwarding lines for our Nostr relay (/ws/relay for Nostr apps, /ws/relay-host for a signed-in founder browser). The server keeps no notes; only notes signed by our own key are forwarded for storage.",
+      "authoredLanguage": "TypeScript/JavaScript host; acceptance rule in WavelengthScript",
       "issuerDistributor": "Application/operator-controlled unless independently established; source presence does not establish distribution ownership.",
       "physicalEvidence": "Only the separately dated accepted device observations apply; no new physical test is inferred."
     }

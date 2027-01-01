@@ -4,7 +4,7 @@ Inventory revision 1.8 — 28 November 2026. **Complete.**
 
 Source capability/trust inventory across every discovered registration and all 12 capability classes, with authored-language/host provenance and explicit evidence gaps. Every financial and non-financial operation is in the target unified workflow; this Stage 0 source review does not implement migration or certify runtime, physical-device or independent behavior.
 
-Source base commit: `2533c58123834ab0c19c28c97d21a59c94a141b5`. Source fingerprints are in [the census](../shared/wls-capability-census.json).
+Source base commit: `c3424017cfc2ee05eb48f495056ecbb6dac74af5`. Source fingerprints are in [the census](../shared/wls-capability-census.json).
 
 The companion census pins a workspace base commit and SHA-256 fingerprints of reviewed source files and discovered route-registration files. It is not a production fingerprint or proof that this revision is on GitHub. Changed source requires explicit recapture and review; a passing drift check does not approve the new behavior.
 
@@ -253,7 +253,7 @@ Entry points: `/wls-verifier/`.
 
 ## Project-wide source boundary review
 
-928/928 registration boundaries have source-level semantic mappings. This is an inventory, not an independently validated runtime/security audit. Delegated implementations, physical-device evidence and later-stage release gates remain explicitly qualified.
+930/930 registration boundaries have source-level semantic mappings. This is an inventory, not an independently validated runtime/security audit. Delegated implementations, physical-device evidence and later-stage release gates remain explicitly qualified.
 
 Download the [registration reviews](wls-stage0-registration-reviews.json), [12 capability assessments](wls-stage0-assessments.json) and [authored-source/host catalog](wls-stage0-source-catalog.json). Founder accepted the scope and exclusions on 28 November 2026; Stage 0 is complete. Stage 1 acceptance is governed by its separate supported-profile evidence and readiness record.
 
@@ -687,6 +687,8 @@ Every discovered registration is listed below and has a corresponding source-bou
 | POST | `(dynamic path or middleware — review pending)` | `server/manual-social-routes.ts` | Source boundary reviewed with explicit evidence gaps; see registration-review download |
 | POST | `(dynamic path or middleware — review pending)` | `server/manual-social-routes.ts` | Source boundary reviewed with explicit evidence gaps; see registration-review download |
 | POST | `(dynamic path or middleware — review pending)` | `server/manual-social-routes.ts` | Source boundary reviewed with explicit evidence gaps; see registration-review download |
+| GET | `/api/nostr/relay-status` | `server/nostr-relay-forwarder.ts` | Source boundary reviewed with explicit evidence gaps; see registration-review download |
+| GET | `/ws/relay` | `server/nostr-relay-forwarder.ts` | Source boundary reviewed with explicit evidence gaps; see registration-review download |
 | DELETE | `/api/p2p/listings/:id` | `server/p2p-commerce-routes.ts` | Source boundary reviewed with explicit evidence gaps; see registration-review download |
 | DELETE | `/api/p2p/live/:streamId/guests/:userId` | `server/p2p-commerce-routes.ts` | Source boundary reviewed with explicit evidence gaps; see registration-review download |
 | GET | `/api/p2p/account` | `server/p2p-commerce-routes.ts` | Source boundary reviewed with explicit evidence gaps; see registration-review download |

@@ -1,3 +1,4 @@
+import { useAuth } from "@/hooks/use-auth";
 import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -83,6 +84,7 @@ NEXUS•WAVELENGTH | Rune ID: 840000:8472 | Supply: 21,000,000
 #Bitcoin #Runes #NEXUSWAVELENGTH #NXT #WNSP #NexusOS #BTC #Ordinals`;
 
 export default function RuneSwapPage() {
+  const isFounder = useAuth().user?.role === "admin";
   const { toast } = useToast();
   const qc = useQueryClient();
   const [dir, setDir] = useState<Dir>("sats_to_rune");
@@ -286,7 +288,7 @@ export default function RuneSwapPage() {
         </div>
 
         {/* 📡 Nostr Broadcast Panel — TOP */}
-        <div className="rounded-2xl border border-purple-500/40 bg-purple-950/30 overflow-hidden">
+        <div hidden={!isFounder} className="rounded-2xl border border-purple-500/40 bg-purple-950/30 overflow-hidden">
           <button
             onClick={() => setShowBroadcast(v => !v)}
             data-testid="toggle-broadcast"
@@ -675,7 +677,7 @@ export default function RuneSwapPage() {
         </div>
 
         {/* 📡 Nostr Broadcast Panel */}
-        <div className="rounded-2xl border border-purple-500/30 bg-purple-950/20 overflow-hidden">
+        <div hidden={!isFounder} className="rounded-2xl border border-purple-500/30 bg-purple-950/20 overflow-hidden">
           <button
             onClick={() => setShowBroadcast(v => !v)}
             data-testid="toggle-broadcast"

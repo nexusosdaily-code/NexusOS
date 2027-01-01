@@ -1,5 +1,7 @@
 import path from "path";
-import { privateBalanceResponse } from "./private-balance-response"; // routes:not-a-handler
+import { privateBalanceResponse } from "./private-balance-response";
+import { founderPostingOnly } from "./founder-posting";
+import { registerNostrRelay } from "./nostr-relay-forwarder"; // routes:not-a-handler
 import { automaticFinancialJobsAllowed } from "./financial-background-policy"; // routes:not-a-handler
 import { sql } from "drizzle-orm";
 import { trafficBrowserSignal } from "@shared/traffic-browser-signal"; // routes:not-a-handler
@@ -26,6 +28,7 @@ import { WebSocketServer, WebSocket } from "ws";
 import multer from "multer";
 import { storage } from "./storage"; // routes:not-a-handler
 import { consumeNostrLoginEvent } from "./nostr-login-policy"; // routes:not-a-handler
+import { checkNostrLinkProof } from "./nostr-link-proof"; // routes:not-a-handler
 import { authenticate, optionalAuth, logoutSessionHandler } from "./auth";
 import { registerDeviceSignInRoutes, removeAllDevices } from "./device-sign-in"; // routes:not-a-handler
 import { deviceSignInStore } from "./device-sign-in-store"; // routes:not-a-handler
@@ -451,6 +454,16 @@ export async function registerRoutes(
   const socketSessions = new SessionSockets(ids => storage.getActiveSocketSessions(ids));
   httpServer.once("close", () => socketSessions.dispose());
   registerP2PFileRoutes(app, httpServer, socketSessions);
+  registerNostrRelay(app, httpServer, {
+    owner: () => nostrService.getPubkeyHex(),
+    authoriseHost: async (ws, req) => {
+      const token = browserSocketToken(req);
+      const session = token ? await boundedSocketLookup(() => storage.getSessionByToken(token)) : undefined;
+      if (!session || (await storage.getUser(session.userId))?.role !== "admin") return false;
+      return socketSessions.attach(ws, session);
+    },
+    stillHost: ws => socketSessions.authorize(ws),
+  });
   registerP2PCommerceRoutes(app);
   const resolveDirectoryCallTarget = async (address: string) => {
     const { pool } = await import("./db");
@@ -11927,7 +11940,7 @@ export async function registerRoutes(
   });
 
   // POST /api/admin/nostr/sign-note ── sign a kind-1 note; browser publishes to relays
-  app.post("/api/admin/nostr/sign-note", authenticate, async (req: Request, res: Response) => {
+  app.post("/api/admin/nostr/sign-note", authenticate, founderPostingOnly, async (req: Request, res: Response) => {
     try {
       const { signNoteForNostr } = await import("./nostr-service");
       const { content, hashtags, uri } = req.body as { content: string; hashtags?: string[]; uri?: string };
@@ -11942,7 +11955,7 @@ export async function registerRoutes(
   });
 
   // POST /api/admin/nostr/sign-whitepaper ── sign & return event; browser publishes to relays
-  app.post("/api/admin/nostr/sign-whitepaper", authenticate, async (req: Request, res: Response) => {
+  app.post("/api/admin/nostr/sign-whitepaper", authenticate, founderPostingOnly, async (req: Request, res: Response) => {
     try {
       const { signArticleForNostr } = await import("./nostr-service");
       const { WHITEPAPER_SLUG, WHITEPAPER_TITLE, WHITEPAPER_SUMMARY, WHITEPAPER_CONTENT } = await import("./whitepaper-content");
@@ -11964,7 +11977,7 @@ export async function registerRoutes(
   });
 
   // POST /api/admin/nostr/broadcast-whitepaper ── legacy: sign + server-side publish
-  app.post("/api/admin/nostr/broadcast-whitepaper", authenticate, async (req: Request, res: Response) => {
+  app.post("/api/admin/nostr/broadcast-whitepaper", authenticate, founderPostingOnly, async (req: Request, res: Response) => {
     try {
       const { signArticleForNostr } = await import("./nostr-service");
       const { WHITEPAPER_SLUG, WHITEPAPER_TITLE, WHITEPAPER_SUMMARY, WHITEPAPER_CONTENT } = await import("./whitepaper-content");
@@ -13082,7 +13095,7 @@ export async function registerRoutes(
   // ── End Admin Orders ───────────────────────────────────────────────────────
 
   // POST /api/nostr/broadcast — fire a Nostr note immediately (any authenticated user)
-  app.post("/api/nostr/broadcast", authenticate, async (req: Request, res: Response) => {
+  app.post("/api/nostr/broadcast", authenticate, founderPostingOnly, async (req: Request, res: Response) => {
     try {
       const user = (req as any).user;
       if (!user) return res.status(401).json({ error: "Login required" });
@@ -14163,6 +14176,7 @@ export async function registerRoutes(
           "wss://nostr.wine",
           "wss://relay.snort.social",
           "wss://relay.primal.net",
+          "wss://wnsp.io/ws/relay",
         ],
       },
     });
@@ -14198,7 +14212,7 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/nostr/publish", async (req: Request, res: Response) => {
+  app.post("/api/nostr/publish", authenticate, founderPostingOnly, async (req: Request, res: Response) => {
     try {
       const { kind, content, psi, uri, tags } = req.body;
       if (!content || typeof content !== "string") {
@@ -14215,28 +14229,24 @@ export async function registerRoutes(
   });
 
   // ── Nostr Bridge — npub linking + DM bot session ──────────────────────────
-  // POST /api/nostr/link-npub — user links their Nostr npub to their account
+  // POST /api/nostr/link-npub — link a Nostr key the user proves they hold
   app.post("/api/nostr/link-npub", authenticate, async (req: Request, res: Response) => {
     try {
-      const { npub } = req.body;
-      if (!npub || typeof npub !== "string") return res.status(400).json({ error: "npub required" });
-      // Validate npub format
-      const { nip19: nip19v } = await import("nostr-tools");
-      try { const d = nip19v.decode(npub); if (d.type !== "npub") throw new Error("not npub"); } catch {
-        return res.status(400).json({ error: "Invalid npub — must start with npub1" });
-      }
+      const proof = checkNostrLinkProof(req.body?.signedEvent, req.user!.username);
+      if ("error" in proof) return res.status(400).json({ error: proof.error });
+      const { pubkey, npub } = proof;
       const { db: db2 } = await import("./db");
       const { users: usersT } = await import("@shared/schema");
-      const { eq: eqN } = await import("drizzle-orm");
-      // Check not already used by another account
-      const [existing] = await db2.select({ id: usersT.id }).from(usersT)
-        .where(eqN(usersT.nostrNpub, npub)).limit(1);
-      if (existing && existing.id !== req.user!.id) {
-        return res.status(409).json({ error: "This npub is already linked to another account" });
+      const { or, eq: eqN } = await import("drizzle-orm");
+      // Check not already used by another account, by link or by Nostr sign-in
+      const taken = await db2.select({ id: usersT.id }).from(usersT)
+        .where(or(eqN(usersT.nostrNpub, npub), eqN(usersT.nostrPubkey, pubkey)));
+      if (taken.some(other => other.id !== req.user!.id)) {
+        return res.status(409).json({ error: "This Nostr key is already on another account" });
       }
       await db2.update(usersT).set({ nostrNpub: npub }).where(eqN(usersT.id, req.user!.id));
       res.json({ ok: true, npub });
-    } catch (err: any) { res.status(500).json({ error: err.message }); }
+    } catch (err: any) { res.status(500).json({ error: "Could not link that Nostr key" }); }
   });
 
   // DELETE /api/nostr/link-npub — unlink
@@ -14313,7 +14323,7 @@ export async function registerRoutes(
     });
 
     // POST /api/campaign/fire — manually fire one slot (optionally specify slotIndex)
-    app.post("/api/campaign/fire", authenticate, async (req: Request, res: Response) => {
+    app.post("/api/campaign/fire", authenticate, founderPostingOnly, async (req: Request, res: Response) => {
       try {
         const slotIndex = req.body.slotIndex !== undefined ? Number(req.body.slotIndex) : undefined;
         const result = await fireCampaignSlot(slotIndex);
@@ -14322,14 +14332,14 @@ export async function registerRoutes(
     });
 
     // POST /api/campaign/start — (re)start the scheduler
-    app.post("/api/campaign/start", authenticate, async (req: Request, res: Response) => {
+    app.post("/api/campaign/start", authenticate, founderPostingOnly, async (req: Request, res: Response) => {
       const intervalMs = req.body.intervalMs ? Number(req.body.intervalMs) : undefined;
       startNxtCampaignAgent(intervalMs);
       res.json({ ok: true, state: getCampaignState() });
     });
 
     // POST /api/campaign/stop — stop the scheduler
-    app.post("/api/campaign/stop", authenticate, async (_req: Request, res: Response) => {
+    app.post("/api/campaign/stop", authenticate, founderPostingOnly, async (_req: Request, res: Response) => {
       stopNxtCampaignAgent();
       res.json({ ok: true, state: getCampaignState() });
     });
@@ -15321,7 +15331,7 @@ export async function registerRoutes(
   // ── Event-driven broadcast ─────────────────────────────────────────────────
 
   // POST /api/campaign/broadcast — fire an event broadcast immediately
-  app.post("/api/campaign/broadcast", authenticate, async (req, res) => {
+  app.post("/api/campaign/broadcast", authenticate, founderPostingOnly, async (req, res) => {
     try {
       const { emoji, title, body, hashtags } = req.body;
       if (!title || !body) return res.status(400).json({ error: "title and body required" });
@@ -15379,7 +15389,7 @@ OPEN SOURCE: AGPL-3.0. All code public. No hidden logic. No admin keys. No team 
   });
 
   // POST /api/crowdfund/zap-goal — publish NIP-75 Zap Goal to Nostr
-  app.post("/api/crowdfund/zap-goal", authenticate, async (req: Request, res: Response) => {
+  app.post("/api/crowdfund/zap-goal", authenticate, founderPostingOnly, async (req: Request, res: Response) => {
     try {
       const { title, description, goalSats, phase } = req.body;
       if (!goalSats || goalSats < 1000) return res.status(400).json({ error: "goalSats must be >= 1000" });
@@ -15676,7 +15686,7 @@ wnsp.io | t.me/troglodytememe`,
   });
 
   // POST /api/crowdfund/fire-promo — fire promo to Nostr + Telegram
-  app.post("/api/crowdfund/fire-promo", authenticate, async (req: Request, res: Response) => {
+  app.post("/api/crowdfund/fire-promo", authenticate, founderPostingOnly, async (req: Request, res: Response) => {
     try {
       const { platform, topic } = req.body; // topic: "crowdfund" | "transmission"
 
@@ -15743,7 +15753,7 @@ wnsp.io | t.me/troglodytememe`,
   });
 
   // POST /api/scheduled-posts — create a new scheduled post
-  app.post("/api/scheduled-posts", authenticate, async (req: Request, res: Response) => {
+  app.post("/api/scheduled-posts", authenticate, founderPostingOnly, async (req: Request, res: Response) => {
     try {
       const { db } = await import("./db");
       const { scheduledPosts } = await import("@shared/schema");
@@ -15782,7 +15792,7 @@ wnsp.io | t.me/troglodytememe`,
   });
 
   // POST /api/scheduled-posts/:id/fire-now — fire a pending post immediately
-  app.post("/api/scheduled-posts/:id/fire-now", authenticate, async (req: Request, res: Response) => {
+  app.post("/api/scheduled-posts/:id/fire-now", authenticate, founderPostingOnly, async (req: Request, res: Response) => {
     try {
       const { db } = await import("./db");
       const { scheduledPosts } = await import("@shared/schema");

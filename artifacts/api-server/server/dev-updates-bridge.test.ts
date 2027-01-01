@@ -93,7 +93,7 @@ describe("dev-updates-bridge", () => {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   });
 
-  it("keeps all 10 dispatches grounded on wnsp.io with zero APY or hardware-fundraising hype", () => {
+  it("keeps all dispatches grounded on wnsp.io with zero APY or hardware-fundraising hype", () => {
     expect(DEV_UPDATE_DISPATCHES.length).toBeGreaterThanOrEqual(8);
     const ids = new Set(DEV_UPDATE_DISPATCHES.map((d) => d.id));
     expect(ids.size).toBe(DEV_UPDATE_DISPATCHES.length);

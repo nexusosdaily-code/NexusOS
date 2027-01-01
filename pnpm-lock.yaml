@@ -91,7 +91,7 @@ overrides:
   baseline-browser-mapping: ^2.11.0
   browserslist: ^4.28.7
   launch-editor: ^2.14.2
-  ws: ^8.21.0
+  ws: ^8.23.4
   minimatch: 11.0.10
   semver@^6: ^6.3.2
   semver@^7: ^7.8.6
@@ -181,7 +181,7 @@ overrides:
   '@expo/ngrok-bin>@expo/ngrok-bin-win32-x64': '-'
   '@esbuild-kit/esm-loader': npm:tsx@^4.21.0
   esbuild: 0.28.2
-  js-yaml: 4.3.2
+  js-yaml: 4.3.3
 
 importers:
 
@@ -497,8 +497,8 @@ importers:
         specifier: 3.3.5
         version: 3.3.5(react@19.2.0)
       ws:
-        specifier: ^8.21.0
-        version: 8.23.0(bufferutil@4.2.0)
+        specifier: ^8.23.4
+        version: 8.23.4(bufferutil@4.2.0)
       yaml:
         specifier: 2.9.1
         version: 2.9.1
@@ -709,8 +709,8 @@ importers:
         specifier: 4.1.12
         version: 4.1.12(@types/node@20.19.24)(happy-dom@21.0.4(bufferutil@4.2.0))(jsdom@29.1.1(@noble/hashes@2.2.0))(vite@7.3.8(@types/node@20.19.24)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.21.0)(yaml@2.9.1))
       ws:
-        specifier: ^8.21.0
-        version: 8.23.0(bufferutil@4.2.0)
+        specifier: ^8.23.4
+        version: 8.23.4(bufferutil@4.2.0)
       zod:
         specifier: ^4.6.6
         version: 4.6.7
@@ -2144,7 +2144,7 @@ packages:
   '@expo/ws-tunnel@2.0.1':
     resolution: {integrity: sha512-mljsRffbOHzmSimYQbQu9h9NR3alwCCwEEouRGFL4QRTt8dNvsNtKEPa/5jHmtDLDtsh4xXsWKwzjN9BTpeXHQ==}
     peerDependencies:
-      ws: ^8.21.0
+      ws: ^8.23.4
 
   '@expo/xcpretty@4.4.7':
     resolution: {integrity: sha512-EbxYllZ7/ozONVZd425cm4XnolfW+AmSFT5aP7Jdno6oc3WrYQcHz2CO20z/2rwWwYgztmV2PXvYH+BQ8YFjqg==}
@@ -6441,8 +6441,8 @@ packages:
   js-tokens@4.0.0:
     resolution: {integrity: sha512-RdJUflcE3cUzKiMqQgsCu06FPu9UdIJO0beYbPhHN4k6apgJtifcoCtT9bcxOpYBtpD2kCM6Sbzg4CausW/PKQ==}
 
-  js-yaml@4.3.2:
-    resolution: {integrity: sha512-SFNOvSJ+Dgf/9An904Yx+CgSlIPCkIpao4qo51lpee25TIRejdH3rhR4EZMGoNx3/TP3O+wzWuiTFl4sqbltzA==}
+  js-yaml@4.3.3:
+    resolution: {integrity: sha512-Ba8qCsNXxvfnGJyExbqwstn5IFwq8XC2HkzWmJasttDy0B+wDPhZ6CfwcSpSUcgjChic8VBPQG0yumFhofT0rQ==}
     hasBin: true
 
   jsc-safe-url@0.2.4:
@@ -8375,8 +8375,8 @@ packages:
   wrappy@1.0.2:
     resolution: {integrity: sha512-l4Sp/DRseor9wL6EvV2+TuQn63dMkPjZ/sp9XkghTEbV9KlPS1xUsZ3u7/IQO4wxtcFB4bgpQPRcR3QCvezPcQ==}
 
-  ws@8.23.0:
-    resolution: {integrity: sha512-wCkmX8QMOrKjgO8HW2WyDbTSGeqkocxgDzS9iR79rEAexty6/2qzilx3Ag8Tqf9ykop3irLKle0MtVn5qjVnoQ==}
+  ws@8.23.4:
+    resolution: {integrity: sha512-fCvBW950sCPQdxt9hnxMvBNfEuoVX+yoX47AfFV1lrNkH2UVa51ek9M44MbNYqJ8yL6akB3JNdzSYGjeDv3DMw==}
     engines: {node: '>=10.0.0'}
     peerDependencies:
       bufferutil: ^4.0.1
@@ -9099,7 +9099,7 @@ snapshots:
       '@expo/router-server': 58.0.23(@expo/metro-runtime@58.0.17)(expo-constants@58.0.16)(expo-font@58.0.12)(expo-router@58.0.32)(expo-server@58.1.0)(expo@58.0.26)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@expo/schema-utils': 58.0.3
       '@expo/spawn-async': 1.8.0
-      '@expo/ws-tunnel': 2.0.1(ws@8.23.0(bufferutil@4.2.0))
+      '@expo/ws-tunnel': 2.0.1(ws@8.23.4(bufferutil@4.2.0))
       '@expo/xcpretty': 4.4.7
       '@react-native/asset-utils': 0.88.1
       '@react-native/dev-middleware': 0.88.1(bufferutil@4.2.0)
@@ -9137,7 +9137,7 @@ snapshots:
       tinyglobby: 0.2.17
       toqr: 0.1.1
       wrap-ansi: 7.0.0
-      ws: 8.23.0(bufferutil@4.2.0)
+      ws: 8.23.4(bufferutil@4.2.0)
     optionalDependencies:
       expo-router: 58.0.32(6534f38782b5a980bd06e2187cc5e34c)
       react-native: 0.88.1(@babel/core@7.29.7)(@react-native/metro-config@0.88.1(@babel/core@7.29.7)(bufferutil@4.2.0))(@types/react@19.3.0)(bufferutil@4.2.0)(react@19.3.0)
@@ -9450,15 +9450,15 @@ snapshots:
       react: 19.3.0
       react-native: 0.88.1(@babel/core@7.29.7)(@react-native/metro-config@0.88.1(@babel/core@7.29.7)(bufferutil@4.2.0))(@types/react@19.3.0)(bufferutil@4.2.0)(react@19.3.0)
 
-  '@expo/ws-tunnel@2.0.1(ws@8.23.0(bufferutil@4.2.0))':
+  '@expo/ws-tunnel@2.0.1(ws@8.23.4(bufferutil@4.2.0))':
     dependencies:
-      ws: 8.23.0(bufferutil@4.2.0)
+      ws: 8.23.4(bufferutil@4.2.0)
 
   '@expo/xcpretty@4.4.7':
     dependencies:
       '@babel/code-frame': 7.29.7
       chalk: 4.1.2
-      js-yaml: 4.3.2
+      js-yaml: 4.3.3
 
   '@floating-ui/core@1.8.0':
     dependencies:
@@ -11751,7 +11751,7 @@ snapshots:
       nullthrows: 1.1.1
       open: 8.4.2
       serve-static: 1.16.3
-      ws: 8.23.0(bufferutil@4.2.0)
+      ws: 8.23.4(bufferutil@4.2.0)
     transitivePeerDependencies:
       - bufferutil
       - supports-color
@@ -13188,7 +13188,7 @@ snapshots:
       '@socket.io/component-emitter': 3.1.2
       debug: 4.4.3
       engine.io-parser: 5.2.3
-      ws: 8.23.0(bufferutil@4.2.0)
+      ws: 8.23.4(bufferutil@4.2.0)
       xmlhttprequest-ssl: 2.1.2
     transitivePeerDependencies:
       - bufferutil
@@ -13922,7 +13922,7 @@ snapshots:
       buffer-image-size: 0.6.4
       entities: 7.0.1
       whatwg-mimetype: 3.0.0
-      ws: 8.23.0(bufferutil@4.2.0)
+      ws: 8.23.4(bufferutil@4.2.0)
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
@@ -14113,7 +14113,7 @@ snapshots:
 
   js-tokens@4.0.0: {}
 
-  js-yaml@4.3.2:
+  js-yaml@4.3.3:
     dependencies:
       argparse: 2.0.1
 
@@ -14570,7 +14570,7 @@ snapshots:
       serialize-error: 2.1.0
       source-map: 0.5.7
       throat: 5.0.0
-      ws: 8.23.0(bufferutil@4.2.0)
+      ws: 8.23.4(bufferutil@4.2.0)
       yargs: 17.7.2
     transitivePeerDependencies:
       - bufferutil
@@ -14613,7 +14613,7 @@ snapshots:
       serialize-error: 2.1.0
       source-map: 0.5.7
       throat: 5.0.0
-      ws: 8.23.0(bufferutil@4.2.0)
+      ws: 8.23.4(bufferutil@4.2.0)
       yargs: 17.7.2
     transitivePeerDependencies:
       - bufferutil
@@ -14865,7 +14865,7 @@ snapshots:
       execa: 9.6.1
       get-tsconfig: 4.14.3
       jiti: 2.7.0
-      js-yaml: 4.3.2
+      js-yaml: 4.3.3
       json5: 2.2.3
       string-argv: 0.3.2
     optionalDependencies:
@@ -15219,7 +15219,7 @@ snapshots:
   react-devtools-core@6.1.5(bufferutil@4.2.0):
     dependencies:
       shell-quote: 1.12.0
-      ws: 8.23.0(bufferutil@4.2.0)
+      ws: 8.23.4(bufferutil@4.2.0)
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
@@ -15397,7 +15397,7 @@ snapshots:
       stacktrace-parser: 0.1.11
       tinyglobby: 0.2.17
       whatwg-fetch: 3.6.20
-      ws: 8.23.0(bufferutil@4.2.0)
+      ws: 8.23.4(bufferutil@4.2.0)
       yargs: 17.7.2
     optionalDependencies:
       '@types/react': 19.3.0
@@ -16379,7 +16379,7 @@ snapshots:
 
   wrappy@1.0.2: {}
 
-  ws@8.23.0(bufferutil@4.2.0):
+  ws@8.23.4(bufferutil@4.2.0):
     optionalDependencies:
       bufferutil: 4.2.0
 

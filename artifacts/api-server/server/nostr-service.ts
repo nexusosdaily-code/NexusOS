@@ -5,6 +5,7 @@
  */
 
 import { SimplePool, Relay, finalizeEvent, getPublicKey, nip19 } from "nostr-tools";
+import { offerToOwnRelay } from "./nostr-relay-forwarder";
 import type { Event as NostrEvent } from "nostr-tools";
 
 // ── Relay list ────────────────────────────────────────────────────────────────
@@ -146,6 +147,8 @@ export async function publishToNostr(
   };
 
   const signed: NostrEvent = finalizeEvent(template, privKey);
+
+  offerToOwnRelay(signed);
 
   // Try WebSocket first (individual Relay connections with explicit lifecycle).
   const tryWs = async (url: string): Promise<string> => {

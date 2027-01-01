@@ -1,5 +1,5 @@
 {
-  "baseCommit": "2533c58123834ab0c19c28c97d21a59c94a141b5",
+  "baseCommit": "c3424017cfc2ee05eb48f495056ecbb6dac74af5",
   "registrationFiles": {
     "artifacts/api-server/src/app.ts": "72f19250d5ea5e836225d357338a0ff9459e813eb48f1a2ac7e60fa5335ca878",
     "artifacts/api-server/src/routes/health.ts": "0386ceddb4ff4bff220af72ca38a62191ad95a2f41fd619df3bb9ceffce03db2",
@@ -15,13 +15,14 @@
     "server/index.ts": "b67ae6d4696fa2777b5dd517f18230051068d00874298b7464a4fbab14f62438",
     "server/internal-finance.ts": "32f046e700f4f7f094baf6620ba6965ec8538abf694e593fe415a77a8f438bb3",
     "server/manual-social-routes.ts": "6cf0da3cada54416ae6db4d7a5edd6be9c169d6e5e64f143a771b667727f4fb5",
+    "server/nostr-relay-forwarder.ts": "20c4f5f52aac49af1b8e86f9200105882c3a856cc86e62ed6c68ccfcfbe95ff8",
     "server/p2p-commerce-routes.ts": "a0cee4f4a17b8192013a0a23015d6140b40caf22816b2cc47ff6b70318f543e7",
     "server/p2p-file-routes.ts": "f8a36a483eb5142d05a570e37db5472c9ab7e2563250dfde6c50b7b49bb492e0",
     "server/private-trust-handler.ts": "8a6e418a9cd7b9e09996523dad432c4e001e1dbe3adafb1b9180686f23362666",
     "server/public-broadcasts.ts": "0323118ca60fd7acb119681c364eb313504309a657847ca9d28539bc187afc9c",
     "server/public-lane-invites.ts": "14799c616ae2df6d1a3c3b72521f1ab437c0b59a1f5406808a2ae48dd8f1a1bc",
     "server/public-treasury.ts": "074f643bc58f05c1c844eab041795e0721174574e3ded610b69eaf40235eaa0d",
-    "server/routes.ts": "9f96ff645b2ff4fe01f219332a3259852b69fdf2fe6329d799bb68ce82892674",
+    "server/routes.ts": "7bccd9fc0a6abae009b29d0f620acc9d4fb5800f264769d816e8c5a1078e1eba",
     "server/safety/authority-app.ts": "dcd7e1b65da082aeb088f4e6ac47e8fd25610bff34062c43d7ed06adbc929135",
     "server/service-fees.ts": "33788dfff5b9626023275f810b383cab795410ec2bca6bf21ba66cee4055cb42",
     "server/social-broadcast.browser.fixture.ts": "6bbbbacb0fb8aeb30484dd6ce496f5b641664dc5788e960601ccef5db3d3de81",
@@ -1489,6 +1490,16 @@
       "source": "server/manual-social-routes.ts",
       "method": "POST",
       "path": "(dynamic path or middleware — review pending)"
+    },
+    {
+      "source": "server/nostr-relay-forwarder.ts",
+      "method": "GET",
+      "path": "/api/nostr/relay-status"
+    },
+    {
+      "source": "server/nostr-relay-forwarder.ts",
+      "method": "GET",
+      "path": "/ws/relay"
     },
     {
       "source": "server/p2p-commerce-routes.ts",
@@ -4734,7 +4745,7 @@
     "server/p2p-file-routes.ts": "f8a36a483eb5142d05a570e37db5472c9ab7e2563250dfde6c50b7b49bb492e0",
     "server/private-trust-handler.ts": "8a6e418a9cd7b9e09996523dad432c4e001e1dbe3adafb1b9180686f23362666",
     "server/public-broadcasts.ts": "0323118ca60fd7acb119681c364eb313504309a657847ca9d28539bc187afc9c",
-    "server/routes.ts": "9f96ff645b2ff4fe01f219332a3259852b69fdf2fe6329d799bb68ce82892674",
+    "server/routes.ts": "7bccd9fc0a6abae009b29d0f620acc9d4fb5800f264769d816e8c5a1078e1eba",
     "server/safety/authority-app.ts": "dcd7e1b65da082aeb088f4e6ac47e8fd25610bff34062c43d7ed06adbc929135",
     "server/safety/authority-main.ts": "788d945d730b4849203285e1cd483cc9aa731d6885ed818056a7884c424e0c83",
     "server/safety/controller.ts": "8dea3f888b51f8d4ef6e70f96aa2a544882f2e5266ecb44d7311ca7fa78a71ce",
@@ -4775,11 +4786,11 @@
     "shared/wls-core-runtime.ts": "21950ea8404013c1beb7eb7cdc4731e96d8fa76c1186224cf696cd4c23cac735",
     "shared/wls-portable-proof.ts": "433dda52de7059a6e2ef8ba36e1d556e3d4618b3034633769400b7843a4b5738",
     "shared/wls-portable-replay.ts": "e194441cbf0f9a8923ca5b75303bb52dd22e8e3e783679a2e448efaa5c93ee3b",
-    "shared/wls-stage0-assessments.json": "6289dd22d0e2d416479fee7ecca2a280d73a2334dacc36456fce71c37e6f0783",
-    "shared/wls-stage0-registration-reviews.json": "677ce91deab6734e78da4b8b7f7283d2ee994abb0a4ca562e561977ea5257bf3",
+    "shared/wls-stage0-assessments.json": "1fa0fb72260899c75af837fb485ee3d240b501de155c1e02cfc28cfd5fdbfda7",
+    "shared/wls-stage0-registration-reviews.json": "32711e90823d1ab8506859f59bba82619e0830950e8c7bc7fb5d91bf6876d9f0",
     "shared/wls-verifier-trust.ts": "1080482fc7c83a58a07299577e71739ccd1d00964fd6d4ca4cef72a42af77bbe"
   },
-  "stage0ReviewSha256": "677ce91deab6734e78da4b8b7f7283d2ee994abb0a4ca562e561977ea5257bf3",
+  "stage0ReviewSha256": "32711e90823d1ab8506859f59bba82619e0830950e8c7bc7fb5d91bf6876d9f0",
   "stage0Coverage": [
     {
       "source": "artifacts/api-server/src/app.ts",
@@ -11276,6 +11287,20 @@
       "path": "/api/auth/device/sign-in",
       "occurrence": 0,
       "reviewId": "stage0:server/device-sign-in.ts"
+    },
+    {
+      "source": "server/nostr-relay-forwarder.ts",
+      "method": "GET",
+      "path": "/api/nostr/relay-status",
+      "occurrence": 0,
+      "reviewId": "stage0:server/nostr-relay-forwarder.ts"
+    },
+    {
+      "source": "server/nostr-relay-forwarder.ts",
+      "method": "GET",
+      "path": "/ws/relay",
+      "occurrence": 0,
+      "reviewId": "stage0:server/nostr-relay-forwarder.ts"
     }
   ],
   "reviewCoverage": [

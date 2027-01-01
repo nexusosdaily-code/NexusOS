@@ -5,9 +5,9 @@
   "policy": "Do not begin Stage 2 while any required Stage 0–1 acceptance criterion is unresolved. This report neither changes runtime authority nor certifies universal transaction integration.",
   "inventory": {
     "revision": "1.8",
-    "totalRegistrations": 928,
+    "totalRegistrations": 930,
     "pendingSemanticReviews": 0,
-    "sourceBoundaryReviews": 928,
+    "sourceBoundaryReviews": 930,
     "stage0ScopeAcceptance": "founder-approved",
     "unreviewedCapabilityClasses": 0
   },

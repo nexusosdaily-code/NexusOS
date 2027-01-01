@@ -7,6 +7,8 @@ import {
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { apiRequest } from "@/lib/queryClient";
+import { useAuth } from "@/hooks/use-auth";
+import { NostrRelayHost } from "@/components/NostrRelayHost";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 function timeAgo(ts: number) {
@@ -45,6 +47,7 @@ const EVENT_TYPES = [
 // ── Component ─────────────────────────────────────────────────────────────────
 export default function NostrRelayPage() {
   const qc = useQueryClient();
+  const isFounder = useAuth().user?.role === "admin";
   const [tab, setTab]       = useState<"feed" | "publish" | "global">("feed");
   const [content, setContent] = useState("");
   const [psi, setPsi]       = useState("Ψ(52,3,V)");
@@ -121,6 +124,8 @@ export default function NostrRelayPage() {
           </div>
         </div>
 
+        <NostrRelayHost />
+
         {/* Identity card */}
         {status && (
           <Card className="bg-slate-900/60 border-purple-500/20 p-4 mb-4">
@@ -151,7 +156,7 @@ export default function NostrRelayPage() {
             { id: "feed",    label: "My feed", icon: Waves },
             { id: "publish", label: "Publish",  icon: Send },
             { id: "global",  label: "Global",   icon: Globe },
-          ].map(({ id, label, icon: Icon }) => (
+          ].filter(({ id }) => isFounder || id !== "publish").map(({ id, label, icon: Icon }) => (
             <button key={id}
               onClick={() => setTab(id as any)}
               data-testid={`tab-${id}`}
