@@ -4114,7 +4114,7 @@
     },
     {
       "path": "artifacts/nexusos/src/pages/hub.tsx",
-      "sha256": "fffe414aa23e67770f5f29fba2679a0883aac4d1254785ae49f9c509e4dc97fd",
+      "sha256": "be1302842e826f8faeb5cf9aac4b085161c0f0b090e2969c135a5c42ee6c0b64",
       "authoredLanguage": "TypeScript/React",
       "executionDomain": "Website/browser or ingress host",
       "evidence": "Workspace source fingerprint; not a deployed release, independent review or physical-device observation."
@@ -7733,7 +7733,7 @@
     },
     {
       "path": "shared/wls-hub-sublanes.ts",
-      "sha256": "2c95a1754b916c34a63fba4622ccccf51008120b1555547f94e71b663c26c001",
+      "sha256": "b742616cbd280f95e4da5447c6ec59f6bdcfc2d532e2863babc3c056a035650b",
       "authoredLanguage": "TypeScript",
       "executionDomain": "Shared library/runtime",
       "evidence": "Workspace source fingerprint; not a deployed release, independent review or physical-device observation."

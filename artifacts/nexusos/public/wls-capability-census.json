@@ -1,5 +1,5 @@
 {
-  "baseCommit": "c3424017cfc2ee05eb48f495056ecbb6dac74af5",
+  "baseCommit": "8f2dccaf745528b0115be6c9c99897949cf40d7e",
   "registrationFiles": {
     "artifacts/api-server/src/app.ts": "72f19250d5ea5e836225d357338a0ff9459e813eb48f1a2ac7e60fa5335ca878",
     "artifacts/api-server/src/routes/health.ts": "0386ceddb4ff4bff220af72ca38a62191ad95a2f41fd619df3bb9ceffce03db2",

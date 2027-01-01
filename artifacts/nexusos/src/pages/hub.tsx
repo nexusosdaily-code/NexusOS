@@ -209,6 +209,7 @@ const APP_SECTIONS = [
       { title: "🎁 NXT Airdrop",      href: "/airdrop",             Icon: Gift },
       { title: "📜 Shareholders",     href: "/shareholders",        Icon: Shield },
       { title: "🔮 Nostr Bridge",     href: "/nostr-bridge",        Icon: Radio },
+      { title: "📻 Nostr Relay",      href: "/nostr",               Icon: Radio },
       { title: "🏆 Genesis Quest",    href: "/quest",               Icon: Trophy },
       { title: "💜 Rune ↔ NXT Swap", href: "/rune-swap",           Icon: ArrowRightLeft },
       { title: "🟠 NXT→NXWV Pipeline", href: "/rune-pipeline",    Icon: Layers },
