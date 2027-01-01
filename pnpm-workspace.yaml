@@ -100,7 +100,7 @@ overrides:
   "baseline-browser-mapping": "^2.11.0"
   "browserslist": "^4.28.7"
   "launch-editor": "^2.14.2"
-  "ws": "^8.21.0"
+  "ws": "^8.23.4"
   "minimatch": "11.0.10"
   "semver@^6": "^6.3.2"
   "semver@^7": "^7.8.6"
@@ -193,4 +193,4 @@ overrides:
   "@esbuild-kit/esm-loader": "npm:tsx@^4.21.0"
   esbuild: "0.28.2"
   # orval pins js-yaml to an exact version older than the CVE fix (>=4.3.2)
-  js-yaml: '4.3.2'
+  js-yaml: '4.3.3'

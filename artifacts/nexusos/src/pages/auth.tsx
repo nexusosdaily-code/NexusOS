@@ -253,7 +253,7 @@ export default function AuthPage() {
           </p>
         )}
         {!approveId && (
-          <DeviceSignInCard onSignedIn={() => { sessionStorage.removeItem("auth_redirect"); window.location.replace(redirectTo); }} />
+          <DeviceSignInCard onSignedIn={destination => { sessionStorage.removeItem("auth_redirect"); window.location.replace(destination ?? redirectTo); }} />
         )}
 
         {/* Nostr sign-in — primary path */}

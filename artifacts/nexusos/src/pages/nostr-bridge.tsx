@@ -4,7 +4,6 @@ import { getAuthHeaders } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "wouter";
 import {
@@ -62,7 +61,6 @@ const CMD_ICONS: Record<string, ReactNode> = {
 export default function NostrBridgePage() {
   const qc = useQueryClient();
   const { toast } = useToast();
-  const [inputNpub, setInputNpub] = useState("");
 
   const { data: statusData } = useQuery<{ npub: string; pubkeyHex: string; relays: string[] }>({
     queryKey: ["/api/nostr/status"],
@@ -103,11 +101,21 @@ export default function NostrBridgePage() {
   });
 
   const linkMutation = useMutation({
-    mutationFn: async (npub: string) => {
+    mutationFn: async () => {
+      const nostr = (window as any).nostr;
+      if (!nostr) throw new Error("Install a Nostr extension such as Alby to prove the key is yours.");
+      const me = await fetch("/api/auth/me", { credentials: "include", headers: getAuthHeaders() }).then(r => r.json());
+      const signedEvent = await nostr.signEvent({
+        kind: 27235,
+        created_at: Math.floor(Date.now() / 1000),
+        tags: [["u", "https://wnsp.io"], ["method", "POST"]],
+        content: `NexusOS link ${(me.user ?? me).username}`,
+        pubkey: await nostr.getPublicKey(),
+      });
       const r = await fetch("/api/nostr/link-npub", {
         method: "POST", credentials: "include",
         headers: { "Content-Type": "application/json", ...getAuthHeaders() },
-        body: JSON.stringify({ npub }),
+        body: JSON.stringify({ signedEvent }),
       });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error ?? "Failed to link");
@@ -116,7 +124,6 @@ export default function NostrBridgePage() {
     onSuccess: () => {
       toast({ title: "Nostr npub linked!", description: "You can now DM the NexusOS bot." });
       qc.invalidateQueries({ queryKey: ["/api/nostr/my-npub"] });
-      setInputNpub("");
     },
     onError: (e: any) => toast({ title: "Error", description: e.message, variant: "destructive" }),
   });
@@ -458,23 +465,16 @@ export default function NostrBridgePage() {
             ) : (
               <div className="space-y-3">
                 <p className="text-[11px] text-slate-500 leading-relaxed">
-                  Paste your Nostr npub to link your identity. Once linked, DM the bot from any Nostr client (Damus, Amethyst, Snort) to manage sats, NXT, and staking.
+                  Link your Nostr identity by signing with your extension, which proves the key is yours. Once linked, DM the bot from any Nostr client (Damus, Amethyst, Snort) to manage sats, NXT, and staking.
                 </p>
-                <Input
-                  placeholder="npub1…"
-                  value={inputNpub}
-                  onChange={e => setInputNpub(e.target.value)}
-                  className="bg-slate-800 border-slate-700 text-white font-mono text-xs"
-                  data-testid="input-npub"
-                />
                 <Button
                   className="w-full bg-indigo-600 hover:bg-indigo-500 text-white"
-                  onClick={() => linkMutation.mutate(inputNpub.trim())}
-                  disabled={!inputNpub.trim().startsWith("npub1") || linkMutation.isPending}
+                  onClick={() => linkMutation.mutate()}
+                  disabled={linkMutation.isPending}
                   data-testid="button-link-npub"
                 >
                   <Link2 className="w-4 h-4 mr-2" />
-                  {linkMutation.isPending ? "Linking…" : "Link npub"}
+                  {linkMutation.isPending ? "Linking…" : "Link with my Nostr extension"}
                 </Button>
               </div>
             )}

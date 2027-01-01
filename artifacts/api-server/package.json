@@ -36,7 +36,7 @@
     "multer": "2.5.0",
     "bitcoinjs-lib": "7.0.2",
     "bcrypt": "6.0.0",
-    "ws": "8.23.0",
+    "ws": "8.23.4",
     "ecpair": "3.0.1",
     "vitest": "4.1.12",
     "compression": "1.8.2",

@@ -1,3 +1,4 @@
+import { useAuth } from "@/hooks/use-auth";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { usePageMeta } from "@/hooks/use-page-meta";
 import { useState } from "react";
@@ -550,6 +551,7 @@ export default function CrowdfundPage() {
 }
 
 function CrowdfundContent() {
+  const isFounder = useAuth().user?.role === "admin";
   usePageMeta({
     title: "Crowdfund NexusOS — Hardware Founder & NXT Supporter Tiers",
     description: "Fund the PHR-1 resonator, SNIC photonic NIC, and WavelengthScript compiler. Hardware Founder slots (25 units), NXT Supporter packs, and Spectral Bundles. Physics-based computing starts here.",
@@ -763,7 +765,7 @@ function CrowdfundContent() {
         </div>
 
         {/* ─ Nostr Zap Goal Publisher ─ */}
-        <div className="rounded-xl border border-purple-500/20 bg-purple-950/10 p-4 mb-4">
+        <div hidden={!isFounder} className="rounded-xl border border-purple-500/20 bg-purple-950/10 p-4 mb-4">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
               <Zap size={14} className="text-purple-400" />

@@ -14,9 +14,15 @@ async function call<T>(path: string, body?: unknown): Promise<T> {
 }
 const message = (error: unknown) => error instanceof Error ? error.message : "That did not work. Try again.";
 type SignedIn = { user: { username: string } };
+const featureLinks = [
+  ["/inbox", "Messages and video calls"],
+  ["/workspace/transmission", "Send or receive files"],
+  ["/streaming?create=public", "Public livestream"],
+  ["/streaming?create=private", "Private livestream"],
+] as const;
 
 /** For a device that is not signed in yet. */
-export function DeviceSignInCard({ onSignedIn }: { onSignedIn: () => void }) {
+export function DeviceSignInCard({ onSignedIn }: { onSignedIn: (destination?: string) => void }) {
   const [saved, setSaved] = useState(false);
   const [waiting, setWaiting] = useState<{ url: string; words: string }>();
   const [name, setName] = useState("");
@@ -75,7 +81,12 @@ export function DeviceSignInCard({ onSignedIn }: { onSignedIn: () => void }) {
       {name ? (
         <>
           <p className="text-sm text-white mb-3">Signed in as <strong>{name}</strong>. If that is not your account, sign out straight away.</p>
-          <Button onClick={onSignedIn} className="w-full" data-testid="button-device-continue">Continue</Button>
+          <nav aria-label="Go straight to a feature" className="grid gap-2 mb-2">
+            {featureLinks.map(([href, label]) => (
+              <Button key={href} variant="outline" className="w-full" onClick={() => onSignedIn(href)}>{label}</Button>
+            ))}
+          </nav>
+          <Button onClick={() => onSignedIn()} className="w-full" data-testid="button-device-continue">Continue</Button>
         </>
       ) : waiting ? (
         <>

@@ -1,3 +1,4 @@
+import { useAuth } from "@/hooks/use-auth";
 import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -106,6 +107,7 @@ function AppreciationTable({ goal, btcUsd }: { goal: number; btcUsd: number }) {
 }
 
 export default function RunePipelinePage() {
+  const isFounder = useAuth().user?.role === "admin";
   const { toast }  = useToast();
   const qc         = useQueryClient();
 
@@ -510,7 +512,7 @@ export default function RunePipelinePage() {
             <AppreciationTable goal={goal} btcUsd={btcUsd} />
 
             {/* Nostr broadcast */}
-            <div className="rounded-2xl border border-purple-500/25 bg-purple-950/15 p-5 space-y-3">
+            <div hidden={!isFounder} className="rounded-2xl border border-purple-500/25 bg-purple-950/15 p-5 space-y-3">
               <p className="text-sm font-bold text-purple-300 flex items-center gap-2">
                 <Radio className="w-4 h-4" /> Broadcast to Nostr
               </p>

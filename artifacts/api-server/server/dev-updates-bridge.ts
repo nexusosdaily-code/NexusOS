@@ -69,6 +69,21 @@ export function isValidDiscordWebhookUrl(raw: unknown): raw is string {
   return typeof raw === "string" && DISCORD_WEBHOOK_RE.test(raw.trim());
 }
 
+/** Plain-language post whose wording is the same on every channel. Lines must not contain HTML. */
+function plainDispatch(id: string, title: string, url: string, tags: readonly string[], lines: readonly string[]): DevUpdateDispatch {
+  const body = lines.join("\n");
+  const text = `${title}\n\n${body}\n\n${url}\nhttps://wnsp.io`;
+  return {
+    id, title, url, tags,
+    discordContent: `**${title}**\n\n${body}\n\n${url}\nhttps://wnsp.io`,
+    telegramHtml: `<b>${title}</b>\n\n${body}\n\n${url}\nhttps://wnsp.io`,
+    nostrText: `${text}\n\n${tags.map((tag) => `#${tag}`).join(" ")}`,
+    redditTitle: title,
+    redditMarkdown: text,
+    quoraAnswer: text,
+  };
+}
+
 export const DEV_UPDATE_DISPATCHES: readonly DevUpdateDispatch[] = [
   {
     id: "wls-spectral-gap-v2-hub",
@@ -614,6 +629,24 @@ export const DEV_UPDATE_DISPATCHES: readonly DevUpdateDispatch[] = [
       "The NexusOS Photonic Ledger (https://wnsp.io/ledger) issues downloadable .wlsproof receipts signed with ML-DSA-65 over SHA-256 payload digests so anyone can check them offline at https://wls-verify.live, alongside an independent history checker and wallet-only public records that omit personal identities.",
     ].join("\n"),
   },
+  plainDispatch("public-test-records", "How we test NexusOS, including what fails",
+    "https://github.com/nexusosdaily-code/NexusOS/tree/main/docs/test-disclosures", ["NexusOS", "OpenSource", "Testing"], [
+    "We publish test records on GitHub.",
+    "They say what was run, what passed or failed, and what was not checked.",
+    "A test-machine result is not the same as proof on the live website.",
+  ]),
+  plainDispatch("public-source", "Read the NexusOS code yourself",
+    "https://github.com/nexusosdaily-code/NexusOS", ["NexusOS", "OpenSource", "WavelengthScript"], [
+    "Our code is public on GitHub.",
+    "You do not have to take our word for how something works: read it, test it and tell us what you find.",
+    "Public code is not the same as an independent security review.",
+  ]),
+  plainDispatch("live-privacy-limits", "What our live calls and broadcasts do not hide",
+    "https://wnsp.io/live-guide", ["NexusOS", "Privacy", "WebRTC"], [
+    "Live video is encrypted in transit and is not recorded automatically.",
+    "We still keep account, invitation and participation records, and security logs that include IP and browser details.",
+    "Other participants may see your network address and can record what they receive.",
+  ]),
 ] as const;
 
 export function getDevUpdateDispatch(id: string): DevUpdateDispatch | undefined {
