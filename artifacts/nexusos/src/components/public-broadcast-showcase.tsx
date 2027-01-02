@@ -23,6 +23,7 @@ import {
   type PublicBroadcastItem,
   type PublicBroadcastStatus,
 } from "@shared/public-broadcasts";
+import { ShareToNostrButton, promoNostrText } from "@/components/share-to-nostr";
 
 export interface CampaignPromoVideo {
   id: string;
@@ -85,18 +86,19 @@ export function MainPromoCarousel({
 
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [sharing, setSharing] = useState(false);
 
   useEffect(() => {
     if (index >= slides.length) setIndex(0);
   }, [index, slides.length]);
 
   useEffect(() => {
-    if (slides.length <= 1 || paused) return;
+    if (slides.length <= 1 || paused || sharing) return;
     const timer = window.setInterval(() => {
       setIndex((cur) => nextPromoSlideIndex(cur, slides.length, 1));
     }, 10_000);
     return () => window.clearInterval(timer);
-  }, [slides.length, paused]);
+  }, [slides.length, paused, sharing]);
 
   if (!promoPaneVisible || slides.length === 0) return null;
 
@@ -241,6 +243,7 @@ export function MainPromoCarousel({
                 <span className="text-[10px] font-mono text-white/35">
                   Shared via P2P by @{active.broadcast.senderName}
                 </span>
+                <ShareToNostrButton text={promoNostrText(active.broadcast)} testId="button-nostr-promo" onOpenChange={setSharing} />
                 {active.broadcast.linkUrl && (
                   <a
                     href={active.broadcast.linkUrl}
@@ -608,6 +611,7 @@ export function AdminBroadcastQueue() {
                 )}
 
                 <div className="flex flex-wrap items-center gap-2 pt-1">
+                  {item.isLivePublic && <ShareToNostrButton text={promoNostrText(item)} testId={`button-nostr-queue-${item.id}`} />}
                   <input
                     type="text"
                     placeholder="Optional moderation note..."

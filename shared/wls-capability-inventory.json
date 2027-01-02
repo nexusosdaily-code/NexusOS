@@ -535,7 +535,7 @@
     "ownerAcceptance": "founder-approved",
     "registrationReviewSha256": "32711e90823d1ab8506859f59bba82619e0830950e8c7bc7fb5d91bf6876d9f0",
     "assessmentsSha256": "1fa0fb72260899c75af837fb485ee3d240b501de155c1e02cfc28cfd5fdbfda7",
-    "sourceCatalogSha256": "6ebc0ce6707c63890593ff3c99d7276fd52ac645c4f0af2f0fda1f55946369c7",
+    "sourceCatalogSha256": "a102cd9f5a41b71a93f3ef253b7eaa04835a593941ccecd9893c2d0ffb1fa998",
     "sources": [
       "artifacts/api-server/src/app.ts",
       "artifacts/api-server/src/routes/health.ts",
@@ -600,14 +600,14 @@
     ],
     "acceptance": {
       "date": "28 November 2026",
-      "basis": "On 1 January 2027 the founder approved adding a Nostr Relay button to the hub and then updating this record. Changed sources received new fingerprints and moved citation lines, with their review text unchanged. No registration, monetary hold, exclusion or capability assessment changed. This is not new founder acceptance of Stage 0, independent review or publication authority.",
+      "basis": "On 1 January 2027 the founder approved building a founder-only Share to Nostr button and then updating this record. Changed sources received new fingerprints and moved citation lines, with their review text unchanged. No registration, monetary hold, exclusion or capability assessment changed. This is not new founder acceptance of Stage 0, independent review or publication authority.",
       "refreshedOn": "1 January 2027",
       "previousAcceptedRegistrationReviewSha256": "32711e90823d1ab8506859f59bba82619e0830950e8c7bc7fb5d91bf6876d9f0",
-      "previousAcceptedSourceCatalogSha256": "40f2729ef52d453fdf16e7469cd6e37ff91c3ac4f618d312bb0a9591f89098e7",
+      "previousAcceptedSourceCatalogSha256": "6ebc0ce6707c63890593ff3c99d7276fd52ac645c4f0af2f0fda1f55946369c7",
       "previousAcceptedAssessmentsSha256": "1fa0fb72260899c75af837fb485ee3d240b501de155c1e02cfc28cfd5fdbfda7",
       "registrationReviewSha256": "32711e90823d1ab8506859f59bba82619e0830950e8c7bc7fb5d91bf6876d9f0",
       "assessmentsSha256": "1fa0fb72260899c75af837fb485ee3d240b501de155c1e02cfc28cfd5fdbfda7",
-      "sourceCatalogSha256": "6ebc0ce6707c63890593ff3c99d7276fd52ac645c4f0af2f0fda1f55946369c7",
+      "sourceCatalogSha256": "a102cd9f5a41b71a93f3ef253b7eaa04835a593941ccecd9893c2d0ffb1fa998",
       "workerRefreshPreviousSourceCatalogSha256": "ddffdff6caded34bf3fc9ee67368d77fc1ce9c0110710beb0ea3c41847a790d6",
       "workerRefreshBasis": "Founder approved a source-fingerprint-only maintenance refresh for the cancellable proof-verification worker. Existing Stage 0 scope, exclusions, capability assessments, device policy and publication restrictions are unchanged.",
       "sourceFingerprintRefreshes": [
@@ -2621,6 +2621,14 @@
           "registrationReviewSha256": "32711e90823d1ab8506859f59bba82619e0830950e8c7bc7fb5d91bf6876d9f0",
           "previousSourceCatalogSha256": "40f2729ef52d453fdf16e7469cd6e37ff91c3ac4f618d312bb0a9591f89098e7",
           "sourceCatalogSha256": "6ebc0ce6707c63890593ff3c99d7276fd52ac645c4f0af2f0fda1f55946369c7"
+        },
+        {
+          "date": "1 January 2027",
+          "basis": "On 1 January 2027 the founder approved building a founder-only Share to Nostr button and then updating this record. Changed sources received new fingerprints and moved citation lines, with their review text unchanged. No registration, monetary hold, exclusion or capability assessment changed. This is not new founder acceptance of Stage 0, independent review or publication authority.",
+          "previousRegistrationReviewSha256": "32711e90823d1ab8506859f59bba82619e0830950e8c7bc7fb5d91bf6876d9f0",
+          "registrationReviewSha256": "32711e90823d1ab8506859f59bba82619e0830950e8c7bc7fb5d91bf6876d9f0",
+          "previousSourceCatalogSha256": "6ebc0ce6707c63890593ff3c99d7276fd52ac645c4f0af2f0fda1f55946369c7",
+          "sourceCatalogSha256": "a102cd9f5a41b71a93f3ef253b7eaa04835a593941ccecd9893c2d0ffb1fa998"
         }
       ],
       "snapshotReadMaintenance": {
