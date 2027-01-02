@@ -2644,7 +2644,7 @@
     },
     {
       "path": "artifacts/nexusos/src/components/public-broadcast-showcase.tsx",
-      "sha256": "a609ba697939c8d393177c159a9035514365b87dd90e0f6ea663bc45c3b350ad",
+      "sha256": "7088d918043af121171a54b67baf4e966e34c7440a379e597cfe2988a1a896bf",
       "authoredLanguage": "TypeScript/React",
       "executionDomain": "Website/browser or ingress host",
       "evidence": "Workspace source fingerprint; not a deployed release, independent review or physical-device observation."
@@ -2687,6 +2687,13 @@
     {
       "path": "artifacts/nexusos/src/components/research-positioning.tsx",
       "sha256": "efa701db0d06fbdc8d0d9a516dd011cde233cf827704723aa99a57ebaafa5a54",
+      "authoredLanguage": "TypeScript/React",
+      "executionDomain": "Website/browser or ingress host",
+      "evidence": "Workspace source fingerprint; not a deployed release, independent review or physical-device observation."
+    },
+    {
+      "path": "artifacts/nexusos/src/components/share-to-nostr.tsx",
+      "sha256": "302961295197ac3c7fb4c11562cc8e7c64f61bcded91f1e7b5134411d8c14b02",
       "authoredLanguage": "TypeScript/React",
       "executionDomain": "Website/browser or ingress host",
       "evidence": "Workspace source fingerprint; not a deployed release, independent review or physical-device observation."
@@ -4625,7 +4632,7 @@
     },
     {
       "path": "artifacts/nexusos/src/pages/streaming.tsx",
-      "sha256": "72ed1bee0aeb6fbba8e378a4b44285aa7ddec18b1146c1e0e7a7730a99d02bef",
+      "sha256": "2e745ffcde7cfa29d191afaef8335f6ad79b50586c9943e7a203f23136175e3b",
       "authoredLanguage": "TypeScript/React",
       "executionDomain": "Website/browser or ingress host",
       "evidence": "Workspace source fingerprint; not a deployed release, independent review or physical-device observation."

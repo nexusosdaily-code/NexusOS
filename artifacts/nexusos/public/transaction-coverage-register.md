@@ -4,7 +4,7 @@ Revision 1.0 — 2026-11-29. **Partial host-adapter coverage; mandatory WLS exec
 
 New internal-finance, NXT-only bundle and reviewed funded-staking actions require atomic address-public receipts. Prospective Bitcoin entitlement segregation exists without a live incoming-owner adapter; new external reservations remain closed. Other discovered paths are paused or explicitly unreviewed, not verified.
 
-Contract: `NEXUS_TRANSACTION_INTEGRATION/1`. Source base: `8f2dccaf745528b0115be6c9c99897949cf40d7e`. SHA-256 file pins plus every candidate and unresolved trace are in [the machine-readable register](transaction-coverage-census.json).
+Contract: `NEXUS_TRANSACTION_INTEGRATION/1`. Source base: `138d89ae128cd3f2c7f577c6514bb25564976f10`. SHA-256 file pins plus every candidate and unresolved trace are in [the machine-readable register](transaction-coverage-census.json).
 
 Source pins include workspace changes atop that base; neither is a deployed-revision claim.
 
@@ -35,7 +35,7 @@ Source pins include workspace changes atop that base; neither is a deployed-revi
 - SQL posting scopes and HTTP pauses restrict execution; they are not WLS execution, independent authentication, reserves, finality or delivered transparent workflows.
 - No live funds, provider writes, migrations, backfills, authority changes, Bluetooth restart, publication or GitHub push is authorised.
 
-Scanned 994 production/source-tool files; retained 4957 candidate occurrences (not distinct financial workflows). 185 route occurrences link to bounded family assessments and lexical calls/literal mutation targets; all other candidates remain individually unreviewed. Family status concerns the economic workflow: it does not imply metadata-only GET routes are paused, establish runtime reachability, or certify indirect callers. Candidate traces inherit unresolved fields from traceDefaults or the explicitly referenced family; source/line plus lexicalCalls and literalMutationTargets locate direct writers without claiming a complete transitive call graph. No row is active-covered.
+Scanned 995 production/source-tool files; retained 4959 candidate occurrences (not distinct financial workflows). 185 route occurrences link to bounded family assessments and lexical calls/literal mutation targets; all other candidates remain individually unreviewed. Family status concerns the economic workflow: it does not imply metadata-only GET routes are paused, establish runtime reachability, or certify indirect callers. Candidate traces inherit unresolved fields from traceDefaults or the explicitly referenced family; source/line plus lexicalCalls and literalMutationTargets locate direct writers without claiming a complete transitive call graph. No row is active-covered.
 
 ## Internal address transfers, founding conversion and reviewed WNUSD
 

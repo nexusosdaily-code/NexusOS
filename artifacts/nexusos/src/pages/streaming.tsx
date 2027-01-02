@@ -9,6 +9,7 @@ import { LivePrivacyNotice } from "@/components/LivePrivacyNotice";
 import WaveRecipientPicker from "@/components/wave-recipient-picker";
 import WalletMediaLinks from "@/components/wallet-media-links";
 import StreamTipControls from "@/components/stream-tip-controls";
+import { ShareToNostrButton, liveNostrText } from "@/components/share-to-nostr";
 import { MAX_SELECTED_RECIPIENTS, recipientCount, updateRecipientSelection } from "@shared/wls-recipient-collections";
 import { BroadcastInviteError, createBroadcastRoom, inviteBroadcastGuests, type BroadcastType } from "@/lib/spectral-broadcast";
 import {
@@ -721,6 +722,8 @@ export default function StreamingPage() {
                             >
                               <Share2 size={9} /> Share
                             </button>
+                            {s.isPublic && s.status === "live" && <ShareToNostrButton text={liveNostrText(s)} testId={`button-nostr-live-${s.id}`}
+                              className="text-purple-300/80 hover:text-purple-200" />}
                             <span className="flex items-center gap-1"><Eye size={9} /> {s.viewerCount}</span>
                           </div>
                         </div>
@@ -976,6 +979,7 @@ export default function StreamingPage() {
                           <Share2 size={10} /> Share Link
                         </button>
                       )}
+                      {s.isPublic && s.status === "live" && <ShareToNostrButton text={liveNostrText(s)} testId={`button-nostr-my-stream-${s.id}`} />}
                       {s.status === "pending" && s.isPublic && (
                         <button
                           onClick={() => startBroadcast(s.id)}
