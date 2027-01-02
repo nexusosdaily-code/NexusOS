@@ -1,5 +1,5 @@
 {
- "passedAt": "2027-01-01T23:44:52.617Z",
+ "passedAt": "2027-01-02T12:49:38.778Z",
  "files": {
   "artifacts/api-server/build.mjs": "a268757bc319f2ccaf2f2661d6616ea9cab3c8d8bc45b46b0ebfdb2bc6180267",
   "artifacts/api-server/package.json": "92685aafb8788def4c2282f34447109fc91227f6c6b4ad62bc37622d93433daf",
@@ -1613,8 +1613,8 @@
   "migrations/private-trust.sql": "4388260fbd7a2d641a7c4b68be6c6446915901e5fec517ba4f8e5db7922727d3",
   "migrations/protected-review-consumptions.sql": "c796e692864e1bd018f95613e49041ed4771eec60c58fea1f7db327f861f6f02",
   "migrations/wallet-wave-communications.sql": "40c27859eabef2fc00676698fb95cec8518144de7c9e224d77b767530ee3b9a3",
-  "package-lock.json": "d6bd36d17e3e0df97de6b1c4a5560bb9a50770c1bed6db38ba7c1633321b7b65",
-  "package.json": "12befa25e2f47f0bb033a323ce7314312bbde16a919a9d69fcf851bd3522e413",
+  "package-lock.json": "f53c94c5946558820163842a75f6a0a1a87dffa39ba09acc955921ca1f086577",
+  "package.json": "725010c487bae201840db8f5a6e824f8e4a894bf3fc3b4c4d94d4e30d18c3bd0",
   "packages/ce-encoder-py/README.md": "49ebae6331e769612afe9bab3915559bbc9ee3c153515d98e7398563039d71e9",
   "packages/ce-encoder-py/ce_encoder.py": "f32c38a9091b4e362afe0cff4bd1f169f47ffe642e49878b737a664337b6a7e4",
   "packages/ce-encoder-py/nexusos_ce_encoder.egg-info/PKG-INFO": "92936a541c70cfac2a152a904652546c8d58de632779945eb175c15cc571feb4",
@@ -1628,8 +1628,8 @@
   "packages/ce-encoder/index.js": "cbbef68ac587f5c987c9a8058d5cbad3d525b326426c6a8a73995eb88cf87f13",
   "packages/ce-encoder/index.mjs": "638ea266d88c1d558aeea17fdb7e92d84ca4e67b8f94105767157ce8d70c08ed",
   "packages/ce-encoder/package.json": "614b20896af72572c0926d665d12266d74c815e017800c63577b2b11ee252e4f",
-  "pnpm-lock.yaml": "0db1f02eb45c376df3b8b36a4f8ef03ea3b2da1dca97c7b0e17293b1ae6633e8",
-  "pnpm-workspace.yaml": "dd48445275da8e48b7992a71f88ae262cd58c0ab1818180fd8273d9a3a56e2c0",
+  "pnpm-lock.yaml": "8e37cc5c24c77451fdc9bfebf27a90db806a8d1ab2ebddfc457ad0eb7fa37515",
+  "pnpm-workspace.yaml": "d63e08a55700398563456a2b7312a933bf63bfc2397885244d64c6fb3b41d2a8",
   "postcss.config.js": "190c877db466995bf1482f4a16abd06e04a89ede3119341e2a86ff96e1737b27",
   "script/audit-stamp.ts": "4e86f1be2f41d680e4403dda6e7d1560521f7c4c2688b5634ab152c3983f52ef",
   "script/build-test-plan.ts": "f4c4ad7b48cd5cc44ab502f1d43229148e943b555233059a5c023b7f9ff44791",
